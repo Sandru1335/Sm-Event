@@ -171,7 +171,7 @@ Codul stă pe GitHub, Vercel îl publică la fiecare push pe `main`.
 2. **Fișiere:** Storage → Blob. Vercel pune singur `BLOB_READ_WRITE_TOKEN`. Pozele și video-urile merg direct din browser în Blob; pozele se micșorează în browser la 1600 px. Video-urile nu se comprimă pe Vercel (nu există ffmpeg), deci clipuri MP4 sub 40 MB.
 3. **Variabile** (Settings → Environment Variables): `SESSION_SECRET` (obligatoriu, un text lung și aleator), `SITE_URL`, `CRON_SECRET` (alt text aleator), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, apoi SMTP și Google dacă le folosești. Lista e în `.env.example`.
 4. **Sarcinile automate** (mesajele automate, emailurile rămase, backup-ul, ștergerea cererilor vechi) le pornește Vercel Cron prin `/api/cron`, după `vercel.json`. Pe planul gratuit Vercel le rulează o dată pe zi (la 6 UTC, adică 8 sau 9 dimineața în România). Pe planul Pro poți pune `0 * * * *` pentru o dată pe oră.
-5. **Parolele** echipei și boss-ului se pun după primul deploy, cu baza Neon: `DATABASE_URL=… npm run set-password -- echipa` (și `boss`), de pe Mac.
+5. **Parolele de pornire**: `TEAM_PASSWORD_HASH` și `BOSS_PASSWORD_HASH` în Vercel, ca amprentă scrypt (comanda e în `.env.example`). După prima intrare, boss-ul le schimbă din /boss → Setări și de atunci contează cele din bază.
 
 Pe un server propriu (VPS) merge și fără Vercel: `npm run build && npm start`, cu `DATABASE_URL` și discul permanent pentru `data/uploads`.
 
