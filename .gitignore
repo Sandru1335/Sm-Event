@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.DS_Store
+.env*.local
+# Parolele de email și Google stau aici, nu în git.
+.env
+.env.*
+!.env.example
+.tmp
+
+# Baza de date locală, conținutul editat din /echipa și /boss și fișierele urcate.
+# Stau pe server, nu în git (altfel un deploy le-ar suprascrie).
+data/

@@ -1,0 +1,51 @@
+// Verifică detaliile unui eveniment venite din formularul boss-ului.
+import { EVENT_STATUSES } from '@/lib/events';
+
+const text = (v, max) => String(v ?? '').trim().slice(0, max);
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// `partial`: doar câmpurile trimise. Întoarce { fields } sau { error }.
+export function cleanEvent(b, members, { partial = false } = {}) {
+  if (!b || typeof b !== 'object') return { error: 'Date invalide.' };
+  const f = {};
+  const has = (k) => !partial || k in b;
+
+  for (const [k, max] of [['title', 120], ['type', 60], ['location', 160], ['address', 200], ['clientName', 80], ['clientPhone', 30], ['clientEmail', 120], ['brief', 3000]]) {
+    if (has(k)) f[k] = text(b[k], max);
+  }
+  if (has('title') && !f.title && !partial) delete f.title;
+  if (partial && 'title' in b && !f.title) return { error: 'Evenimentul are nevoie de un titlu.' };
+
+  if (has('date')) {
+    const d = text(b.date, 10);
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { error: 'Dată invalidă.' };
+    f.date = d;
+  }
+  for (const k of ['arriveTime', 'startTime', 'endTime']) {
+    if (!has(k)) continue;
+    const t = text(b[k], 5);
+    if (t && !TIME.test(t)) return { error: 'Oră invalidă. Scrie-o ca 18:30.' };
+    f[k] = t;
+  }
+  if (has('guests')) {
+    if (b.guests === '' || b.guests == null) f.guests = null;
+    else {
+      const n = Number.parseInt(b.guests, 10);
+      if (!Number.isFinite(n) || n < 1 || n > 100000) return { error: 'Număr de invitați invalid.' };
+      f.guests = n;
+    }
+  }
+  if (has('crew')) {
+    if (b.crew === undefined) b.crew = [];
+    if (!Array.isArray(b.crew)) return { error: 'Echipa e invalidă.' };
+    const known = new Set(members.map((m) => m.slug));
+    const crew = [...new Set(b.crew.map(String))];
+    if (crew.some((s) => !known.has(s))) return { error: 'Cineva din echipă nu există.' };
+    f.crew = crew;
+  }
+  if (has('status') && b.status !== undefined) {
+    if (!EVENT_STATUSES.includes(b.status)) return { error: 'Stare necunoscută.' };
+    f.status = b.status;
+  }
+  return { fields: f };
+}

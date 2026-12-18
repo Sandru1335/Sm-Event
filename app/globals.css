@@ -1,0 +1,1297 @@
+/* ─────────────────────────────────────────────────────────
+   Sound Masters, landing
+   Paleta vine din filmări: negru de sală, lumină UV și roșul brandului.
+   ───────────────────────────────────────────────────────── */
+
+:root {
+  --ink: #000000;
+  --paper: #f3f1fa;
+  --haze: #9a97ae;
+  --line: rgba(243, 241, 250, 0.14);
+  --signal: #ff2e3b;
+  --uv: #6d4cff;
+  --panel: #15121f;
+
+  --display: 'Big Shoulders Display', 'Big Shoulders', Impact, 'Arial Narrow', sans-serif;
+  --body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gutter: clamp(16px, 4vw, 64px);
+  --radius-frame: 22px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.section-heading {
+  margin-bottom: 1.25rem;
+  font: 900 clamp(3rem, 8vw, 7.5rem) / 0.86 var(--display);
+  text-wrap: balance;
+}
+
+/* ── Butoane ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.95em 1.7em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--ink);
+  font: 600 1rem/1 var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.btn:hover {
+  background: var(--paper);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn--small {
+  padding: 0.7em 1.2em;
+  font-size: 0.9375rem;
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn--ghost:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ── Navigație ── */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 18px var(--gutter);
+  transition: background-color 0.35s, backdrop-filter 0.35s;
+}
+.nav--solid {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.nav__logo {
+  font: 900 1.6rem/1 var(--display);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.nav__links {
+  display: flex;
+  gap: 1.75rem;
+  margin-left: auto;
+  list-style: none;
+}
+.nav__links a {
+  color: var(--haze);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav__links a:hover {
+  color: var(--paper);
+}
+
+/* Butonul din bară dispare când ajungi la formular: acolo e deja. */
+.nav__cta {
+  margin-left: 0;
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+}
+.nav__cta.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.hero__media {
+  position: absolute;
+  inset: 0;
+  will-change: clip-path;
+}
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 30%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 45%);
+}
+.hero__title {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  font: 900 clamp(4rem, 21vw, 24rem) / 0.8 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.hero__word {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em;
+  white-space: nowrap;
+}
+.hero__word--a {
+  top: 11vh;
+  left: var(--gutter);
+}
+.hero__word--b {
+  right: var(--gutter);
+  bottom: 15vh;
+}
+.hero__char {
+  display: inline-block;
+}
+.hero__foot {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 4vh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.hero__foot p {
+  max-width: 36ch;
+  font-size: 1.125rem;
+}
+
+/* ── Ce facem: scena cu DJ, Sunet, Lumini ── */
+.what {
+  position: relative;
+  display: grid;
+  gap: 4rem;
+  padding: 20vh var(--gutter) 18vh;
+  overflow: hidden;
+}
+.what__beam {
+  --beam: rgba(109, 76, 255, 0.55);
+  position: absolute;
+  left: 50%;
+  top: -30%;
+  width: 70vmax;
+  height: 160%;
+  margin-left: -35vmax;
+  background: radial-gradient(closest-side, var(--beam), transparent 75%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(30px);
+  opacity: 0.8;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.what__kicker {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  color: var(--haze);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}
+.what__count {
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+.what__count b {
+  color: var(--paper);
+}
+.what__stage {
+  position: relative;
+  display: grid;
+  gap: 5rem;
+  list-style: none;
+}
+.what__mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.04em;
+}
+.what__word {
+  display: block;
+  font: 900 clamp(4rem, 24vw, 22rem) / 0.82 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.what__line {
+  max-width: 30ch;
+  margin-top: 1.25rem;
+  color: var(--haze);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  line-height: 1.35;
+}
+.what__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  list-style: none;
+}
+.what__points li {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--paper);
+  font-size: 0.9375rem;
+}
+.what__outro {
+  position: relative;
+  max-width: 24ch;
+  font: 800 clamp(1.9rem, 3.4vw, 3.2rem) / 1 var(--display);
+}
+
+/* Pe desktop secțiunea stă pe loc, iar cuvintele se schimbă unul peste altul. */
+.what--pinned {
+  height: 100vh;
+  padding: 0 var(--gutter);
+  grid-template-rows: auto 1fr auto;
+  gap: 0;
+}
+.what--pinned .what__kicker {
+  padding-top: 14vh;
+}
+.what--pinned .what__count {
+  display: inline;
+}
+.what--pinned .what__stage {
+  align-items: center;
+}
+.what--pinned .what__item {
+  grid-area: 1 / 1;
+}
+.what--pinned .what__word {
+  font-size: clamp(8rem, 22vw, 24rem);
+}
+.what--pinned .what__line {
+  max-width: 34ch;
+  margin-top: 1.5rem;
+}
+.what--pinned .what__outro {
+  justify-self: end;
+  padding-bottom: 10vh;
+  text-align: right;
+}
+
+/* ── Meet the team ── */
+.crew {
+  position: relative;
+  overflow: hidden;
+}
+.crew__track {
+  display: flex;
+  flex-direction: column;
+  gap: 14vh;
+  padding: 8vh var(--gutter) 14vh;
+}
+.crew__intro {
+  max-width: 30rem;
+}
+.crew__heading {
+  margin-bottom: 1.25rem;
+  font: 900 clamp(3rem, 8vw, 7.5rem) / 0.86 var(--display);
+}
+.crew__intro p {
+  color: var(--haze);
+  max-width: 34ch;
+}
+.crew__panel {
+  display: grid;
+  gap: 1.75rem;
+}
+.crew__frame {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-frame);
+  background: var(--panel);
+}
+.crew__frame img,
+.crew__frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.crew__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(70% 55% at 50% 30%, rgba(109, 76, 255, 0.55), transparent 70%),
+    radial-gradient(60% 45% at 60% 90%, rgba(255, 46, 59, 0.35), transparent 70%),
+    var(--panel);
+}
+.crew__placeholder span {
+  font: 900 clamp(10rem, 40vw, 22rem) / 1 var(--display);
+  color: rgba(243, 241, 250, 0.9);
+  mix-blend-mode: overlay;
+}
+.crew__role {
+  margin-bottom: 0.35rem;
+  color: var(--signal);
+  font-weight: 600;
+}
+.crew__name {
+  margin-bottom: 0.9rem;
+  font: 900 clamp(3.2rem, 7vw, 6.5rem) / 0.86 var(--display);
+}
+.crew__tagline {
+  max-width: 26ch;
+  margin-bottom: 0.9rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.crew__bio {
+  max-width: 40ch;
+  margin-bottom: 1.25rem;
+  color: var(--haze);
+}
+
+.crew__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+.crew__links a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+}
+.crew__links a:hover {
+  color: var(--signal);
+}
+
+/* Mixurile stau direct în profil, fără pagină separată. */
+.crew__mixes {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 34rem;
+  margin-bottom: 1.25rem;
+  list-style: none;
+}
+
+/* Rândul orizontal apare doar când rulează animația; altfel echipa rămâne una sub alta. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .crew {
+    height: 100vh;
+  }
+  .crew__track {
+    flex-direction: row;
+    align-items: center;
+    gap: 9vw;
+    width: max-content;
+    height: 100%;
+    padding: 0 12vw 0 var(--gutter);
+  }
+  .crew__intro {
+    width: 30vw;
+    flex: none;
+  }
+  .crew__heading {
+    font-size: clamp(3rem, 6vw, 6.5rem);
+  }
+  .crew__panel {
+    grid-template-columns: auto 28vw;
+    align-items: center;
+    gap: 4vw;
+    flex: none;
+  }
+  .crew__frame {
+    height: 74vh;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 9 / 16;
+  }
+  .crew__name {
+    font-size: clamp(3rem, 5.5vw, 5.5rem);
+  }
+  .crew__placeholder span {
+    font-size: 30vh;
+  }
+}
+
+/* ── Showreel ── */
+.reel {
+  position: relative;
+  display: grid;
+  gap: 3rem;
+  padding: 18vh var(--gutter);
+  overflow: hidden;
+}
+.reel__glow {
+  position: absolute;
+  inset: 10% -10% 0 30%;
+  background:
+    radial-gradient(40% 45% at 60% 45%, rgba(109, 76, 255, 0.45), transparent 70%),
+    radial-gradient(30% 35% at 45% 70%, rgba(255, 46, 59, 0.28), transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+.reel__copy {
+  position: relative;
+  align-self: center;
+}
+.reel__heading {
+  max-width: 9em;
+  margin-bottom: 1.25rem;
+  font: 900 clamp(3rem, 7.5vw, 7rem) / 0.88 var(--display);
+}
+.reel__copy p {
+  color: var(--haze);
+  margin-bottom: 2rem;
+  max-width: 32ch;
+}
+.reel__frame {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 9 / 16;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: var(--radius-frame);
+  background: var(--panel);
+  box-shadow: 0 40px 120px -30px rgba(109, 76, 255, 0.55);
+}
+
+@media (min-width: 900px) {
+  .reel {
+    grid-template-columns: 1fr auto;
+    gap: 6vw;
+    min-height: 100vh;
+  }
+  .reel__frame {
+    width: auto;
+    height: 82vh;
+    justify-self: end;
+    margin-right: 6vw;
+  }
+}
+
+/* Butonul de sunet de pe filmare */
+.reel__mute {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--paper);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.reel__mute:hover,
+.reel__mute[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Invitația de a porni sunetul */
+.sound-pop {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.9rem 1.1rem;
+  width: min(440px, calc(100vw - 32px));
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(21, 18, 31, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -20px rgba(109, 76, 255, 0.55);
+  transform: translateX(-50%);
+  animation: sound-pop-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.sound-pop p {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.sound-pop__eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 26px;
+}
+.sound-pop__eq i {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--signal);
+  transform-origin: bottom;
+  animation: sound-eq 0.9s ease-in-out infinite alternate;
+}
+.sound-pop__eq i:nth-child(2) {
+  animation-delay: -0.3s;
+  background: var(--uv);
+}
+.sound-pop__eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.sound-pop__eq i:nth-child(4) {
+  animation-delay: -0.15s;
+  background: var(--uv);
+}
+.sound-pop__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.sound-pop__later {
+  border: 0;
+  background: none;
+  color: var(--haze);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.sound-pop__later:hover {
+  color: var(--paper);
+}
+@keyframes sound-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+}
+@keyframes sound-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-pop,
+.sound-pop__eq i {
+    animation: none;
+  }
+}
+
+/* ── Întrebări ── */
+.faq {
+  display: grid;
+  gap: 5vh;
+  padding: 14vh var(--gutter);
+  border-top: 1px solid var(--line);
+}
+.faq__list {
+  border-top: 1px solid var(--line);
+}
+.faq__item {
+  border-bottom: 1px solid var(--line);
+}
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.35rem 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(1.125rem, 1.6vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+.faq__item summary:hover {
+  color: var(--signal);
+}
+.faq__icon {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.faq__icon::before,
+.faq__icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.faq__icon::after {
+  transform: rotate(90deg);
+}
+.faq__item[open] .faq__icon::after {
+  transform: rotate(0deg);
+}
+.faq__item p {
+  max-width: 62ch;
+  padding-bottom: 1.5rem;
+  color: var(--haze);
+}
+
+@media (min-width: 900px) {
+  .faq {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 6vw;
+    align-items: start;
+  }
+}
+
+/* ── Hai să ne cunoaștem ──
+   Singura secțiune luminoasă: restul site-ului e sala întunecată, aici se aprinde lumina.
+   Totul pe centru, o singură coloană (formularele pe o coloană se completează mai repede). */
+.meet {
+  --meet-ink: #14060a;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 18vh var(--gutter) 14vh;
+  overflow: hidden;
+  scroll-margin-top: 0;
+  color: var(--meet-ink);
+}
+.meet__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 50% at 50% 0%, #ffd27a 0%, transparent 70%),
+    linear-gradient(160deg, #ff8a3d 0%, #ff3b4a 45%, #ff4f8b 100%);
+}
+.meet__beam {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+  animation: meet-drift 18s ease-in-out infinite alternate;
+}
+.meet__beam--a {
+  left: -15vmax;
+  top: -20vmax;
+  background: #fff3c4;
+}
+.meet__beam--b {
+  right: -20vmax;
+  top: 10%;
+  background: #ffffff;
+  animation-duration: 23s;
+  animation-delay: -6s;
+}
+.meet__beam--c {
+  left: 20%;
+  bottom: -35vmax;
+  background: #ffb0d0;
+  animation-duration: 27s;
+  animation-delay: -12s;
+}
+@keyframes meet-drift {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.15);
+  }
+}
+.meet__inner {
+  width: 100%;
+  text-align: center;
+}
+.meet__title {
+  margin-bottom: 1.25rem;
+  font: 900 clamp(3.2rem, 11vw, 8.5rem) / 0.86 var(--display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.meet__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.04em;
+  margin-inline: 0.12em;
+  vertical-align: top;
+}
+.meet__word {
+  display: inline-block;
+}
+.meet__lead {
+  max-width: 34ch;
+  margin: 0 auto 2.5rem;
+  color: var(--meet-ink);
+  opacity: 0.88;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.45;
+}
+.meet__form,
+.meet__done {
+  width: min(100%, 520px);
+  margin-inline: auto;
+}
+.meet__form {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+.meet .field span {
+  color: var(--meet-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.meet .field input {
+  min-height: 52px;
+  padding: 0.8rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #14060a;
+  color-scheme: light;
+  box-shadow: 0 10px 30px -18px rgba(20, 6, 10, 0.6);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.meet .field input:focus,
+.meet .field input:focus-visible {
+  border-color: #14060a;
+  background: #fff;
+  box-shadow: none;
+}
+.meet .field ::placeholder {
+  color: rgba(20, 6, 10, 0.45);
+}
+.meet__submit {
+  justify-self: stretch;
+  min-height: 56px;
+  margin-top: 0.5rem;
+  background: #14060a;
+  color: #fff;
+  font-size: 1.0625rem;
+}
+.meet__submit:hover {
+  background: #fff;
+  color: #14060a;
+}
+.meet :focus-visible {
+  outline-color: var(--meet-ink);
+}
+.meet .form__note,
+.meet .form__status {
+  margin: 0;
+  color: var(--meet-ink);
+  opacity: 0.85;
+  text-align: center;
+}
+.meet .form__note a {
+  color: inherit;
+}
+.meet__done {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+.meet__done-title {
+  font: 900 clamp(2rem, 5vw, 3.4rem) / 0.95 var(--display);
+}
+.meet__again {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--meet-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meet__beam {
+    animation: none;
+  }
+}
+
+/* Formular */
+.form {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+.field span {
+  color: var(--haze);
+  font-size: 0.9375rem;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.65rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--paper);
+  font: 400 1.125rem/1.4 var(--body);
+  color-scheme: dark;
+  transition: border-color 0.2s;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 6.5rem;
+}
+.field select {
+  appearance: none;
+  cursor: pointer;
+}
+.field option {
+  background: var(--ink);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--signal);
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  box-shadow: 0 1px 0 0 var(--signal);
+}
+.field ::placeholder {
+  color: rgba(154, 151, 174, 0.6);
+}
+.field--trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.form .btn {
+  justify-self: start;
+}
+
+.form__status {
+  min-height: 1.5em;
+  color: var(--haze);
+}
+
+@media (min-width: 700px) {
+  
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.form__note {
+  margin-top: 1rem;
+  color: var(--haze);
+  font-size: 0.875rem;
+}
+
+/* ── Mixuri ── */
+
+.mix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.mix.is-on {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.mix iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+.mix--youtube.is-on iframe {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+.mix__play {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mix__play strong {
+  display: block;
+}
+.mix__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--signal);
+  color: var(--ink);
+  font-size: 1.1rem;
+  transition: transform 0.2s;
+}
+.mix__play:hover .mix__icon {
+  transform: scale(1.08);
+}
+.mix__src {
+  color: var(--haze);
+  font-size: 0.875rem;
+}
+
+/* ── Confidențialitate ── */
+.legal {
+  max-width: 760px;
+  padding: calc(5.5rem + 4vh) var(--gutter) 6rem;
+}
+.legal .section-heading {
+  font-size: clamp(2.4rem, 12vw, 6.5rem);
+  overflow-wrap: anywhere;
+}
+.legal h2 {
+  margin: 2.5rem 0 0.75rem;
+  font: 900 1.9rem/1 var(--display);
+  text-transform: uppercase;
+}
+.legal p,
+.legal li {
+  color: rgba(243, 241, 250, 0.82);
+}
+.legal p + p {
+  margin-top: 0.75rem;
+}
+.legal ul {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.2rem;
+}
+.legal__lead {
+  font-size: 1.2rem;
+  color: var(--paper) !important;
+}
+.legal__date {
+  margin-top: 3rem;
+  color: var(--haze) !important;
+  font-size: 0.875rem;
+}
+
+/* ── Footer ── */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 3rem var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--haze);
+  font-size: 0.9375rem;
+}
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+}
+.footer a {
+  text-decoration: none;
+}
+.footer a:hover {
+  color: var(--paper);
+}
+
+/* ── Mobil ── */
+@media (max-width: 899px) {
+  .nav__links {
+    display: none;
+  }
+  .nav .btn {
+    margin-left: auto;
+  }
+  .hero__word--a {
+    top: 13vh;
+  }
+  .hero__word--b {
+    bottom: 22vh;
+  }
+  .hero__foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+*::before,
+*::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Planul serii: editorul (pagina clientului și echipa) și varianta de citit (echipa, boss, fișa A4). */
+.plan {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.plan__title {
+  float: left;
+  width: 100%;
+  font: 900 1.7rem/1 var(--display);
+  text-transform: uppercase;
+}
+.plan__hint {
+  clear: both;
+  max-width: 60ch;
+  color: var(--haze);
+}
+.plan__moments {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+.plan__moment {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(243, 241, 250, 0.03);
+}
+.plan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.plan__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.plan__name,
+.plan__time {
+  min-height: 40px;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font: 600 1.0625rem/1.3 var(--body);
+  color-scheme: dark;
+}
+.plan__name {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.plan__time {
+  width: 7.5rem;
+  font-weight: 400;
+}
+.plan__name:focus,
+.plan__time:focus {
+  outline: none;
+  border-bottom-color: var(--signal);
+}
+.plan__tools {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.plan__tools button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--paper);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.plan__tools button:hover:not(:disabled) {
+  border-color: rgba(243, 241, 250, 0.45);
+}
+.plan__tools button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.plan__moment .field textarea {
+  min-height: 0;
+}
+.plan__over {
+  color: #ffb86b;
+  font-size: 0.875rem;
+  font-style: normal;
+}
+.plan__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.plan__add .field {
+  flex: 1 1 14rem;
+}
+.plan-view__moments {
+  list-style: none;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.plan-view__moments > li {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.plan-view__time {
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+}
+.plan-view__moments p,
+.plan-view__block p {
+  margin-top: 0.2rem;
+  color: var(--haze);
+  white-space: pre-wrap;
+}
+.plan-view__songs {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+.plan-view__songs a {
+  overflow-wrap: anywhere;
+}
+.plan-view__block {
+  margin-top: 1rem;
+}
+.plan-view--compact .plan-view__moments > li {
+  padding: 0.35rem 0;
+}
+@media print {
+  .plan-view__moments p,
+  .plan-view__block p,
+  .plan-view__time {
+    color: #333;
+  }
+}
