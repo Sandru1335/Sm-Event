@@ -49,16 +49,17 @@ Fiecare client are o fișă (`/boss/clienti/…`) cu tot ce ține de el: datele,
 
 **Acasă** (`/boss`) arată ce ai de făcut azi, scos din etape: pe cine suni, întâlnirile de azi, ofertele trimise de mai mult de 3 zile, avansurile de verificat, planificările necompletate cu o lună înainte, plata finală cu o săptămână înainte de eveniment. Dedesubt, evenimentele săptămânii și cifrele anului.
 
-**Calendar** (`/boss/calendar` pentru boss, `/echipa/evenimente` pentru echipă). Reinterpretat după programatorul din aplicația clinicii:
+**Calendar** (`/boss/calendar` pentru boss, `/echipa/evenimente` pentru echipă). E programatorul din aplicația clinicii, luat aproape la fel (react-big-calendar):
 
-- Bara de sus: „Azi”, săgețile, titlul pe care apeși ca să sari la orice zi (zilele ocupate au puncte), vederile **Lună**, **Săptămână** și **Listă**.
-- Filtrul pe oameni: fiecare om are culoarea lui; „Toți”, „Doar eu” (la echipă, pornește așa) și „Fără echipă” (boss).
-- Apeși pe un eveniment: o fereastră mică cu ora, locul, clientul, echipa și butonul spre fișă (boss) sau spre pagina evenimentului și fișa A4 (echipă). Apeși pe o zi: tot ce e în ziua aceea și cine e liber.
-- „Cine e liber”: în fiecare zi apare cine n-are alt eveniment și nu și-a pus ziua liberă, pentru oamenii aleși. „Următoarea sâmbătă liberă” sare la prima sâmbătă în care sunt liberi.
-- Boss-ul mai vede întâlnirile cu clienții și evenimentele fără dată. Zilele în care cineva nu poate apar la toți.
-- „Arată anulatele” le aduce înapoi; altfel stau ascunse.
-- Tastele: T azi, ← → înapoi/înainte, M lună, W săptămână, L listă, N eveniment nou (boss).
-- Pe telefon pornește pe listă; luna arată doar punctele, iar ziua se deschide într-o foaie de jos. Vederea, oamenii aleși și anulatele se țin minte în browser.
+- Bara de sus: „Astăzi”, săgețile, titlul pe care apeși ca să sari la orice zi. Acolo, apăsând pe lună, alegi luna și anul. Vederile sunt **Zi**, **Săptămână**, **Lună** și **Listă**, plus opțiunile de afișare (densitate, anulatele, legenda) și ecranul mare.
+- **Zi** are câte o coloană pe om, cu orele pe verticală. Evenimentele de noapte trec de miezul nopții. Boss-ul mai are coloana Întâlniri.
+- Boss-ul apasă sau trage pe o oră goală dintr-o coloană: se deschide „Eveniment nou” cu ora și omul completate, iar blocul se vede în grilă cât scrii. Un eveniment se mută trăgându-l (altă oră, altă zi, alt om) și se lungește de margine. Dacă se suprapune cu altceva, întreabă înainte.
+- Filtrul pe oameni: fiecare om are culoarea lui; „Toți”, „Doar eu” (la echipă) și „Fără echipă” (boss).
+- Apeși pe un eveniment: ora, locul, clientul, echipa și drumul spre fișă. Apeși pe o zi din lună: tot ce e în ziua aceea și cine e liber.
+- „Cine e liber” colorează seara liberă a fiecărui om; „Următoarea sâmbătă liberă” sare la prima sâmbătă cu oamenii aleși liberi.
+- **Zilele în care nu poți** le pune fiecare om din calendar, cu „+ Nu pot”, apăsând pe o zi sau trăgând peste mai multe zile. Apeși pe „nu poate” al tău ca să-l scoți. Le văd toți.
+- Tastele: T azi, ← → înapoi/înainte, D zi, W săptămână, M lună, L listă, N nou, Esc închide.
+- Pe telefon, ziua arată un om odată (glisezi între ei). Vederea, densitatea, oamenii aleși și anulatele se țin minte în browser.
 
 ## Echipa la evenimente
 
@@ -188,6 +189,7 @@ Pe un server propriu (VPS) merge și fără Vercel: `npm run build && npm start`
 - [x] 9. Mesaje automate, zile în care nu poți, roluri la eveniment
 - [x] 10. Programul și muzica pe momente, notițele DJ-ului, lista de pregătire
 - [x] 11. Calendar nou; tipul evenimentului scris liber; locație cu Google Maps; fără roluri la eveniment; pregătit pentru Vercel (Neon, Blob, Cron)
+- [x] 12. Calendarul clinicii luat aproape la fel: vederea Zi pe oameni, mutat prin tragere, alegerea anului, zilele în care nu poți puse direct din calendar
 
 ## Confidențialitate și Google
 

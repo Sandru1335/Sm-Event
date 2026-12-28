@@ -3,7 +3,7 @@ import { getScheduleData } from '@/lib/schedule';
 import { isView, isDay } from '@/lib/calendar';
 import { todayInRomania, isMonth } from '@/lib/dates';
 import PanelBar from '@/components/panel/PanelBar';
-import Scheduler from '@/components/panel/Scheduler';
+import Workspace from '@/components/panel/schedule/Workspace';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,7 @@ export default async function EventsPage({ searchParams }) {
   const sp = (await searchParams) || {};
   const today = todayInRomania();
   const day = isDay(sp.zi) ? sp.zi : isMonth(sp.luna) ? `${sp.luna}-01` : today;
-  const view = isView(sp.vedere) ? sp.vedere : 'luna';
+  const view = isView(sp.vedere) ? sp.vedere : isMonth(sp.luna) ? 'luna' : 'zi';
   const data = await getScheduleData({ zone: 'team', view, day, today });
 
   return (
@@ -21,7 +21,7 @@ export default async function EventsPage({ searchParams }) {
       <PanelBar session={session} zone="team" />
       <main className="adm-main adm-main--wide">
         <h1 className="sr-only">Evenimente</h1>
-        <Scheduler data={data} base="/echipa/evenimente" myId={session.actor} explicitView={isView(sp.vedere)} />
+        <Workspace data={data} base="/echipa/evenimente" myId={session.actor} explicitView={isView(sp.vedere) || isMonth(sp.luna)} />
       </main>
     </>
   );

@@ -10,11 +10,13 @@
   },
   "dependencies": {
     "@vercel/blob": "^1.1.1",
+    "date-fns": "^4.1.0",
     "gsap": "^3.12.5",
     "lenis": "^1.1.13",
     "next": "^15.1.6",
     "pg": "^8.16.0",
     "react": "^19.0.0",
+    "react-big-calendar": "^1.19.4",
     "react-dom": "^19.0.0"
   },
   "engines": {

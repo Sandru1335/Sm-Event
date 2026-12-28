@@ -2,9 +2,6 @@ import Link from 'next/link';
 import { requireTeam } from '@/lib/session';
 import { getMembers } from '@/lib/store';
 import PanelBar from '@/components/panel/PanelBar';
-import DaysOff from '@/components/panel/DaysOff';
-import { getDaysOff } from '@/lib/availability';
-import { todayInRomania } from '@/lib/dates';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,8 +9,6 @@ export default async function TeamHome() {
   const session = await requireTeam();
   const members = await getMembers();
   const me = members.find((m) => m.slug === session.actor);
-  const today = todayInRomania();
-  const days = me ? await getDaysOff({ slug: me.slug, from: today }) : [];
 
   return (
     <>
@@ -21,7 +16,7 @@ export default async function TeamHome() {
       <main className="adm-main">
         <h1 className="adm-title">{me ? `Salut, ${me.name}` : 'Echipa'}</h1>
         <p className="adm-muted adm-lead">
-          Profilul tău de pe site, zilele în care nu poți și restul echipei.
+          Profilul tău de pe site și restul echipei. Zilele în care nu poți le pui din calendar.
         </p>
 
         {me && (
@@ -30,7 +25,15 @@ export default async function TeamHome() {
           </Link>
         )}
 
-        {me && <DaysOff days={days} today={today} />}
+        {me && (
+          <p className="adm-small adm-muted adm-section">
+            Nu poți într-o zi?{' '}
+            <Link href="/echipa/evenimente?vedere=luna" className="adm-link">
+              Pune-o în calendar
+            </Link>
+            : apeși pe zi sau tragi peste mai multe.
+          </p>
+        )}
 
         <h2 className="adm-h2 adm-section">Toată echipa</h2>
         <ul className="adm-members">

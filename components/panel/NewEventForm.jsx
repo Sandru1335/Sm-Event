@@ -1,16 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
 
 // Eveniment fără ofertă (doar boss-ul): o colaborare, un festival, o seară în club. Primește și fișa lui de client.
-// Se deschide din calendar (butonul „+ Eveniment”, o zi sau tasta N), într-o fereastră mică.
-export default function NewEventForm({ members, defaultDate, schedule, onCancel }) {
+// Se deschide din calendar (butonul „+ Eveniment”, un clic pe o zi sau pe o oră, tasta N), într-o fereastră mică.
+// Cât timp e deschisă, calendarul desenează blocul nou (onDraft) și îl mută după ce schimbi data, ora sau echipa.
+// Salvat, rămâi în calendar (onCreated); altfel mergi la fișa clientului.
+export default function NewEventForm({ members, defaultDate, defaultStartTime = '', defaultEndTime = '', defaultCrew = [], schedule, onCancel, onDraft, onCreated }) {
   const router = useRouter();
-  const [crew, setCrew] = useState([]);
+  const [crew, setCrew] = useState(defaultCrew);
   const [date, setDate] = useState(defaultDate || '');
+  const [startTime, setStartTime] = useState(defaultStartTime);
+  const [endTime, setEndTime] = useState(defaultEndTime);
+  const [title, setTitle] = useState('');
+  useEffect(() => {
+    onDraft?.({ date, startTime, endTime, crew, title });
+  }, [date, startTime, endTime, crew, title, onDraft]);
   const [state, setState] = useState({ busy: false, error: '' });
 
   async function onSubmit(e) {
@@ -24,6 +32,7 @@ export default function NewEventForm({ members, defaultDate, schedule, onCancel 
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.' });
+    if (onCreated) return onCreated(j);
     router.push(`/boss/clienti/${j.leadId}?tab=eveniment`);
   }
 
@@ -33,7 +42,7 @@ export default function NewEventForm({ members, defaultDate, schedule, onCancel 
       <div className="adm-grid">
         <label className="field field--wide">
           <span>Titlu</span>
-          <input name="title" required maxLength={120} placeholder="ex. Revelion Club Fratelli" />
+          <input name="title" required maxLength={120} placeholder="ex. Revelion Club Fratelli" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
         </label>
         <label className="field">
           <span>Data</span>
@@ -55,7 +64,11 @@ export default function NewEventForm({ members, defaultDate, schedule, onCancel 
         </label>
         <label className="field">
           <span>Începe la</span>
-          <input name="startTime" type="time" />
+          <input name="startTime" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Se termină la</span>
+          <input name="endTime" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
         </label>
         <div className="field--wide">
           <CrewPicker

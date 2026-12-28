@@ -1,0 +1,404 @@
+/* Grila cu ore, după calendar.css de la clinică: react-big-calendar îmbrăcat ca Google Calendar, pe fundalul închis. */
+.rbc-scheduling-grid {
+  height: 100%;
+  min-height: 0;
+  --cal-hour: 56px;
+  --cal-line: rgba(243, 241, 250, 0.09);
+  --cal-half: rgba(243, 241, 250, 0.045);
+}
+.rbc-scheduling-grid.rbc-density-compact {
+  --cal-hour: 40px;
+}
+.rbc-scheduling-grid.rbc-density-large {
+  --cal-hour: 84px;
+}
+.rbc-scheduling-grid .rbc-calendar {
+  height: 100%;
+  min-height: 420px;
+  min-width: 0;
+  color: var(--paper);
+}
+.rbc-scheduling-grid .rbc-time-view {
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  font-family: inherit;
+  background: transparent;
+}
+.rbc-scheduling-grid .rbc-time-header-content,
+.rbc-scheduling-grid .rbc-time-content,
+.rbc-scheduling-grid .rbc-header,
+.rbc-scheduling-grid .rbc-header + .rbc-header,
+.rbc-scheduling-grid .rbc-timeslot-group,
+.rbc-scheduling-grid .rbc-time-content > * + * > *,
+.rbc-scheduling-grid .rbc-day-slot .rbc-time-slot,
+.rbc-scheduling-grid .rbc-time-header-content > .rbc-row.rbc-row-resource,
+.rbc-scheduling-grid .rbc-day-bg + .rbc-day-bg,
+.rbc-scheduling-grid .rbc-time-header.rbc-overflowing {
+  border-color: var(--cal-line);
+}
+/* Liniile din sfert în sfert sunt zgomot; rămân ora și jumătatea. */
+.rbc-scheduling-grid .rbc-day-slot .rbc-time-slot {
+  border-top: none;
+}
+.rbc-scheduling-grid .rbc-day-slot .rbc-time-slot:nth-child(3) {
+  border-top: 1px dashed var(--cal-half);
+}
+.rbc-scheduling-grid .rbc-header {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--cal-line);
+  font-weight: 600;
+  font-size: 12px;
+}
+.rbc-scheduling-grid .rbc-row-resource .rbc-header {
+  border-bottom: none;
+  padding: 4px;
+}
+/* Rândul „toată ziua”: evenimentele fără oră și zilele în care cineva nu poate. */
+.rbc-scheduling-grid .rbc-allday-cell {
+  max-height: 96px;
+  overflow-y: auto;
+}
+.rbc-scheduling-grid .rbc-row-bg .rbc-today,
+.rbc-scheduling-grid .rbc-today {
+  background-color: transparent;
+}
+.rbc-scheduling-grid .rbc-time-header-gutter,
+.rbc-scheduling-grid .rbc-time-gutter {
+  width: 64px;
+  min-width: 64px;
+  background: transparent !important;
+}
+.rbc-scheduling-grid .rbc-time-column,
+.rbc-scheduling-grid .rbc-time-header-cell,
+.rbc-scheduling-grid .rbc-allday-cell,
+.rbc-scheduling-grid .rbc-row-bg {
+  background: transparent;
+}
+.rbc-scheduling-grid .rbc-time-header-cell .rbc-header {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  white-space: normal;
+}
+@media (max-width: 767px) {
+  .rbc-scheduling-grid .rbc-time-header-gutter,
+  .rbc-scheduling-grid .rbc-time-gutter {
+    width: 48px;
+    min-width: 48px;
+  }
+}
+/* Orele stau pe linia orei, ca în Google Calendar. */
+.rbc-scheduling-grid .rbc-time-gutter .rbc-timeslot-group,
+.rbc-scheduling-grid .rbc-time-gutter .rbc-time-slot {
+  overflow: visible !important;
+  border-bottom: none;
+}
+.rbc-scheduling-grid .rbc-label {
+  display: block;
+  padding: 0 10px 0 0;
+  color: var(--haze);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.rbc-scheduling-grid .rbc-time-gutter .rbc-timeslot-group:first-child .rbc-label {
+  visibility: hidden;
+}
+.rbc-scheduling-grid .rbc-current-time-indicator {
+  height: 2px;
+  z-index: 4;
+  background-color: var(--signal);
+  pointer-events: none;
+}
+.rbc-scheduling-grid .rbc-current-time-indicator::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--signal);
+}
+
+/* ── Blocurile ── */
+.rbc-scheduling-grid .rbc-event,
+.rbc-scheduling-grid .rbc-background-event {
+  padding: 0;
+  outline: none;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #0c0b10;
+  transition: box-shadow 120ms ease;
+}
+.rbc-scheduling-grid .cal-event,
+.rbc-scheduling-grid .cal-off {
+  border: 1px solid transparent;
+  border-left-width: 4px;
+}
+.rbc-scheduling-grid .cal-off {
+  background: repeating-linear-gradient(-45deg, rgba(255, 210, 63, 0.12), rgba(255, 210, 63, 0.12) 4px, transparent 4px, transparent 9px);
+  color: #ffe08a;
+}
+.rbc-scheduling-grid .rbc-event:hover {
+  z-index: 6;
+  box-shadow: 0 0 0 1px #0c0b10, 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+.rbc-scheduling-grid .rbc-event:focus-visible,
+.rbc-scheduling-grid .rbc-event.rbc-selected {
+  z-index: 7;
+  box-shadow: 0 0 0 1px #0c0b10, 0 0 0 3px var(--uv);
+}
+.rbc-scheduling-grid .rbc-event-label {
+  display: none;
+}
+.rbc-scheduling-grid .rbc-event-content {
+  height: 100%;
+  overflow: hidden;
+}
+.rbc-scheduling-grid .cal-chip {
+  height: 100%;
+  padding: 2px 6px 2px 5px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+}
+.rbc-scheduling-grid .cal-b {
+  font-weight: 650;
+}
+.rbc-scheduling-grid .cal-soft {
+  opacity: 0.8;
+}
+/* Rândurile curg în jos; ce nu încape întreg nu se arată deloc. */
+.rbc-scheduling-grid .cal-lines {
+  display: flex;
+  height: 100%;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  overflow: hidden;
+}
+.rbc-scheduling-grid .cal-line {
+  flex: none;
+  width: 100%;
+  height: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rbc-scheduling-grid .cal-lines > .cal-line:not(:first-child) {
+  font-size: 11px;
+}
+/* Blocul desenat cât e deschisă fereastra de eveniment nou. */
+.rbc-scheduling-grid .cal-event-draft {
+  z-index: 8;
+  border: none;
+  background: var(--uv) !important;
+  color: #fff;
+  box-shadow: 0 0 0 1px #0c0b10, 0 6px 16px rgba(109, 76, 255, 0.45);
+  animation: cal-draft-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes cal-draft-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.rbc-scheduling-grid .rbc-background-event.cal-event-cancelled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.rbc-scheduling-grid .cal-event-cancelled .cal-line {
+  text-decoration: line-through;
+}
+.rbc-scheduling-grid .rbc-addons-dnd-resize-ns-anchor {
+  width: 100%;
+  height: 8px;
+  cursor: ns-resize;
+}
+.rbc-scheduling-grid .rbc-addons-dnd-resize-ns-icon {
+  display: none;
+}
+.rbc-scheduling-grid .rbc-slot-selection {
+  padding: 2px 6px;
+  border: 1px solid rgba(109, 76, 255, 0.7);
+  border-radius: 6px;
+  background-color: rgba(109, 76, 255, 0.25);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+/* Loc în dreapta coloanei, ca să poți apăsa pe gol lângă blocuri. */
+.rbc-scheduling-grid .rbc-day-slot .rbc-events-container {
+  margin-right: 10px;
+}
+.rbc-scheduling-grid .rbc-timeslot-group {
+  min-height: var(--cal-hour);
+}
+.rbc-scheduling-grid .rbc-time-slot {
+  min-height: 0;
+}
+.rbc-scheduling-grid .rbc-day-slot .rbc-time-slot {
+  cursor: pointer;
+}
+/* Ziua în care omul nu poate: hașurat galben. */
+.rbc-scheduling-grid .rbc-day-slot .rbc-time-slot.rbc-slot-leave {
+  background-color: rgba(255, 210, 63, 0.05) !important;
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 210, 63, 0.09), rgba(255, 210, 63, 0.09) 4px, transparent 4px, transparent 10px) !important;
+}
+/* Orele trecute de azi. */
+.rbc-scheduling-grid .rbc-day-slot .rbc-time-slot.rbc-slot-past {
+  background-color: rgba(0, 0, 0, 0.22);
+}
+.rbc-scheduling-grid .rbc-time-content {
+  z-index: 3;
+  border-top: none;
+  overflow-x: visible;
+}
+.rbc-scheduling-grid .rbc-time-gutter {
+  position: relative;
+  z-index: 2;
+}
+.rbc-scheduling-grid .rbc-event.rbc-event-flash {
+  animation: rbc-event-flash 1.6s ease-out 2;
+}
+@keyframes rbc-event-flash {
+  40% {
+    box-shadow: 0 0 0 1px #0c0b10, 0 0 0 4px rgba(109, 76, 255, 0.6);
+  }
+}
+.rbc-scheduling-grid .rbc-addons-dnd-drag-preview {
+  opacity: 0.85;
+}
+.rbc-scheduling-grid .rbc-addons-dnd-dragged-event {
+  opacity: 0.4;
+}
+/* „Cine e liber”: seara liberă, apeși pe ea ca să pui omul la un eveniment. */
+.rbc-scheduling-grid .rbc-background-event.cal-free {
+  border: 1px dashed rgba(60, 207, 145, 0.55);
+  background: rgba(60, 207, 145, 0.09);
+  color: #8ff0c4;
+  box-shadow: none;
+  opacity: 1;
+  cursor: pointer;
+}
+.rbc-scheduling-grid .rbc-background-event.cal-free:hover {
+  background: rgba(60, 207, 145, 0.18);
+}
+.rbc-scheduling-grid .rbc-background-event.cal-free .cal-line {
+  font-size: 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rbc-scheduling-grid .cal-event-draft,
+  .rbc-scheduling-grid .rbc-event {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Antetul coloanei unui om, antetul zilei în săptămână. */
+.cal-res {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cal-res:hover {
+  background: rgba(243, 241, 250, 0.05);
+}
+.cal-res__bar {
+  width: 4px;
+  height: 30px;
+  flex: none;
+  border-radius: 4px;
+}
+.cal-res__txt {
+  min-width: 0;
+  line-height: 1.2;
+}
+.cal-res__name {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-res__sub {
+  display: block;
+  color: var(--haze);
+  font-size: 11px;
+  font-weight: 500;
+}
+.cal-res__sub.is-leave {
+  color: #ffd23f;
+}
+.cal-dayhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0;
+}
+.cal-dayhead span {
+  color: var(--haze);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cal-dayhead b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.cal-dayhead .is-today {
+  color: var(--paper);
+}
+.cal-dayhead b.is-today {
+  background: var(--signal);
+}
+.cal-hover {
+  position: fixed;
+  z-index: 60;
+  width: 280px;
+  padding: 0.75rem;
+  border: 1px solid rgba(243, 241, 250, 0.16);
+  border-radius: 12px;
+  background: #15141b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+.cal-hover__head {
+  display: flex;
+  gap: 0.5rem;
+}
+.cal-hover__head > span {
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  flex: none;
+  border-radius: 4px;
+}
+.cal-hover__body {
+  display: grid;
+  gap: 2px;
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  font-size: 0.8125rem;
+}

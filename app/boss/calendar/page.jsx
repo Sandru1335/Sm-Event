@@ -5,7 +5,7 @@ import { getSchedule } from '@/lib/availability';
 import { isView, isDay } from '@/lib/calendar';
 import { todayInRomania, isMonth } from '@/lib/dates';
 import PanelBar from '@/components/panel/PanelBar';
-import Scheduler from '@/components/panel/Scheduler';
+import Workspace from '@/components/panel/schedule/Workspace';
 import EventRow from '@/components/panel/EventRow';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ export default async function BossCalendar({ searchParams }) {
   const sp = (await searchParams) || {};
   const today = todayInRomania();
   const day = isDay(sp.zi) ? sp.zi : isMonth(sp.luna) ? `${sp.luna}-01` : today;
-  const view = isView(sp.vedere) ? sp.vedere : 'luna';
+  const view = isView(sp.vedere) ? sp.vedere : isMonth(sp.luna) ? 'luna' : 'zi';
   const [data, members, schedule] = await Promise.all([getScheduleData({ zone: 'boss', view, day, today }), getMembers(), getSchedule(today)]);
   const names = Object.fromEntries(data.people.map((p) => [p.slug, p.name]));
 
@@ -26,10 +26,10 @@ export default async function BossCalendar({ searchParams }) {
       <PanelBar session={session} zone="boss" />
       <main className="adm-main adm-main--wide">
         <h1 className="sr-only">Calendar</h1>
-        <Scheduler
+        <Workspace
           data={data}
           base="/boss/calendar"
-          explicitView={isView(sp.vedere)}
+          explicitView={isView(sp.vedere) || isMonth(sp.luna)}
           newEvent={{ members: members.map(({ slug, name }) => ({ slug, name })), schedule }}
         />
 
