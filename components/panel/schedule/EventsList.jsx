@@ -12,6 +12,7 @@ const FILTERS = [
   ['toate', 'Toate'],
   ['confirmat', 'Confirmate'],
   ['neconfirmat', 'Neconfirmate'],
+  ['terminat', 'Terminate'],
   ['anulat', 'Anulate'],
 ];
 

@@ -35,7 +35,7 @@ export default function PortalSettings({ initial }) {
           <input value={f.bank} maxLength={80} onChange={set('bank')} />
         </label>
         <label className="field">
-          <span>Avansul se plătește în (zile de la acceptare)</span>
+          <span>Avansul (30%) se plătește în (zile de la confirmare)</span>
           <input type="number" min={0} max={120} value={f.advanceDays} onChange={set('advanceDays')} required />
         </label>
         <label className="field">
@@ -44,7 +44,7 @@ export default function PortalSettings({ initial }) {
         </label>
         <label className="field field--wide">
           <span>Termenii contractului</span>
-          <textarea rows={8} maxLength={20000} value={f.terms} onChange={set('terms')} placeholder="Textul pe care clientul îl citește înainte să accepte. Lasă-l citit de un avocat." />
+          <textarea rows={8} maxLength={20000} value={f.terms} onChange={set('terms')} placeholder="Textul contractului, pe care clientul îl vede pe pagina lui. Lasă-l citit de un avocat." />
         </label>
       </div>
       <div className="adm-row adm-row--end">

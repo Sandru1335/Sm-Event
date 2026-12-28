@@ -14,7 +14,6 @@ export async function PUT(request) {
     to,
     newLead: Boolean(b.newLead),
     clientReceipt: Boolean(b.clientReceipt),
-    accepted: Boolean(b.accepted),
     questionnaire: Boolean(b.questionnaire),
   });
   return json({ ok: true });

@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { requireBoss } from '@/lib/session';
 import { getMembers } from '@/lib/store';
+import { getSchedule } from '@/lib/availability';
 import { getClients } from '@/lib/clients';
 import { EVENT_STATUSES } from '@/lib/events';
 import { todayInRomania, fmtDayShort, daysUntil, relativeDay } from '@/lib/dates';
 import PanelBar from '@/components/panel/PanelBar';
 import EventStatusPicker from '@/components/panel/EventStatusPicker';
+import NewEventButton from '@/components/panel/NewEventButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,11 +15,13 @@ const FILTERS = [
   ['', 'Toate'],
   ['neconfirmat', 'Neconfirmate'],
   ['confirmat', 'Confirmate'],
+  ['terminat', 'Terminate'],
   ['anulat', 'Anulate'],
 ];
 
 // Evenimentele într-o listă, fiecare cu statusul lui (îl schimbi direct din rând).
-// Întâi cele care urmează, apoi cele fără dată; cele trecute, la cerere. Cele noi se pun din Calendar.
+// Întâi cele care urmează, apoi cele fără dată; cele trecute, la cerere.
+// „+ Eveniment nou” → detaliile evenimentului; cu data pusă apare și în calendar (unde se poate face și direct).
 export default async function EventsListPage({ searchParams }) {
   const session = await requireBoss();
   const sp = (await searchParams) || {};
@@ -25,7 +29,7 @@ export default async function EventsListPage({ searchParams }) {
   const q = typeof sp.q === 'string' ? sp.q.slice(0, 60) : '';
   const status = EVENT_STATUSES.includes(sp.status) ? sp.status : '';
   const showPast = sp.trecute === '1';
-  const [all, members] = await Promise.all([getClients(today, { q }), getMembers({ withRemoved: true })]);
+  const [all, members, schedule] = await Promise.all([getClients(today, { q }), getMembers({ withRemoved: true }), getSchedule(today)]);
   const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
 
   const list = all.filter((c) => c.event && (!status || c.status === status));
@@ -92,10 +96,12 @@ export default async function EventsListPage({ searchParams }) {
           <div>
             <h1 className="adm-title">Evenimente</h1>
             <p className="adm-muted adm-lead">
-              Fiecare eveniment cu statusul lui. Apeși pe titlu și ai fișa: ofertă, contract, planificare, bani. Cele noi le pui din <Link href="/boss/calendar">Calendar</Link>.
+              Fiecare eveniment cu statusul lui. Apeși pe titlu și ai fișa: detalii, ofertă, contract, planificare, bani.
             </p>
           </div>
         </div>
+
+        <NewEventButton members={members.filter((m) => !m.removed).map(({ slug, name }) => ({ slug, name }))} schedule={schedule} />
 
         <div className="adm-evlist__tools">
           <form className="adm-search" role="search" action="/boss/clienti">

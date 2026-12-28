@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireTeam } from '@/lib/session';
 import { getMembers } from '@/lib/store';
-import { getEvent, getNotes, EVENT_STATUS_LABEL } from '@/lib/events';
+import { getEvent, EVENT_STATUS_LABEL } from '@/lib/events';
 import { getGear, getEquipment, availabilityOn, gearShortages, GEAR_CATEGORIES } from '@/lib/warehouse';
 import { todayInRomania, fmtDayLong, daysUntil, relativeDay } from '@/lib/dates';
 import { crewLabel } from '@/lib/crew';
@@ -13,11 +13,10 @@ import { planFromTemplate, planLocked } from '@/lib/plan';
 import PanelBar from '@/components/panel/PanelBar';
 import QuestionnaireAnswers from '@/components/panel/QuestionnaireAnswers';
 import GearEditor from '@/components/panel/GearEditor';
-import EventNotes from '@/components/panel/EventNotes';
 
 export const dynamic = 'force-dynamic';
 
-// Evenimentul, pentru echipă: program, loc, ce vrea clientul, ce se încarcă și notițele. Fără bani.
+// Evenimentul, pentru echipă: program, loc, ce vrea clientul și ce se încarcă. Fără bani.
 export default async function EventPage({ params }) {
   const { id } = await params;
   const session = await requireTeam();
@@ -25,13 +24,12 @@ export default async function EventPage({ params }) {
   const e = await getEvent(id);
   if (!e) notFound();
   const today = todayInRomania();
-  const [members, notes, gear, stock, avail, short, planSettings] = await Promise.all([
+  const [members, gear, stock, avail, short, planSettings] = await Promise.all([
     getMembers({ withRemoved: true }),
-    getNotes(e.id),
     getGear(e.id),
     getEquipment(),
     availabilityOn(e.date, e.id),
-    e.status !== 'anulat' ? gearShortages(e.id, e.date) : [],
+    ['confirmat', 'neconfirmat'].includes(e.status) ? gearShortages(e.id, e.date) : [],
     getPlanSettings(),
   ]);
   const options = stock.map((i) => ({ id: i.id, name: i.name, category: i.category, free: avail[i.id]?.free ?? 0 }));
@@ -106,12 +104,6 @@ export default async function EventPage({ params }) {
               <dd>{e.crew.length ? crewLabel(e, names) : 'nimeni încă'}</dd>
             </div>
           </dl>
-          {e.brief && (
-            <>
-              <h2 className="adm-doc__h adm-section">Instrucțiuni</h2>
-              <p className="adm-pre">{e.brief}</p>
-            </>
-          )}
         </section>
 
         <section className="adm-card adm-section">
@@ -146,10 +138,6 @@ export default async function EventPage({ params }) {
           <GearEditor eventId={e.id} initial={gear} options={options} categories={GEAR_CATEGORIES} readOnly={e.status === 'anulat'} />
         </section>
 
-        <section className="adm-card adm-section">
-          <h2 className="adm-h2">Notițe</h2>
-          <EventNotes eventId={e.id} initial={notes} me={session.actor} />
-        </section>
       </main>
     </>
   );

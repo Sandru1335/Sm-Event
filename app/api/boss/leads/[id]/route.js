@@ -1,6 +1,6 @@
-// Fișa evenimentului, partea clientului: întâlnirea, ce ne-a spus, când îl suni, notițele, DJ-ul propus.
+// Fișa evenimentului, partea care nu ține de eveniment: întâlnirea cu clientul și notițele boss-ului.
 // Datele evenimentului (titlu, dată, loc, contact, status) se schimbă din eveniment, ca să fie un singur loc pentru ele.
-import { updateLead, getLead, getMember, logActivity } from '@/lib/store';
+import { updateLead, getLead, logActivity } from '@/lib/store';
 import { json, fail, readJson, requireZone } from '@/lib/http';
 
 export const runtime = 'nodejs';
@@ -24,14 +24,7 @@ export async function PATCH(request, { params }) {
     fields.meetingAt = body.meetingAt || null;
     action = body.meetingAt ? `a stabilit întâlnirea (${body.meetingAt.replace('T', ' ')})` : 'a scos întâlnirea';
   }
-  if ('message' in body) fields.message = text(body.message, 2000);
-  if ('contactWhen' in body) fields.contactWhen = text(body.contactWhen, 120);
   if ('notes' in body) fields.notes = text(body.notes, 2000);
-  if ('dj' in body) {
-    const m = body.dj ? await getMember(body.dj) : null;
-    if (body.dj && m?.role !== 'dj') return fail('DJ necunoscut.');
-    fields.dj = body.dj || null;
-  }
 
   if (!(await getLead(id))) return fail('Fișa nu există.', 404);
   const lead = await updateLead(id, fields);

@@ -188,7 +188,7 @@ export default function CalendarGrid({
   );
 
   const minWidth = showResources && columns.length > 1 ? 64 + columns.length * 168 : undefined;
-  const editable = (ev) => canEdit && Boolean(ev.event) && ev.event.status !== 'anulat';
+  const editable = (ev) => canEdit && Boolean(ev.event) && (ev.event.status === 'confirmat' || ev.event.status === 'neconfirmat');
 
   return (
     <div className={`rbc-scheduling-grid rbc-density-${density}`} style={minWidth ? { minWidth } : undefined}>

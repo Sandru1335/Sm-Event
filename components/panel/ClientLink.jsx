@@ -10,7 +10,7 @@ function message({ url, name, date, stage, planning }) {
   const hi = `Bună${first ? `, ${first}` : ''}!`;
   const when = date ? ` din ${fmtDay(date)}` : '';
   if (planning) return [`${hi} Ca să pregătim seara${when}, completează planificarea pe pagina ta:`, url, 'Durează cam 5 minute. O poți schimba oricând până în ziua evenimentului.'].join('\n');
-  if (stage === 'oferta') return [`${hi} Aici e oferta Sound Masters pentru evenimentul${when}:`, url, 'Dacă îți place, o accepți direct din pagină.'].join('\n');
+  if (stage === 'oferta') return [`${hi} Aici e oferta Sound Masters pentru evenimentul${when}:`, url, 'Dacă îți place, spune-ne și o confirmăm noi.'].join('\n');
   if (stage === 'avans') return [`${hi} Pe pagina ta găsești contractul și datele pentru avans:`, url].join('\n');
   return [`${hi} Aici e pagina ta Sound Masters, cu oferta, plățile și planificarea serii${when}:`, url].join('\n');
 }

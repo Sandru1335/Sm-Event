@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { CATEGORIES, CATEGORY_LABEL, fmtEur, toEuro, toCents, offerTotals } from '@/lib/money';
+import { CATEGORIES, CATEGORY_LABEL, fmtEur, toEuro, toCents, offerTotals, advanceFor, ADVANCE_PERCENT } from '@/lib/money';
 import { fmtDay } from '@/lib/dates';
 import { waLink } from '@/lib/whatsapp';
 
@@ -26,7 +26,6 @@ export default function OfferEditor({ offer: initial, packages, djs, djBusy = {}
     dj: initial.dj,
     djFee: toEuro(initial.djFee),
     discount: toEuro(initial.discount),
-    advance: toEuro(initial.advance),
     validUntil: initial.validUntil,
     clientNote: initial.clientNote,
   });
@@ -85,7 +84,7 @@ export default function OfferEditor({ offer: initial, packages, djs, djBusy = {}
       publicUrl(),
       `Total: ${fmtEur(totals.total)}.`,
       form.validUntil ? `Oferta e valabilă până la ${fmtDay(form.validUntil)}.` : '',
-      'Dacă îți place, o accepți direct din pagină. Pentru întrebări, scrie-ne aici.',
+      'Dacă îți place, spune-ne și o confirmăm noi. Pentru întrebări, scrie-ne aici.',
     ]
       .filter(Boolean)
       .join('\n');
@@ -226,10 +225,6 @@ export default function OfferEditor({ offer: initial, packages, djs, djBusy = {}
               <span>Reducere (€)</span>
               <input type="number" min={0} step="0.01" inputMode="decimal" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} />
             </label>
-            <label className="field">
-              <span>Avans la acceptare (€)</span>
-              <input type="number" min={0} step="0.01" inputMode="decimal" value={form.advance} onChange={(e) => setForm({ ...form, advance: e.target.value })} />
-            </label>
           </div>
           <dl className="adm-totals">
             <dt>Subtotal</dt>
@@ -242,6 +237,8 @@ export default function OfferEditor({ offer: initial, packages, djs, djBusy = {}
             )}
             <dt>Total</dt>
             <dd className="adm-totals__big">{fmtEur(totals.total)}</dd>
+            <dt>Avans ({ADVANCE_PERCENT}%)</dt>
+            <dd>{fmtEur(advanceFor(totals.total))}</dd>
           </dl>
         </div>
         {unpriced > 0 && <p className="adm-error adm-small">{unpriced === 1 ? 'O linie nu are preț.' : `${unpriced} linii nu au preț.`}</p>}
@@ -305,8 +302,8 @@ export default function OfferEditor({ offer: initial, packages, djs, djBusy = {}
         {confirming ? (
           <form className="adm-grid" onSubmit={confirm}>
             <p className="field--wide">
-              Clientul a acceptat la telefon? Contractul primește următorul număr, cu avansul din ofertă ({fmtEur(Math.min(toCents(form.advance) || 0, totals.total))}), iar oferta nu se mai poate modifica.
-              Clientul își vede contractul și plățile pe pagina lui. Dacă acceptă singur de acolo, nu mai apeși nimic.
+              Confirmi oferta? Doar noi o confirmăm, după ce vorbim cu clientul. Contractul primește următorul număr, cu avansul de {ADVANCE_PERCENT}% ({fmtEur(advanceFor(totals.total))}), evenimentul trece la „Confirmat”, iar oferta nu se mai poate modifica.
+              Clientul își vede contractul și plățile pe pagina lui.
             </p>
             <label className="field">
               <span>Notițe la contract (interne)</span>
@@ -324,7 +321,7 @@ export default function OfferEditor({ offer: initial, packages, djs, djBusy = {}
         ) : (
           <div className="adm-row adm-row--wrap">
             <button className="btn btn--small" type="button" onClick={() => setConfirming(true)} disabled={state.busy || !items.length}>
-              Clientul a acceptat la telefon → contract
+              Confirmă oferta → contract
             </button>
             {offer.status === 'refuzata' ? (
               <button type="button" className="adm-link" onClick={() => setStatus('ciorna', 'Oferta e din nou ciornă.')}>

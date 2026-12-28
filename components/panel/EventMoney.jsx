@@ -168,7 +168,7 @@ export default function EventMoney({ eventId, money, members, categories, catego
         </ul>
       )}
       {!money.final && money.status !== 'anulat' && (
-        <p className="adm-muted adm-small">Se scade definitiv a doua zi după eveniment, dacă e confirmat.</p>
+        <p className="adm-muted adm-small">Se scade definitiv când evenimentul trece la „terminat” (singur, a doua zi după un eveniment confirmat).</p>
       )}
 
       {state.error && <p className="adm-error adm-small">{state.error}</p>}

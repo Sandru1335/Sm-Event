@@ -13,21 +13,16 @@ import PrintButton from '@/components/PrintButton';
 import PlanningForm from '@/components/PlanningForm';
 import { getPlanSettings } from '@/lib/planning';
 import { planFromTemplate, isEmptyPlan, planLocked } from '@/lib/plan';
-import AcceptOffer from '@/components/AcceptOffer';
 import CopyText from '@/components/CopyText';
 import '../client.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Pagina ta | Sound Masters', robots: { index: false, follow: false } };
 
-const fmtSigned = (iso) =>
-  new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' }).format(new Date(iso));
-
 // Fila deschisă când clientul intră fără să aleagă: pasul la care a rămas.
+// Clientul nu acceptă nimic pe pagină: oferta o confirmăm noi, după ce vorbim cu el.
 function nextTab(p, tabs) {
   const has = (k) => tabs.some(([t]) => t === k);
-  const signed = p.contract && (p.contract.signedAt || p.contract.status === 'semnat');
-  if (has('contract') && p.offer?.status === 'acceptata' && !signed) return 'contract';
   if (has('plati') && p.payments.some((x) => x.key === 'avans' && !x.paid)) return 'plati';
   if (has('planificare') && p.event.open && !p.event.qSavedAt) return 'planificare';
   if (has('oferta') && !p.contract) return 'oferta';
@@ -47,12 +42,9 @@ export default async function ClientPortal({ params, searchParams }) {
   const first = p.lead.name.split(' ')[0];
   const o = p.offer;
   const k = p.contract;
-  const signed = Boolean(k && (k.signedAt || k.status === 'semnat'));
-  const canAccept = Boolean(o && !o.expired && (k ? k.status !== 'anulat' && !signed : o.status === 'trimisa'));
-  const showAccept = canAccept || o?.status === 'ciorna';
   const phoneOk = !contact.phone.includes('X');
   const href = (t) => `/client/${token}?tab=${t}`;
-  const todo = { contract: canAccept, plati: p.payments.some((x) => !x.paid && x.key === 'avans'), planificare: Boolean(p.event?.open && !p.event.qSavedAt) };
+  const todo = { plati: p.payments.some((x) => !x.paid && x.key === 'avans'), planificare: Boolean(p.event?.open && !p.event.qSavedAt) };
   const planSettings = tab === 'planificare' && p.event ? await getPlanSettings() : null;
   const plan = planSettings ? (isEmptyPlan(p.event.plan) ? planFromTemplate(planSettings.templates, p.event.type || p.lead.type) : p.event.plan) : null;
   const locked = planSettings ? planLocked(p.event.date, today, planSettings.lockDays) : false;
@@ -91,7 +83,8 @@ export default async function ClientPortal({ params, searchParams }) {
       {tab === 'oferta' && o && (
         <section aria-label="Oferta">
           {o.expired && <p className="offer__warn">{o.status === 'refuzata' ? 'Oferta aceasta nu mai e valabilă.' : 'Oferta a expirat. Scrie-ne și îți confirmăm prețurile.'}</p>}
-          {o.status === 'acceptata' && <p className="offer__ok">Ai acceptat oferta{k ? `. Contractul tău are numărul ${k.code}` : ''}.</p>}
+          {o.status === 'acceptata' && <p className="offer__ok">Oferta e confirmată{k ? `. Contractul tău are numărul ${k.code}` : ''}.</p>}
+          {o.status === 'trimisa' && !o.expired && <p className="offer__muted portal__gap">Ți se potrivește? Spune-ne la telefon sau pe WhatsApp și o confirmăm noi.</p>}
 
           <div className="offer__items">
             {groups.map(([label, list]) => (
@@ -128,7 +121,7 @@ export default async function ClientPortal({ params, searchParams }) {
             <dd className="offer__total">{fmtEur(o.total)}</dd>
             {o.advance > 0 && (
               <>
-                <dt className="offer__muted">din care avans, la acceptare</dt>
+                <dt className="offer__muted">din care avans, la confirmare</dt>
                 <dd className="offer__muted">{fmtEur(Math.min(o.advance, o.total))}</dd>
               </>
             )}
@@ -137,10 +130,10 @@ export default async function ClientPortal({ params, searchParams }) {
           {o.clientNote && <p className="offer__note">{o.clientNote}</p>}
 
           <div className="offer__actions no-print">
-            {showAccept && (
-              <Link className="btn" href={href('contract')}>
-                Accept oferta
-              </Link>
+            {phoneOk && o.status === 'trimisa' && !o.expired && (
+              <a className="btn" href={`tel:${contact.phone.replace(/\s/g, '')}`}>
+                Sună-ne
+              </a>
             )}
             <PrintButton />
           </div>
@@ -149,13 +142,7 @@ export default async function ClientPortal({ params, searchParams }) {
 
       {tab === 'contract' && o && (
         <section aria-label="Contract">
-          {signed ? (
-            <p className="offer__ok">
-              {k.signedAt ? `Ai acceptat pe ${fmtSigned(k.signedAt)}, ca ${k.signedName}.` : 'Contractul e semnat.'} Contractul {k.code}.
-            </p>
-          ) : (
-            k?.status === 'anulat' && <p className="offer__warn">Contractul a fost anulat. Sună-ne dacă e o greșeală.</p>
-          )}
+          {k?.status === 'anulat' && <p className="offer__warn">Contractul a fost anulat. Sună-ne dacă e o greșeală.</p>}
 
           <dl className="portal__facts">
             {k && (
@@ -189,7 +176,6 @@ export default async function ClientPortal({ params, searchParams }) {
             </div>
           )}
 
-          {showAccept && <AcceptOffer token={token} hasTerms={Boolean(p.terms)} preview={o.status === 'ciorna'} />}
           <div className="offer__actions no-print">
             <PrintButton />
           </div>

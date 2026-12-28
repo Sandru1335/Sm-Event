@@ -2,13 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireBoss } from '@/lib/session';
 import { getMembers } from '@/lib/store';
-import { getClient, timeline } from '@/lib/clients';
+import { getClient } from '@/lib/clients';
 import { getContract } from '@/lib/sales';
-import { getNotes, questionnaireOpen, EVENT_STATUS_LABEL } from '@/lib/events';
+import { questionnaireOpen, EVENT_STATUS_LABEL } from '@/lib/events';
 import { checkPhone } from '@/lib/phone';
 import { getGear } from '@/lib/warehouse';
 import { getSchedule } from '@/lib/availability';
-import { autoSentFor } from '@/lib/automessages';
 import { eventMoney, EXPENSE_CATEGORIES, EXPENSE_LABEL } from '@/lib/finance';
 import { answeredCount } from '@/lib/questionnaire';
 import { filledMoments } from '@/lib/plan';
@@ -19,7 +18,6 @@ import { waLink } from '@/lib/whatsapp';
 import PanelBar from '@/components/panel/PanelBar';
 import EventStatusPicker from '@/components/panel/EventStatusPicker';
 import MeetingForm from '@/components/panel/MeetingForm';
-import ClientDetails from '@/components/panel/ClientDetails';
 import ClientNotes from '@/components/panel/ClientNotes';
 import NewOfferButton from '@/components/panel/NewOfferButton';
 import DeleteEvent from '@/components/panel/DeleteEvent';
@@ -32,8 +30,7 @@ import EventMoney from '@/components/panel/EventMoney';
 export const dynamic = 'force-dynamic';
 
 const TABS = [
-  ['eveniment', 'Eveniment'],
-  ['client', 'Client'],
+  ['eveniment', 'Detalii eveniment'],
   ['oferta', 'Ofertă și contract'],
   ['chestionar', 'Planificare'],
   ['bani', 'Bani'],
@@ -51,20 +48,17 @@ export default async function EventFilePage({ params, searchParams }) {
   const c = await getClient(id, today);
   if (!c) notFound();
   const sp = (await searchParams) || {};
-  const tab = sp.tab === 'rezumat' ? 'client' : TABS.some(([k]) => k === sp.tab) ? sp.tab : 'eveniment';
+  const tab = TABS.some(([k]) => k === sp.tab) ? sp.tab : 'eveniment';
   const l = c.lead;
   const e = c.event;
 
   const members = await getMembers({ withRemoved: true });
-  const djs = members.filter((m) => m.role === 'dj' && !m.removed).map(({ slug, name }) => ({ slug, name }));
-  const [contract, notes, gear, money, schedule] = await Promise.all([
+  const [contract, gear, money, schedule] = await Promise.all([
     tab === 'oferta' && c.contract ? getContract(c.contract.id) : null,
-    tab === 'notite' && e ? getNotes(e.id) : [],
     tab === 'eveniment' && e ? getGear(e.id) : [],
     tab === 'bani' && e ? eventMoney(e.id) : null,
     tab === 'eveniment' && e ? getSchedule(today) : null,
   ]);
-  if (tab === 'client') c.autoSent = await autoSentFor(l.id);
 
   const openOffer = c.offers.filter((o) => o.status === 'ciorna' || o.status === 'trimisa').at(-1);
   const filled = e ? answeredCount(e.answers) + filledMoments(e.plan) : 0;
@@ -128,25 +122,6 @@ export default async function EventFilePage({ params, searchParams }) {
 
         <div className="adm-client">
           <div className="adm-client__main">
-            {tab === 'client' && (
-              <>
-                <ClientDetails lead={l} djs={djs} />
-                <section className="adm-card adm-section">
-                  <h2 className="adm-h2">Ce s-a întâmplat</h2>
-                  <ul className="adm-activity">
-                    {timeline(c).map((x, i) => (
-                      <li key={i}>
-                        <time className="adm-muted adm-small" dateTime={x.at}>
-                          {fmtWhen(x.at)}
-                        </time>
-                        <span>{x.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </>
-            )}
-
             {tab === 'oferta' && (
               <>
                 <section className="adm-card adm-section">
@@ -172,7 +147,7 @@ export default async function EventFilePage({ params, searchParams }) {
                     </p>
                   )}
                 </section>
-                {contract ? <ContractControls contract={contract} /> : c.offers.length > 0 && <p className="adm-muted">Contractul apare când clientul acceptă oferta pe pagina lui, sau când confirmi tu din editorul ofertei că a acceptat la telefon.</p>}
+                {contract ? <ContractControls contract={contract} /> : c.offers.length > 0 && <p className="adm-muted">Contractul apare când confirmi oferta din editorul ei, după ce vorbești cu clientul.</p>}
               </>
             )}
 
@@ -231,38 +206,13 @@ export default async function EventFilePage({ params, searchParams }) {
                 empty('Fișa n-are eveniment.')
               ))}
 
-            {tab === 'notite' && (
-              <>
-                <ClientNotes leadId={l.id} notes={l.notes} />
-                {e && (
-                  <section className="adm-card adm-section">
-                    <h2 className="adm-h2">Notițele echipei</h2>
-                    {notes.length === 0 ? (
-                      <p className="adm-muted">Niciuna. Echipa le scrie pe pagina evenimentului.</p>
-                    ) : (
-                      <ul className="adm-activity">
-                        {notes.map((n) => (
-                          <li key={n.id}>
-                            <time className="adm-muted adm-small" dateTime={n.at}>
-                              {fmtWhen(n.at)}
-                            </time>
-                            <span>
-                              <strong>{n.actor}</strong> {n.text}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                )}
-              </>
-            )}
+            {tab === 'notite' && <ClientNotes leadId={l.id} notes={l.notes} />}
           </div>
 
           <aside className="adm-client__side">
             <section className="adm-card adm-stage">
               {e && <EventStatusPicker eventId={e.id} status={e.status} />}
-              {e?.contractId && <p className="adm-muted adm-small">Are contract: s-a confirmat singur când clientul a acceptat oferta.</p>}
+              {e?.contractId && <p className="adm-muted adm-small">Are contract: s-a confirmat când ai confirmat oferta.</p>}
               <MeetingForm leadId={l.id} meetingAt={l.meetingAt} />
             </section>
             {(c.offers.some((o) => o.status !== 'ciorna') || c.status === 'confirmat') && <ClientLink token={l.portalToken} name={e?.clientName || l.name} phone={shownPhone} date={c.date} stage={c.stage} />}

@@ -6,7 +6,8 @@ import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
 import { checkPhone } from '@/lib/phone';
 
-// Eveniment nou, din calendar (boss sau echipă), într-o fereastră mică lângă ziua pe care ai apăsat.
+// Eveniment nou: din calendar (boss sau echipă), într-o fereastră mică lângă ziua pe care ai apăsat,
+// sau din Evenimente (boss), unde data poate rămâne necompletată și o pui după, în detalii.
 // Titlul spune și ce eveniment e („Nuntă Ana și Mihai”). Orele merg din 30 în 30 de minute, dintr-o listă.
 // Pornește neconfirmat; dacă e deja sigur, alegi „Confirmat”. Telefonul se verifică pe loc.
 // Cât timp e deschisă, calendarul desenează blocul nou (onDraft). Salvat, rămâi în calendar (onCreated).
@@ -49,7 +50,7 @@ export default function NewEventForm({ members, schedule, api = '/api/boss', def
   const endOptions = useMemo(() => Array.from({ length: 24 }, (_, i) => fromMin(toMin(startTime) + (i + 1) * 30)), [startTime]);
 
   function checkPhoneNow() {
-    const p = checkPhone(phone);
+    const p = checkPhone(phone, { required: true });
     setErrors((e) => ({ ...e, clientPhone: p.error || '' }));
     if (!p.error) setPhone(p.phone);
     return !p.error;
@@ -94,7 +95,7 @@ export default function NewEventForm({ members, schedule, api = '/api/boss', def
 
         <label className="field">
           <span>Data</span>
-          <input name="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} />
+          <input name="date" type="date" required={Boolean(defaultDate)} value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} />
           {errors.date && <em className="adm-error adm-small">{errors.date}</em>}
         </label>
 
@@ -146,6 +147,7 @@ export default function NewEventForm({ members, schedule, api = '/api/boss', def
         <label className="field">
           <span>Telefon</span>
           <input
+            required
             name="clientPhone"
             type="tel"
             inputMode="tel"

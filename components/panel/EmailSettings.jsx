@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 const KINDS = [
   ['newLead', 'Client nou de pe site'],
   ['clientReceipt', 'Confirmare pentru client („te sunăm”), dacă a lăsat email'],
-  ['accepted', 'Clientul a acceptat oferta pe pagina lui'],
   ['questionnaire', 'Clientul a completat planificarea'],
 ];
 

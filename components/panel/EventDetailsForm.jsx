@@ -26,7 +26,7 @@ function TimeSelect({ name, value, empty }) {
   );
 }
 
-// Detaliile evenimentului, doar pentru boss: titlul, data, orele, locul, contactul, cine merge, instrucțiunile.
+// Detaliile evenimentului, doar pentru boss: titlul, data, orele, locul, numărul de invitați, contactul (cu telefon obligatoriu), cine merge.
 // Un singur loc pentru ele: se copiază singure pe contract și pe partea clientului. Statusul e lângă, pe fișă.
 export default function EventDetailsForm({ event, members, hasContract, schedule }) {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
     e.preventDefault();
     setState({ busy: true, error: '', ok: '' });
     const data = Object.fromEntries(new FormData(e.currentTarget));
-    const p = checkPhone(data.clientPhone);
+    const p = checkPhone(data.clientPhone, { required: true });
     if (p.error) return setState({ busy: false, error: p.error, ok: '' });
     data.clientPhone = p.phone;
     const res = await fetch(`/api/boss/events/${event.id}`, {
@@ -79,7 +79,7 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
           <TimeSelect name="endTime" value={event.endTime} empty="nu știu încă" />
         </label>
         <label className="field">
-          <span>Invitați</span>
+          <span>Număr de invitați</span>
           <input name="guests" type="number" min={1} max={100000} inputMode="numeric" defaultValue={event.guests ?? ''} />
         </label>
         <LocationInput defaultValue={event.location} fillAddress="address" />
@@ -93,7 +93,7 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
         </label>
         <label className="field">
           <span>Telefon</span>
-          <input name="clientPhone" type="tel" inputMode="tel" maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
+          <input name="clientPhone" type="tel" inputMode="tel" required maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
         </label>
         <label className="field">
           <span>Email</span>
@@ -110,10 +110,6 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
             eventId={event.id}
           />
         </div>
-        <label className="field field--wide">
-          <span>Instrucțiuni pentru echipă (le văd toți și apar pe fișă)</span>
-          <textarea name="brief" rows={4} maxLength={3000} defaultValue={event.brief} placeholder="ex. Intrarea pentru marfă e prin spate. Ținută: cămașă neagră." />
-        </label>
       </div>
       <div className="adm-row">
         <button className="btn btn--small" type="submit" disabled={state.busy}>

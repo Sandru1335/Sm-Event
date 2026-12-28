@@ -6,10 +6,11 @@ import { useRouter } from 'next/navigation';
 const OPTIONS = [
   ['neconfirmat', 'Neconfirmat'],
   ['confirmat', 'Confirmat'],
+  ['terminat', 'Terminat'],
   ['anulat', 'Anulat'],
 ];
 
-// Statusul evenimentului: neconfirmat (până se confirmă), confirmat, anulat. Se salvează pe loc.
+// Statusul evenimentului: neconfirmat (până se confirmă), confirmat, terminat (singur, după dată), anulat. Se salvează pe loc.
 // `compact`: o listă mică colorată, pentru rândurile din Evenimente. Altfel trei butoane, pe fișă.
 export default function EventStatusPicker({ eventId, status, compact = false }) {
   const router = useRouter();

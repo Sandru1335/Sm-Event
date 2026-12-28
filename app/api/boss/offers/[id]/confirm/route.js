@@ -1,4 +1,4 @@
-// Clientul a acceptat la telefon: se face contractul cu număr nou. Avansul vine din ofertă. { notes }
+// Confirmăm noi oferta (clientul nu o acceptă online): se face contractul cu număr nou, avansul de 30%. { notes }
 import { confirmOffer } from '@/lib/sales';
 import { queueSync } from '@/lib/google';
 import { logActivity } from '@/lib/store';

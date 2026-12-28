@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireTeam } from '@/lib/session';
 import { getMembers } from '@/lib/store';
-import { getEvent, getNotes } from '@/lib/events';
+import { getEvent } from '@/lib/events';
 import { getGear } from '@/lib/warehouse';
 import { fmtDayLong, fmtWhen } from '@/lib/dates';
 import { contact } from '@/lib/content';
@@ -22,7 +22,7 @@ export default async function EventSheet({ params }) {
   if (!/^\d+$/.test(id)) notFound();
   const e = await getEvent(id);
   if (!e) notFound();
-  const [members, notes, gear, planSettings] = await Promise.all([getMembers({ withRemoved: true }), getNotes(e.id), getGear(e.id), getPlanSettings()]);
+  const [members, gear, planSettings] = await Promise.all([getMembers({ withRemoved: true }), getGear(e.id), getPlanSettings()]);
   const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
   const hours = [e.startTime, e.endTime].filter(Boolean).join(' - ');
   const address = e.address || e.answers.address || '';
@@ -91,12 +91,6 @@ export default async function EventSheet({ params }) {
           </div>
         </dl>
 
-        {e.brief && (
-          <section>
-            <h2 className="adm-doc__h">Instrucțiuni</h2>
-            <p className="adm-pre">{e.brief}</p>
-          </section>
-        )}
 
         <section>
           <h2 className="adm-doc__h">Programul și muzica</h2>
@@ -136,23 +130,6 @@ export default async function EventSheet({ params }) {
                     {g.loaded ? '✓' : ''}
                   </span>
                   {g.qty > 1 ? `${g.name} × ${g.qty}` : g.name}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-
-        {notes.length > 0 && (
-          <section>
-            <h2 className="adm-doc__h">Notițe</h2>
-            <ul className="adm-notes adm-notes--sheet">
-              {notes.slice(0, 8).map((n) => (
-                <li key={n.id}>
-                  <span className="adm-muted adm-small">
-                    {n.actor}, {fmtWhen(n.at)}:
-                  </span>{' '}
-                  {n.text}
                 </li>
               ))}
             </ul>

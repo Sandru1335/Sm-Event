@@ -46,7 +46,7 @@ export default function ContractControls({ contract: initial }) {
       <p className="adm-muted adm-small adm-lead">
         {c.signedAt
           ? `Acceptat de client pe pagina lui: ${c.signedName}, ${new Date(c.signedAt).toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest', dateStyle: 'long', timeStyle: 'short' })}.`
-          : 'Clientul nu l-a acceptat încă pe pagina lui. Dacă îl semnați pe hârtie, alege „Semnat”.'}
+          : 'Dacă îl semnați pe hârtie, alege „Semnat”.'}
       </p>
       <div className="adm-grid">
         <label className="field">

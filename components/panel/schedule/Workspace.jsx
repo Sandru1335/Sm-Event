@@ -823,7 +823,7 @@ function ItemPopover({ anchor, item, isBoss, api, names, myId, now, onClose, onD
         </dd>
       </dl>
       {e.contract && <p className="adm-muted adm-small">Are contract, deci nu se șterge. Dacă nu mai are loc, pune-l pe „Anulat” din fișă.</p>}
-      {isBoss && e.status !== 'anulat' && <p className="adm-muted adm-small">Îl muți trăgându-l în calendar, în vederea Zi sau Săptămână.</p>}
+      {isBoss && (e.status === 'confirmat' || e.status === 'neconfirmat') && <p className="adm-muted adm-small">Îl muți trăgându-l în calendar, în vederea Zi sau Săptămână.</p>}
       {state.error && <p className="adm-error adm-small">{state.error}</p>}
     </PopoverShell>
   );

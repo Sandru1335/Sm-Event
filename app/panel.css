@@ -2820,6 +2820,7 @@ button.sch-n.is-today:hover {
   --st-confirmat: #3ecf8e;
   --st-neconfirmat: #f5b942;
   --st-anulat: #ff5d5d;
+  --st-terminat: #9a97ae;
 }
 .adm-st {
   display: inline-flex;
@@ -2848,6 +2849,12 @@ button.sch-n.is-today:hover {
 }
 .adm-st--anulat {
   --st: var(--st-anulat);
+}
+.adm-st--terminat {
+  --st: var(--st-terminat);
+}
+.adm-seg__opt--terminat {
+  --st: var(--st-terminat);
 }
 
 /* Alegerea statusului: două sau trei butoane lipite, cel ales colorat. */
@@ -2994,4 +3001,12 @@ button.sch-n.is-today:hover {
   border-color: var(--line);
   background: rgba(243, 241, 250, 0.06);
   color: var(--paper);
+}
+.adm-stage .adm-seg {
+  flex-wrap: wrap;
+}
+.adm-stage .adm-seg__opt {
+  flex: 1 1 45%;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
 }

@@ -22,25 +22,26 @@ Ai nevoie de Node 22.13 sau mai nou.
 | `/echipa` | DJ-ii și Răzvan, cu parola echipei | După parolă, fiecare alege cine e. Își schimbă textul, poza, video-ul, emailul și mixurile, vede evenimentele și depozitul. Nu vede bani și nici cereri. |
 | `/boss` | doar boss-ul, cu parola boss | Cinci meniuri: Acasă, Evenimente, Calendar, Bani, Setări (cu Pachete și Site). Cu parola boss nu intri în `/echipa`, iar cu cea a echipei nu intri în `/boss`. |
 | `/confidentialitate` | oricine | Politica de confidențialitate (GDPR). |
-| `/client/…` | clientul, din linkul primit | Pagina lui: oferta (fără onorariul DJ-ului), contractul pe care îl acceptă, plățile cu IBAN-ul, planificarea serii și echipa care vine. Linkurile vechi `/oferta/…` și `/chestionar/…` duc aici. |
+| `/client/…` | clientul, din linkul primit | Pagina lui: oferta (fără onorariul DJ-ului), contractul după ce confirmăm noi oferta, plățile cu IBAN-ul, planificarea serii și echipa care vine. Linkurile vechi `/oferta/…` și `/chestionar/…` duc aici. |
 
 ## Evenimente: de la „Hai să ne cunoaștem” la seara evenimentului
 
-Fiecare eveniment are o fișă (`/boss/clienti/…`, „Fișa evenimentului”) cu tot ce ține de el: evenimentul, clientul, oferta, contractul, planificarea serii, banii și notițele. În meniul **Evenimente** (`/boss/clienti`) stau toate într-o listă: data, titlul, contactul, echipa și **statusul**, pe care îl schimbi direct din rând. Întâi cele care urmează, apoi cele fără dată; cele trecute, la cerere. Filtrezi pe status și cauți după nume sau telefon.
+Fiecare eveniment are o fișă (`/boss/clienti/…`, „Fișa evenimentului”) cu filele **Detalii eveniment** (titlul, data, orele, locul, numărul de invitați, contactul cu telefon obligatoriu, cine merge, ce se încarcă), Ofertă și contract, Planificare, Bani și Notițe (ale tale). Lângă: statusul, întâlnirea cu clientul și ștergerea. În meniul **Evenimente** (`/boss/clienti`) stau toate într-o listă: data, titlul, contactul, echipa și **statusul**, pe care îl schimbi direct din rând. Întâi cele care urmează, apoi cele fără dată; cele trecute, la cerere. Filtrezi pe status și cauți după nume sau telefon. **„+ Eveniment nou”** cere titlul și telefonul (data poate veni după) și te duce în Detalii eveniment; cu data pusă apare și în calendar, unde se poate face și direct.
 
 | Status | Când |
 | --- | --- |
 | Neconfirmat | Implicit: cererea de pe site, sau evenimentul pus în calendar fără să alegi altceva |
-| Confirmat | Îl alegi tu (la creare sau după), sau se pune singur când clientul acceptă oferta și se face contractul |
+| Confirmat | Îl alegi tu (la creare sau după), sau se pune singur când confirmi oferta și se face contractul |
+| Terminat | Singur, a doua zi după un eveniment confirmat (sau îl alegi tu). Atunci se scade definitiv amortizarea |
 | Anulat | Îl alegi tu, sau se pune singur când anulezi contractul |
 
-În calendar, culoarea spune statusul: verde confirmat, galben neconfirmat, roșu anulat. Oamenii n-au culori proprii. Datele evenimentului (titlu, dată, ore, loc, contact, echipă) se schimbă într-un singur loc, la „Eveniment” pe fișă; se copiază singure pe contract și pe partea clientului. Titlul spune și ce eveniment e („Nuntă Ana și Mihai”); de acolo se alege șablonul planului serii.
+În calendar, culoarea spune statusul: verde confirmat, galben neconfirmat, gri terminat, roșu anulat. Oamenii n-au culori proprii. Datele evenimentului (titlu, dată, ore, loc, contact, echipă) se schimbă într-un singur loc, la „Eveniment” pe fișă; se copiază singure pe contract și pe partea clientului. Titlul spune și ce eveniment e („Nuntă Ana și Mihai”); de acolo se alege șablonul planului serii.
 
 1. **Formularul de pe site** cere numele, telefonul, emailul (opțional) și când îi putem suna.
-2. **Oferta**: de pe fișă apeși „Fă oferta”. Alegi pachetele, prețul pentru clientul respectiv, reducerea, avansul cerut, DJ-ul și onorariul lui (intern). „Trimite pe WhatsApp” trimite linkul paginii clientului.
-3. **Contractul**: clientul citește oferta și termenii pe pagina lui, bifează că e de acord și își scrie numele. Se face singur contractul, cu numărul următor (`SM-CTR-2026/001`), și rămân salvate numele, data și ora. Dacă a acceptat la telefon, apeși tu „Clientul a acceptat la telefon”, iar el doar își acceptă contractul pe pagină. Pe fișă, la „Ofertă și contract”, bifezi avansul și restul când vezi banii. „Rezumatul de printat” e foaia pentru PDF.
-4. **Evenimentul** există de la cerere (neconfirmat); contractul îl confirmă. Pe fișă, la „Eveniment”, pui orele, adresa, cine merge și instrucțiunile. Clientul completează planificarea pe pagina lui. La „Bani” vezi venitul, onorariile și cheltuielile.
-**Pagina clientului** are un singur link, trimis din cardul „Pagina clientului” de pe fișă. Clientul vede doar filele la care a ajuns: Oferta, Contract, Plăți (avansul și restul, cu termenele și IBAN-ul), Planificare și Echipa ta (DJ-ul, cu poza și textul din profil). Se deschide singură la pasul următor. Datele de plată, termenele și textul contractului se pun în Setări, la „Pagina clientului”. Acceptarea online a contractului trebuie verificată cu un avocat.
+2. **Oferta**: de pe fișă apeși „Fă oferta”. Alegi pachetele, prețul pentru clientul respectiv, reducerea, DJ-ul și onorariul lui (intern). Avansul e mereu 30% din total și nu se schimbă din ofertă. „Trimite pe WhatsApp” trimite linkul paginii clientului.
+3. **Contractul**: oferta o confirmăm doar noi, nu clientul. După ce vorbești cu el, apeși „Confirmă oferta” în editorul ofertei: se face contractul, cu numărul următor (`SM-CTR-2026/001`) și avansul de 30%, iar evenimentul trece la „Confirmat”. Clientul vede pe pagina lui oferta, apoi contractul și plățile; nu are de apăsat nimic. Pe fișă, la „Ofertă și contract”, bifezi avansul și restul când vezi banii. „Rezumatul de printat” e foaia pentru PDF.
+4. **Evenimentul** există de la cerere (neconfirmat); contractul îl confirmă. Pe fișă, la „Detalii eveniment”, pui orele, adresa și cine merge. Clientul completează planificarea pe pagina lui. La „Bani” vezi venitul, onorariile și cheltuielile.
+**Pagina clientului** are un singur link, trimis din cardul „Pagina clientului” de pe fișă. Clientul vede doar filele la care a ajuns: Oferta, Contract, Plăți (avansul și restul, cu termenele și IBAN-ul), Planificare și Echipa ta (DJ-ul, cu poza și textul din profil). Se deschide singură la pasul următor. Datele de plată, termenele și textul contractului se pun în Setări, la „Pagina clientului”. Textul contractului trebuie verificat cu un avocat.
 
 5. **Evenimente noi** (un club, un festival, un client care a sunat): din Calendar, apăsând pe o zi sau pe o oră liberă (sau „+ Eveniment”, sau tasta N). Le pune oricine, boss sau echipă. Primesc și ele fișă. Le poate șterge oricine, din fereastra evenimentului; cele cu contract nu se șterg, se pun pe „Anulat”.
 
@@ -61,8 +62,8 @@ Fiecare eveniment are o fișă (`/boss/clienti/…`, „Fișa evenimentului”) 
 
 ## Echipa la evenimente
 
-- Echipa vede evenimentul în `/echipa/evenimente`: datele, ce vrea clientul, ce se încarcă și notițele. Fără sume și fără contract.
-- Fișa A4 pentru DJ adună tot pe o foaie: orele, locul, contactele, echipa, răspunsurile clientului, încărcarea și notițele.
+- Echipa vede evenimentul în `/echipa/evenimente`: datele, ce vrea clientul și ce se încarcă. Fără sume și fără contract.
+- Fișa A4 pentru DJ adună tot pe o foaie: orele, locul, contactele, echipa, răspunsurile clientului și încărcarea.
 - **Programul și muzica:** clientul le completează pe pagina lui, la Planificare. Pornește de la momentele tipului de eveniment (la nuntă: sosirea invitaților, intrarea mirilor, primul dans, dansul cu părinții, tortul, buchetul, ring). Le mută cu săgețile, pune ora dacă o știe, ce vrea și piesele, câte una pe rând (nume sau link Spotify/YouTube), cel mult câte permite momentul. Mai sunt „Nu cântați” și „Ce se ascultă la voi”. Cu 7 zile înainte planul se blochează pentru client; echipa îl schimbă oricând, din pagina evenimentului, unde are și notițele DJ-ului (clientul nu le vede). Tot planul apare pe fișa A4.
 - **Pregătire:** o listă fixă (prelungitoare, bandă, lanterne...) cu bife pe pagina fiecărui eveniment și pe fișa A4.
 - **Setări → Seara:** momentele de pornire pe tip de eveniment, cu limita de piese, cu câte zile înainte se blochează planul și lista de pregătire.
@@ -91,7 +92,7 @@ Fiecare eveniment are o fișă (`/boss/clienti/…`, „Fișa evenimentului”) 
 
 Toate se setează din `/boss/setari`. Fără ele aplicația merge, doar că nu trimite emailuri și nu scrie în Google.
 
-**Emailuri.** Boss-ul primește un email la client nou de pe site, când un client acceptă oferta pe pagina lui și la planificare completată. Clientul primește confirmarea că îl sunăm pentru întâlnire, dacă a lăsat email. Fiecare se poate opri din Setări. Emailurile care nu pleacă se reîncearcă de 5 ori.
+**Emailuri.** Boss-ul primește un email la client nou de pe site și la planificare completată. Clientul primește confirmarea că îl sunăm pentru întâlnire, dacă a lăsat email. Fiecare se poate opri din Setări. Emailurile care nu pleacă se reîncearcă de 5 ori.
 
 **Mesaje automate.** Pleacă singure, o dată pe oră între 9 și 20, fiecare o singură dată. Le pornești și le oprești din Setări, unde schimbi și textele pentru clienți:
 
@@ -99,12 +100,12 @@ Toate se setează din `/boss/setari`. Fără ele aplicația merge, doar că nu t
 | --- | --- |
 | Client nou de pe site, nesunat după 24 de ore | ție |
 | Ofertă fără răspuns după 3 zile | ție |
-| Avans neplătit la 5 zile după acceptare | clientului (cu linkul spre Plăți), ție o copie |
+| Avans neplătit la 5 zile după confirmare | clientului (cu linkul spre Plăți), ție o copie |
 | Planificarea necompletată, cu 30 și apoi cu 10 zile înainte | clientului |
 | Ziua dinainte de eveniment | fiecărui om trecut la eveniment, cu emailul din profil |
 | La 2 zile după eveniment | clientului: mulțumim și linkul de recenzie Google |
 
-Clienții le primesc doar dacă au email, iar linkurile cer `SITE_URL`. Cele legate de o întârziere se uită doar la ce e recent, ca la prima pornire să nu plece mesaje pentru clienți vechi. Pe fișa evenimentului, la Client → „Ce s-a întâmplat”, apar emailurile automate primite de el.
+Clienții le primesc doar dacă au email, iar linkurile cer `SITE_URL`. Cele legate de o întârziere se uită doar la ce e recent, ca la prima pornire să nu plece mesaje pentru clienți vechi.
 
 **Google Calendar.** Conectezi contul Google al firmei. Fiecare eveniment intră în calendarul lui principal, unde se vede tot. Oamenii din echipă care merg la eveniment primesc invitație pe emailul din profilul lor, și una nouă când se schimbă ceva sau se anulează. Cine nu are email în profil nu primește invitație.
 
@@ -190,6 +191,7 @@ Pe un server propriu (VPS) merge și fără Vercel: `npm run build && npm start`
 - [x] 11. Calendar nou; tipul evenimentului scris liber; locație cu Google Maps; fără roluri la eveniment; pregătit pentru Vercel (Neon, Blob, Cron)
 - [x] 12. Calendarul clinicii luat aproape la fel: vederea Zi pe oameni, mutat prin tragere, alegerea anului, zilele în care nu poți puse direct din calendar
 - [x] 13. Statusuri: neconfirmat, confirmat, anulat (culorile din calendar); Evenimente în loc de Clienți, ca listă; fișa evenimentului; clic pe zi deschide formularul (17:00, ore din 30 în 30, telefon verificat); echipa adaugă și șterge evenimente; fără jurnal pe Acasă
+- [x] 14. Detalii eveniment într-o singură filă; „+ Eveniment nou” în Evenimente; telefon obligatoriu; fără „Când îl suni”, „Ce ne-a spus”, istoric, instrucțiuni și notițele echipei; avans fix 30%; oferta confirmată doar de noi; statusul „Terminat” înapoi
 
 ## Confidențialitate și Google
 

@@ -36,10 +36,6 @@ export async function PATCH(request, { params }) {
   const djFee = toCents(b.djFee);
   if (discount === null) return fail('Reducere invalidă.');
   if (djFee === null) return fail('Onorariu invalid.');
-  const advance = toCents(b.advance);
-  if (advance === null) return fail('Avans invalid.');
-  const total = Math.max(0, items.reduce((sum, it) => sum + it.qty * it.unitPrice, 0) - discount);
-  if (advance > total) return fail('Avansul e mai mare decât totalul.');
   let dj = '';
   if (b.dj) {
     const m = await getMember(b.dj);
@@ -48,7 +44,7 @@ export async function PATCH(request, { params }) {
   }
   const validUntil = /^\d{4}-\d{2}-\d{2}$/.test(b.validUntil || '') ? b.validUntil : '';
 
-  const r = await saveOffer(id, { items, discount, advance, djFee, dj, validUntil, clientNote: String(b.clientNote ?? '').trim().slice(0, 1000) });
+  const r = await saveOffer(id, { items, discount, djFee, dj, validUntil, clientNote: String(b.clientNote ?? '').trim().slice(0, 1000) });
   if (r.error) return fail(r.error, r.status);
   return json({ ok: true, offer: r.offer });
 }
