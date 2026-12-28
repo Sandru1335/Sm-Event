@@ -4,7 +4,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LEGEND } from './colors';
 
 const DENSITIES = [
   ['compact', 'Compact'],
@@ -73,16 +72,6 @@ export default function ViewOptions({ density, onDensity, showCancelled, onShowC
               <span>Arată evenimentele anulate</span>
               <input type="checkbox" checked={showCancelled} onChange={(e) => onShowCancelled(e.target.checked)} />
             </label>
-            <p className="vo__cap">Culori</p>
-            <ul className="vo__legend">
-              {LEGEND.map((look) => (
-                <li key={look.label}>
-                  <span style={{ background: look.bg, borderLeft: `3px solid ${look.accent}`, boxShadow: look.outline ? `inset 0 0 0 1px ${look.accent}` : undefined }} />
-                  {look.label}
-                </li>
-              ))}
-            </ul>
-            <p className="vo__note">În săptămâna cu mai mulți oameni, blocul ia culoarea omului.</p>
           </div>,
           document.body
         )}

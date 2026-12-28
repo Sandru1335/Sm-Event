@@ -1,84 +1,167 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
+import { checkPhone } from '@/lib/phone';
 
-// Eveniment fără ofertă (doar boss-ul): o colaborare, un festival, o seară în club. Primește și fișa lui de client.
-// Se deschide din calendar (butonul „+ Eveniment”, un clic pe o zi sau pe o oră, tasta N), într-o fereastră mică.
-// Cât timp e deschisă, calendarul desenează blocul nou (onDraft) și îl mută după ce schimbi data, ora sau echipa.
-// Salvat, rămâi în calendar (onCreated); altfel mergi la fișa clientului.
-export default function NewEventForm({ members, defaultDate, defaultStartTime = '', defaultEndTime = '', defaultCrew = [], schedule, onCancel, onDraft, onCreated }) {
+// Eveniment nou, din calendar (boss sau echipă), într-o fereastră mică lângă ziua pe care ai apăsat.
+// Titlul spune și ce eveniment e („Nuntă Ana și Mihai”). Orele merg din 30 în 30 de minute, dintr-o listă.
+// Pornește neconfirmat; dacă e deja sigur, alegi „Confirmat”. Telefonul se verifică pe loc.
+// Cât timp e deschisă, calendarul desenează blocul nou (onDraft). Salvat, rămâi în calendar (onCreated).
+
+const pad = (n) => String(n).padStart(2, '0');
+const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const fromMin = (m) => `${pad(Math.floor(((m + 1440) % 1440) / 60))}:${pad(((m % 60) + 60) % 60)}`;
+// Ziua unui eveniment începe dimineața: lista merge de la 08:00 până a doua zi la 07:30.
+const SLOTS = Array.from({ length: 48 }, (_, i) => fromMin(8 * 60 + i * 30));
+const roundSlot = (t) => (/^\d{2}:\d{2}$/.test(t || '') ? fromMin(Math.floor(toMin(t) / 30) * 30) : '');
+const lengthOf = (start, end) => {
+  let d = toMin(end) - toMin(start);
+  if (d <= 0) d += 1440;
+  return d;
+};
+const fmtLength = (m) => (m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
+
+export default function NewEventForm({ members, schedule, api = '/api/boss', defaultDate, defaultStartTime = '17:00', defaultEndTime = '', defaultCrew = [], onCancel, onDraft, onCreated }) {
   const router = useRouter();
-  const [crew, setCrew] = useState(defaultCrew);
-  const [date, setDate] = useState(defaultDate || '');
-  const [startTime, setStartTime] = useState(defaultStartTime);
-  const [endTime, setEndTime] = useState(defaultEndTime);
   const [title, setTitle] = useState('');
+  const [date, setDate] = useState(defaultDate || '');
+  const [startTime, setStartTime] = useState(roundSlot(defaultStartTime) || '17:00');
+  const [endTime, setEndTime] = useState(roundSlot(defaultEndTime));
+  const [status, setStatus] = useState('neconfirmat');
+  const [crew, setCrew] = useState(defaultCrew);
+  const [phone, setPhone] = useState('');
+  const [errors, setErrors] = useState({});
+  const [state, setState] = useState({ busy: false, error: '' });
+
   useEffect(() => {
     onDraft?.({ date, startTime, endTime, crew, title });
   }, [date, startTime, endTime, crew, title, onDraft]);
-  const [state, setState] = useState({ busy: false, error: '' });
+
+  // Muți începutul: sfârșitul se mută cu el, ca evenimentul să țină la fel de mult.
+  function changeStart(next) {
+    if (endTime) setEndTime(fromMin(toMin(next) + lengthOf(startTime, endTime)));
+    setStartTime(next);
+  }
+
+  const endOptions = useMemo(() => Array.from({ length: 24 }, (_, i) => fromMin(toMin(startTime) + (i + 1) * 30)), [startTime]);
+
+  function checkPhoneNow() {
+    const p = checkPhone(phone);
+    setErrors((e) => ({ ...e, clientPhone: p.error || '' }));
+    if (!p.error) setPhone(p.phone);
+    return !p.error;
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (!checkPhoneNow()) return;
     setState({ busy: true, error: '' });
     const data = Object.fromEntries(new FormData(e.currentTarget));
-    const res = await fetch('/api/boss/events', {
+    const res = await fetch(`${api}/events`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...data, crew }),
+      body: JSON.stringify({ ...data, startTime, endTime, status, crew, clientPhone: phone }),
     });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.' });
+    if (!res.ok) {
+      if (j.field) setErrors((x) => ({ ...x, [j.field]: j.error }));
+      return setState({ busy: false, error: j.field ? '' : j.error || 'Nu s-a putut salva.' });
+    }
     if (onCreated) return onCreated(j);
-    router.push(`/boss/clienti/${j.leadId}?tab=eveniment`);
+    router.push(api === '/api/boss' ? `/boss/clienti/${j.leadId}` : `/echipa/evenimente/${j.id}`);
   }
 
   return (
-    <form className="adm-newev" onSubmit={onSubmit}>
-      <p className="adm-muted adm-small adm-lead">Pentru o colaborare, un festival sau o seară în club. Evenimentele cu contract apar singure când clientul acceptă oferta.</p>
+    <form className="adm-newev" onSubmit={onSubmit} noValidate>
       <div className="adm-grid">
         <label className="field field--wide">
-          <span>Titlu</span>
-          <input name="title" required maxLength={120} placeholder="ex. Revelion Club Fratelli" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+          <span>Ce eveniment e și al cui</span>
+          <input
+            name="title"
+            required
+            maxLength={120}
+            placeholder="ex. Nuntă Ana și Mihai"
+            value={title}
+            onChange={(e) => (setTitle(e.target.value), setErrors((x) => ({ ...x, title: '' })))}
+            autoFocus
+            aria-invalid={Boolean(errors.title)}
+          />
+          {errors.title && <em className="adm-error adm-small">{errors.title}</em>}
         </label>
+
         <label className="field">
           <span>Data</span>
-          <input name="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+          <input name="date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} />
+          {errors.date && <em className="adm-error adm-small">{errors.date}</em>}
         </label>
-        <label className="field">
-          <span>Ce eveniment e</span>
-          <input name="type" maxLength={60} placeholder="ex. nuntă, botez, lansare de carte" />
-        </label>
-        <LocationInput fillAddress="address" />
-        <input type="hidden" name="address" />
-        <label className="field">
-          <span>Persoana de contact</span>
-          <input name="clientName" maxLength={80} />
-        </label>
-        <label className="field">
-          <span>Telefon contact</span>
-          <input name="clientPhone" type="tel" maxLength={30} />
-        </label>
+
+        <div className="field">
+          <span id="ev-status">Status</span>
+          <div className="adm-seg" role="radiogroup" aria-labelledby="ev-status">
+            {[
+              ['neconfirmat', 'Neconfirmat'],
+              ['confirmat', 'Confirmat'],
+            ].map(([k, l]) => (
+              <button key={k} type="button" role="radio" aria-checked={status === k} className={`adm-seg__opt adm-seg__opt--${k}`} onClick={() => setStatus(k)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <label className="field">
           <span>Începe la</span>
-          <input name="startTime" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+          <select className="adm-time" value={startTime} onChange={(e) => changeStart(e.target.value)}>
+            {SLOTS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
         </label>
+
         <label className="field">
           <span>Se termină la</span>
-          <input name="endTime" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+          <select className="adm-time" value={endTime} onChange={(e) => setEndTime(e.target.value)}>
+            <option value="">nu știu încă</option>
+            {endOptions.map((t) => (
+              <option key={t} value={t}>
+                {t} ({fmtLength(lengthOf(startTime, t))})
+              </option>
+            ))}
+          </select>
         </label>
-        <div className="field--wide">
-          <CrewPicker
-            members={members}
-            crew={crew}
-            onChange={setCrew}
-            disabled={state.busy}
-            schedule={schedule}
-            date={date}
+
+        <LocationInput fillAddress="address" />
+        <input type="hidden" name="address" />
+
+        <label className="field">
+          <span>Persoana de contact</span>
+          <input name="clientName" maxLength={80} autoComplete="off" />
+        </label>
+
+        <label className="field">
+          <span>Telefon</span>
+          <input
+            name="clientPhone"
+            type="tel"
+            inputMode="tel"
+            maxLength={30}
+            placeholder="0722 123 456"
+            value={phone}
+            onChange={(e) => (setPhone(e.target.value), errors.clientPhone && setErrors((x) => ({ ...x, clientPhone: '' })))}
+            onBlur={checkPhoneNow}
+            aria-invalid={Boolean(errors.clientPhone)}
+            autoComplete="off"
           />
+          {errors.clientPhone && <em className="adm-error adm-small">{errors.clientPhone}</em>}
+        </label>
+
+        <div className="field--wide">
+          <CrewPicker members={members} crew={crew} onChange={setCrew} disabled={state.busy} schedule={schedule} date={date} />
         </div>
       </div>
       <div className="adm-row">

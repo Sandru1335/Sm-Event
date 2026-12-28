@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import LocationInput from './LocationInput';
 
-// Datele clientului și ce ne-a spus. Se salvează cu un singur buton.
+// Ce ține doar de client: când îl suni, DJ-ul propus, ce ne-a spus. Restul e la Eveniment.
 export default function ClientDetails({ lead, djs }) {
   const router = useRouter();
   const [state, setState] = useState({ busy: false, error: '', ok: '' });
@@ -22,36 +21,12 @@ export default function ClientDetails({ lead, djs }) {
 
   return (
     <form className="adm-card adm-section" onSubmit={onSubmit}>
-      <h2 className="adm-h2">Date</h2>
+      <h2 className="adm-h2">Clientul</h2>
+      <p className="adm-muted adm-small adm-lead">Numele, telefonul, data și locul se schimbă la Eveniment.</p>
       <div className="adm-grid">
-        <label className="field">
-          <span>Nume</span>
-          <input name="name" required maxLength={80} defaultValue={lead.name} />
-        </label>
-        <label className="field">
-          <span>Telefon</span>
-          <input name="phone" type="tel" maxLength={30} defaultValue={lead.phone} />
-        </label>
-        <label className="field">
-          <span>Email</span>
-          <input name="email" type="email" maxLength={120} defaultValue={lead.email} />
-        </label>
         <label className="field">
           <span>Când îl suni</span>
           <input name="contactWhen" maxLength={120} defaultValue={lead.contactWhen} placeholder="ex. după 18:00" />
-        </label>
-        <label className="field">
-          <span>Ce eveniment e</span>
-          <input name="type" maxLength={60} placeholder="ex. nuntă, botez, lansare de carte" defaultValue={lead.type} />
-        </label>
-        <label className="field">
-          <span>Data evenimentului</span>
-          <input name="date" type="date" defaultValue={lead.date} />
-        </label>
-        <LocationInput label="Locația" maxLength={120} defaultValue={lead.location} />
-        <label className="field">
-          <span>Invitați</span>
-          <input name="guests" type="number" min={1} defaultValue={lead.guests ?? ''} />
         </label>
         <label className="field">
           <span>DJ propus</span>

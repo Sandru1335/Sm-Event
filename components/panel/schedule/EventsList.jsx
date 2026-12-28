@@ -10,8 +10,8 @@ import { lookFor } from './colors';
 
 const FILTERS = [
   ['toate', 'Toate'],
-  ['programat', 'Programate'],
-  ['terminat', 'Terminate'],
+  ['confirmat', 'Confirmate'],
+  ['neconfirmat', 'Neconfirmate'],
   ['anulat', 'Anulate'],
 ];
 

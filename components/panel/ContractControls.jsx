@@ -18,7 +18,7 @@ async function patchContract(id, body) {
   return j.contract;
 }
 
-// Starea contractului, avansul, restul și notițele, pe fișa clientului. Rezumatul de printat e pe pagina lui.
+// Starea contractului, avansul, restul și notițele, pe fișa evenimentului. Rezumatul de printat e pe pagina lui.
 export default function ContractControls({ contract: initial }) {
   const router = useRouter();
   const [c, setC] = useState(initial);

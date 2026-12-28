@@ -4,14 +4,30 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
+import { checkPhone } from '@/lib/phone';
 
-const STATUS = [
-  ['programat', 'Programat'],
-  ['terminat', 'Terminat'],
-  ['anulat', 'Anulat'],
-];
+const pad = (n) => String(n).padStart(2, '0');
+// Orele din 30 în 30, de la 08:00 până a doua zi la 07:30. Ora veche care nu cade fix rămâne în listă.
+const SLOTS = Array.from({ length: 48 }, (_, i) => {
+  const m = (8 * 60 + i * 30) % 1440;
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+});
+function TimeSelect({ name, value, empty }) {
+  const list = value && !SLOTS.includes(value) ? [value, ...SLOTS] : SLOTS;
+  return (
+    <select name={name} className="adm-time" defaultValue={value}>
+      <option value="">{empty}</option>
+      {list.map((t) => (
+        <option key={t} value={t}>
+          {t}
+        </option>
+      ))}
+    </select>
+  );
+}
 
-// Detaliile evenimentului, doar pentru boss: data, orele, locul, clientul, cine merge, instrucțiunile. Data se schimbă și pe contract.
+// Detaliile evenimentului, doar pentru boss: titlul, data, orele, locul, contactul, cine merge, instrucțiunile.
+// Un singur loc pentru ele: se copiază singure pe contract și pe partea clientului. Statusul e lângă, pe fișă.
 export default function EventDetailsForm({ event, members, hasContract, schedule }) {
   const router = useRouter();
   const [crew, setCrew] = useState(event.crew);
@@ -22,6 +38,9 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
     e.preventDefault();
     setState({ busy: true, error: '', ok: '' });
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    const p = checkPhone(data.clientPhone);
+    if (p.error) return setState({ busy: false, error: p.error, ok: '' });
+    data.clientPhone = p.phone;
     const res = await fetch(`/api/boss/events/${event.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -39,7 +58,7 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
       <h2 className="adm-h2">Detalii</h2>
       <div className="adm-grid">
         <label className="field field--wide">
-          <span>Titlu</span>
+          <span>Ce eveniment e și al cui</span>
           <input name="title" required maxLength={120} defaultValue={event.title} />
         </label>
         <label className="field">
@@ -48,20 +67,16 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
           {hasContract && <em className="adm-muted adm-small">Se schimbă și pe contract.</em>}
         </label>
         <label className="field">
-          <span>Ce eveniment e</span>
-          <input name="type" maxLength={60} placeholder="ex. nuntă, botez, lansare de carte" defaultValue={event.type} />
-        </label>
-        <label className="field">
           <span>Echipa ajunge la</span>
-          <input name="arriveTime" type="time" defaultValue={event.arriveTime} />
+          <TimeSelect name="arriveTime" value={event.arriveTime} empty="nestabilit" />
         </label>
         <label className="field">
-          <span>Muzica începe la</span>
-          <input name="startTime" type="time" defaultValue={event.startTime} />
+          <span>Începe la</span>
+          <TimeSelect name="startTime" value={event.startTime} empty="toată ziua" />
         </label>
         <label className="field">
           <span>Se termină la</span>
-          <input name="endTime" type="time" defaultValue={event.endTime} />
+          <TimeSelect name="endTime" value={event.endTime} empty="nu știu încă" />
         </label>
         <label className="field">
           <span>Invitați</span>
@@ -73,26 +88,16 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
           <input name="address" maxLength={200} defaultValue={event.address} />
         </label>
         <label className="field">
-          <span>Client</span>
+          <span>Persoana de contact</span>
           <input name="clientName" maxLength={80} defaultValue={event.clientName} />
         </label>
         <label className="field">
-          <span>Telefon client</span>
-          <input name="clientPhone" type="tel" maxLength={30} defaultValue={event.clientPhone} />
+          <span>Telefon</span>
+          <input name="clientPhone" type="tel" inputMode="tel" maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
         </label>
         <label className="field">
-          <span>Email client</span>
+          <span>Email</span>
           <input name="clientEmail" type="email" maxLength={120} defaultValue={event.clientEmail} />
-        </label>
-        <label className="field">
-          <span>Stare</span>
-          <select name="status" defaultValue={event.status}>
-            {STATUS.map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
         </label>
         <div className="field--wide">
           <CrewPicker

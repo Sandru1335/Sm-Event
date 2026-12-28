@@ -4,7 +4,7 @@ import { fmtDay } from '@/lib/dates';
 
 const STATUS = { in_asteptare: 'În așteptare', semnat: 'Semnat', anulat: 'Anulat' };
 
-// Registrul contractelor pe un an, de citit. Avansul și starea se schimbă pe fișa clientului.
+// Registrul contractelor pe un an, de citit. Avansul și starea se schimbă pe fișa evenimentului.
 export default function ContractsTable({ contracts, names }) {
   if (!contracts.length) return <p className="adm-muted">Niciun contract în anul ăsta.</p>;
   return (

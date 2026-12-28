@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireBoss } from '@/lib/session';
 import { getMembers } from '@/lib/store';
-import { getClient, timeline, STAGE_LABEL, MANUAL_STAGES } from '@/lib/clients';
+import { getClient, timeline } from '@/lib/clients';
 import { getContract } from '@/lib/sales';
 import { getNotes, questionnaireOpen, EVENT_STATUS_LABEL } from '@/lib/events';
+import { checkPhone } from '@/lib/phone';
 import { getGear } from '@/lib/warehouse';
 import { getSchedule } from '@/lib/availability';
 import { autoSentFor } from '@/lib/automessages';
@@ -16,11 +17,12 @@ import { todayInRomania, fmtDayLong, fmtWhen, daysUntil, relativeDay } from '@/l
 import { fmtEur } from '@/lib/money';
 import { waLink } from '@/lib/whatsapp';
 import PanelBar from '@/components/panel/PanelBar';
-import ClientStage from '@/components/panel/ClientStage';
+import EventStatusPicker from '@/components/panel/EventStatusPicker';
+import MeetingForm from '@/components/panel/MeetingForm';
 import ClientDetails from '@/components/panel/ClientDetails';
 import ClientNotes from '@/components/panel/ClientNotes';
 import NewOfferButton from '@/components/panel/NewOfferButton';
-import DeleteClient from '@/components/panel/DeleteClient';
+import DeleteEvent from '@/components/panel/DeleteEvent';
 import ContractControls from '@/components/panel/ContractControls';
 import EventDetailsForm from '@/components/panel/EventDetailsForm';
 import ClientLink from '@/components/panel/ClientLink';
@@ -30,17 +32,18 @@ import EventMoney from '@/components/panel/EventMoney';
 export const dynamic = 'force-dynamic';
 
 const TABS = [
-  ['rezumat', 'Rezumat'],
-  ['oferta', 'Ofertă și contract'],
   ['eveniment', 'Eveniment'],
+  ['client', 'Client'],
+  ['oferta', 'Ofertă și contract'],
   ['chestionar', 'Planificare'],
   ['bani', 'Bani'],
   ['notite', 'Notițe'],
 ];
 const OFFER_LABEL = { ciorna: 'Ciornă', trimisa: 'Trimisă', acceptata: 'Acceptată', refuzata: 'Refuzată' };
 
-// Fișa clientului: tot ce ține de un client, de la primul telefon la ultima plată, pe o pagină.
-export default async function ClientPage({ params, searchParams }) {
+// Fișa evenimentului: tot ce ține de un eveniment, de la primul telefon la ultima plată, pe o pagină.
+// (Adresa rămâne /boss/clienti/<fișa>: linkurile vechi din emailuri merg mai departe.)
+export default async function EventFilePage({ params, searchParams }) {
   const { id } = await params;
   const session = await requireBoss();
   if (!/^\d+$/.test(id)) notFound();
@@ -48,7 +51,7 @@ export default async function ClientPage({ params, searchParams }) {
   const c = await getClient(id, today);
   if (!c) notFound();
   const sp = (await searchParams) || {};
-  const tab = TABS.some(([k]) => k === sp.tab) ? sp.tab : 'rezumat';
+  const tab = sp.tab === 'rezumat' ? 'client' : TABS.some(([k]) => k === sp.tab) ? sp.tab : 'eveniment';
   const l = c.lead;
   const e = c.event;
 
@@ -61,18 +64,20 @@ export default async function ClientPage({ params, searchParams }) {
     tab === 'bani' && e ? eventMoney(e.id) : null,
     tab === 'eveniment' && e ? getSchedule(today) : null,
   ]);
-  if (tab === 'rezumat') c.autoSent = await autoSentFor(l.id);
+  if (tab === 'client') c.autoSent = await autoSentFor(l.id);
 
   const openOffer = c.offers.filter((o) => o.status === 'ciorna' || o.status === 'trimisa').at(-1);
   const filled = e ? answeredCount(e.answers) + filledMoments(e.plan) : 0;
-  const phone = l.phone.replace(/\s/g, '');
+  const shownPhone = e?.clientPhone || l.phone;
+  const phone = (checkPhone(shownPhone).phone || shownPhone).replace(/\s/g, '');
+  const email = e?.clientEmail || l.email;
 
   // Butonul principal: următorul pas, după etapă.
   let next = null;
   if (c.stage === 'avans') next = <Link className="btn btn--small" href={`/boss/clienti/${l.id}?tab=oferta`}>Bifează avansul</Link>;
-  else if (c.stage === 'confirmat' && e && !filled && questionnaireOpen(e, today)) next = <ClientLink token={l.portalToken} name={l.name} phone={l.phone} date={c.date} planning />;
+  else if (c.status === 'confirmat' && e && !filled && questionnaireOpen(e, today)) next = <ClientLink token={l.portalToken} name={l.name} phone={l.phone} date={c.date} planning />;
   else if (openOffer) next = <Link className="btn btn--small" href={`/boss/oferte/${openOffer.id}`}>{openOffer.status === 'trimisa' ? 'Deschide oferta' : 'Continuă oferta'}</Link>;
-  else if (!c.contract && !e && c.stage !== 'pierdut') next = <NewOfferButton leadId={l.id} />;
+  else if (!c.contract && c.status === 'neconfirmat') next = <NewOfferButton leadId={l.id} />;
 
   const empty = (text) => <p className="adm-card adm-muted adm-section">{text}</p>;
 
@@ -81,31 +86,31 @@ export default async function ClientPage({ params, searchParams }) {
       <PanelBar session={session} zone="boss" />
       <main className="adm-main adm-main--wide">
         <Link href="/boss/clienti" className="adm-back">
-          ← Clienți
+          ← Evenimente
         </Link>
 
         <header className="adm-client__head">
           <div>
-            <h1 className="adm-title">{l.name}</h1>
+            <h1 className="adm-title">{e?.title || l.name}</h1>
             <p className="adm-muted">
               {c.date ? fmtDayLong(c.date) : 'Fără dată'}
-              {c.date && c.stage !== 'terminat' && ` · ${relativeDay(daysUntil(c.date, today))}`}
-              {l.type && ` · ${l.type}`} · <span className={`adm-tag adm-tag--stage-${c.stage}`}>{STAGE_LABEL[c.stage]}</span>
+              {c.date && c.date >= today && ` · ${relativeDay(daysUntil(c.date, today))}`}
+              {(e?.clientName || l.name) && ` · ${e?.clientName || l.name}`} · <span className={`adm-st adm-st--${c.status}`}>{EVENT_STATUS_LABEL[c.status]}</span>
             </p>
           </div>
           <div className="adm-row adm-row--wrap">
             {phone && (
               <a className="btn btn--small btn--ghost" href={`tel:${phone}`}>
-                Sună {l.phone}
+                Sună {shownPhone}
               </a>
             )}
             {phone && (
-              <a className="btn btn--small btn--ghost" href={waLink(l.phone)} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn--small btn--ghost" href={waLink(shownPhone)} target="_blank" rel="noopener noreferrer">
                 WhatsApp
               </a>
             )}
-            {l.email && (
-              <a className="btn btn--small btn--ghost" href={`mailto:${l.email}`}>
+            {email && (
+              <a className="btn btn--small btn--ghost" href={`mailto:${email}`}>
                 Email
               </a>
             )}
@@ -113,9 +118,9 @@ export default async function ClientPage({ params, searchParams }) {
           </div>
         </header>
 
-        <nav className="adm-tabs adm-client__tabs" aria-label="Fișa clientului">
+        <nav className="adm-tabs adm-client__tabs" aria-label="Fișa evenimentului">
           {TABS.map(([k, label]) => (
-            <Link key={k} href={`/boss/clienti/${l.id}${k === 'rezumat' ? '' : `?tab=${k}`}`} className="chip" aria-current={tab === k ? 'page' : undefined} aria-pressed={tab === k}>
+            <Link key={k} href={`/boss/clienti/${l.id}${k === 'eveniment' ? '' : `?tab=${k}`}`} className="chip" aria-current={tab === k ? 'page' : undefined} aria-pressed={tab === k}>
               {label}
             </Link>
           ))}
@@ -123,7 +128,7 @@ export default async function ClientPage({ params, searchParams }) {
 
         <div className="adm-client">
           <div className="adm-client__main">
-            {tab === 'rezumat' && (
+            {tab === 'client' && (
               <>
                 <ClientDetails lead={l} djs={djs} />
                 <section className="adm-card adm-section">
@@ -161,7 +166,7 @@ export default async function ClientPage({ params, searchParams }) {
                       ))}
                     </ul>
                   )}
-                  {!c.contract && c.stage !== 'pierdut' && (
+                  {!c.contract && c.status !== 'anulat' && (
                     <p className="adm-row">
                       <NewOfferButton leadId={l.id} label={c.offers.length ? '+ Altă ofertă' : 'Fă oferta'} className={c.offers.length ? 'btn btn--small btn--ghost' : 'btn btn--small'} />
                     </p>
@@ -201,7 +206,7 @@ export default async function ClientPage({ params, searchParams }) {
                   </section>
                 </>
               ) : (
-                empty('Evenimentul apare când confirmi oferta. Până atunci datele stau în Rezumat.')
+                empty('Fișa n-are eveniment. Pune-l din Calendar.')
               ))}
 
             {tab === 'chestionar' &&
@@ -216,14 +221,14 @@ export default async function ClientPage({ params, searchParams }) {
                   <QuestionnaireAnswers answers={e.answers} />
                 </section>
               ) : (
-                empty('Planificarea începe după ce clientul confirmă.')
+                empty('Fișa n-are eveniment.')
               ))}
 
             {tab === 'bani' &&
               (e ? (
                 <EventMoney eventId={e.id} money={money} members={members.map(({ slug, name, removed }) => ({ slug, name, removed }))} categories={EXPENSE_CATEGORIES} categoryLabel={EXPENSE_LABEL} today={today} />
               ) : (
-                empty('Banii apar când clientul confirmă.')
+                empty('Fișa n-are eveniment.')
               ))}
 
             {tab === 'notite' && (
@@ -255,14 +260,13 @@ export default async function ClientPage({ params, searchParams }) {
           </div>
 
           <aside className="adm-client__side">
-            <ClientStage leadId={l.id} stage={c.stage} stageLabel={STAGE_LABEL[c.stage]} manual={MANUAL_STAGES.includes(c.stage)} meetingAt={l.meetingAt} />
-            {(c.offers.some((o) => o.status !== 'ciorna') || e) && <ClientLink token={l.portalToken} name={l.name} phone={l.phone} date={c.date} stage={c.stage} />}
-            {e && e.status !== 'programat' && (
-              <p className="adm-small adm-muted">
-                Evenimentul e <strong>{EVENT_STATUS_LABEL[e.status].toLowerCase()}</strong>.
-              </p>
-            )}
-            {!c.contract && <DeleteClient leadId={l.id} />}
+            <section className="adm-card adm-stage">
+              {e && <EventStatusPicker eventId={e.id} status={e.status} />}
+              {e?.contractId && <p className="adm-muted adm-small">Are contract: s-a confirmat singur când clientul a acceptat oferta.</p>}
+              <MeetingForm leadId={l.id} meetingAt={l.meetingAt} />
+            </section>
+            {(c.offers.some((o) => o.status !== 'ciorna') || c.status === 'confirmat') && <ClientLink token={l.portalToken} name={e?.clientName || l.name} phone={shownPhone} date={c.date} stage={c.stage} />}
+            {e && !c.contract && <DeleteEvent eventId={e.id} />}
           </aside>
         </div>
       </main>

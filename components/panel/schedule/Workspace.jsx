@@ -5,8 +5,10 @@
 // ca să sari la o zi; vederile Zi, Săptămână, Lună, Listă; filtrul pe oameni; „Cine e liber” (la clinică
 // „Locuri libere”) cu „Următoarea sâmbătă liberă”; „+ Eveniment”; setările de afișare; maximizare.
 // Medicii devin oamenii echipei, programările devin evenimente, concediul devine „nu pot”.
-// Boss-ul mută și lungește evenimentele cu mouse-ul și pornește unul nou cu un clic pe o oră liberă.
-// Fiecare om din echipă își pune din calendar zilele în care nu poate: clic pe o zi sau trage peste mai multe.
+// Oricine (boss sau echipă) apasă pe o zi sau pe o oră liberă și completează direct evenimentul nou.
+// Fără oră aleasă, evenimentul pornește la 17:00. Culoarea spune statusul: confirmat, neconfirmat, anulat.
+// Boss-ul mută și lungește evenimentele cu mouse-ul. Fiecare om din echipă își pune zilele în care nu poate
+// trăgând peste mai multe zile, sau din „Nu pot”.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
@@ -21,7 +23,7 @@ import ViewOptions from './ViewOptions';
 import EventsList from './EventsList';
 import { MonthOverview, VisitLine } from './Overviews';
 import { MEET_COL, at, dayOf, hm, eventItem, meetingItem, daysOfItem } from './model';
-import { lookFor } from './colors';
+import { lookFor, LEGEND } from './colors';
 import NewEventForm from '../NewEventForm';
 
 const CalendarGrid = dynamic(() => import('./CalendarGrid'), { ssr: false, loading: () => <p className="adm-muted sch-loading">Se încarcă calendarul…</p> });
@@ -29,6 +31,7 @@ const CalendarGrid = dynamic(() => import('./CalendarGrid'), { ssr: false, loadi
 const GRID_VIEW = { zi: 'day', saptamana: 'week' };
 const DRAFT_SELECTOR = '[data-draft="1"]';
 const EVENING = 18;
+const DEFAULT_START = '17:00';
 
 function readStore(key, fallback) {
   try {
@@ -60,6 +63,9 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
   const confirm = useConfirm();
   const { zone, view, day, today, people, events, daysOff, meetings, busy } = data;
   const isBoss = zone === 'boss';
+  const canAdd = Boolean(newEvent);
+  const canOff = !isBoss && Boolean(myId);
+  const api = isBoss ? '/api/boss' : '/api/team';
   const storeKey = `sm.cal.${zone}`;
 
   const [now, setNow] = useState(() => new Date());
@@ -223,7 +229,6 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
   const listItems = useMemo(() => allItems.filter((it) => (showCancelled || it.status !== 'anulat') && onScreen(it, visibleIds)), [allItems, visibleIds, showCancelled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const weekOnePerson = view === 'saptamana' && visibleCols.filter((c) => c.person).length === 1 && visibleCols.length === 1;
-  const colorBy = view === 'saptamana' && gridColumns.length > 1 ? 'person' : 'status';
 
   // „Cine e liber”: pentru fiecare om și zi de pe ecran fără alt eveniment și fără „nu pot”, seara e verde.
   const candidates = useMemo(() => chosen.filter((c) => c.person).map((c) => c.id), [chosen]);
@@ -290,7 +295,7 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
       if (!names[s] || s === NO_CREW.slug) continue;
       const off = offOn(s, d);
       if (off) out.push(`${names[s]} nu poate în ${fmtDayLong(d)}${off.note ? ` (${off.note})` : ''}.`);
-      else if (events.some((e) => e.id !== exceptId && e.status === 'programat' && e.date === d && e.crew.includes(s))) out.push(`${names[s]} e deja la alt eveniment în ziua asta.`);
+      else if (events.some((e) => e.id !== exceptId && e.status !== 'anulat' && e.date === d && e.crew.includes(s))) out.push(`${names[s]} e deja la alt eveniment în ziua asta.`);
     }
     return out;
   }
@@ -316,37 +321,42 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
     if (await patchEvent(item, { date: dayOf(start), startTime: hm(start), endTime: hm(end) })) setMessage('Ora a fost schimbată.');
   }
 
-  // ── clic pe o oră liberă: boss → eveniment nou cu blocul desenat; echipa → „nu pot” ──
+  // ── clic pe o zi sau pe o oră liberă: evenimentul nou, cu blocul desenat în grilă ──
+  // Fără oră (vederea Lună, „toată ziua”, butonul, tasta N) pornește la 17:00.
   function openBooking({ personId, start, end, anchor }) {
-    if (!newEvent) return;
+    if (!canAdd) return;
     const crew = personId && personId !== NO_CREW.slug && personId !== MEET_COL.id ? [personId] : [];
     const s = start;
     const e = end && end - s >= 30 * 60_000 ? end : new Date(s.getTime() + 5 * 3600_000);
     setDraft({ start: s, end: e, personId: crew[0] || NO_CREW.slug, title: 'Eveniment nou' });
-    setPopover({ type: 'book', anchor: { ...anchor, selector: DRAFT_SELECTOR }, day: dayOf(s), startTime: hm(s), endTime: hm(e), crew });
+    setPopover({ type: 'book', anchor: { ...anchor, selector: DRAFT_SELECTOR }, day: dayOf(s), startTime: hm(s), endTime: end ? hm(e) : '', crew });
   }
+  const bookDay = (d, anchor, personId = null) => openBooking({ personId, start: at(d, DEFAULT_START), end: null, anchor });
   function openOff(from, to, anchor) {
-    if (isBoss || !myId) return;
+    if (!canOff) return;
+    setDraft(null);
     setPopover({ type: 'off', anchor, from, to: to || from });
   }
-  function handleSelectSlot({ start, end, personId, dragged, anchor }) {
-    if (isBoss) {
-      if (start < at(today)) return setMessage('Ziua a trecut.');
-      openBooking({ personId, start, end: dragged ? end : null, anchor });
-    } else {
-      const last = new Date(end.getTime() - 1);
-      openOff(dayOf(start), dayOf(last), anchor);
-    }
+  function handleSelectSlot({ start, end, personId, dragged, allDay, anchor }) {
+    if (start < at(today)) return setMessage('Ziua a trecut.');
+    const last = dayOf(new Date(end.getTime() - 1));
+    // Tras peste mai multe zile: o perioadă în care nu poți (echipa).
+    if (canOff && last > dayOf(start)) return openOff(dayOf(start), last, anchor);
+    if (allDay || (!dragged && hm(start) === '00:00' && end - start >= 86400_000)) return bookDay(dayOf(start), anchor, personId);
+    openBooking({ personId, start, end: dragged ? end : null, anchor });
+  }
+  function pickDays(from, to, anchor) {
+    if (from !== to && canOff) return openOff(from, to, anchor);
+    bookDay(from, anchor, myId && selection?.length === 1 ? selection[0] : null);
   }
   function handleNew() {
     const d = day < today ? today : day;
-    const personId = (myId && visibleCols.some((c) => c.id === myId) ? myId : '') || visibleCols.find((c) => c.person)?.id || null;
-    if (isBoss) openBooking({ personId: selection ? personId : null, start: at(d, `${EVENING}:00`), end: null, anchor: { x: window.innerWidth / 2 - 280, y: 96 } });
-    else openOff(d, d, { x: window.innerWidth / 2 - 170, y: 96 });
+    const personId = selection?.length === 1 ? selection[0] : null;
+    if (canAdd) bookDay(d, { x: window.innerWidth / 2 - 280, y: 96 }, personId);
   }
   const onDraft = useCallback(({ date, startTime, endTime, crew, title }) => {
     if (!isDay(date)) return;
-    const s = at(date, startTime || `${EVENING}:00`);
+    const s = at(date, startTime || DEFAULT_START);
     let e = endTime ? at(date, endTime) : new Date(s.getTime() + 5 * 3600_000);
     if (e <= s) e = new Date(e.getTime() + 86400_000);
     setDraft({ start: s, end: e, personId: crew[0] || NO_CREW.slug, title: title || 'Eveniment nou' });
@@ -402,11 +412,7 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
     return () => window.clearTimeout(t);
   }, [message]);
 
-  const colorOfItem = (it) => {
-    if (it.meeting) return MEET_COL.color;
-    const first = it.resourceId.find((r) => visibleIds.has(r)) || it.resourceId[0];
-    return colors[first] || NO_CREW.color;
-  };
+  const colorOfItem = (it) => (it.resourceId && !it.event && !it.meeting ? colors[it.resourceId[0]] || NO_CREW.color : lookFor(it, now).accent);
   const itemsByDay = useMemo(() => {
     const map = {};
     for (const it of allItems) {
@@ -452,9 +458,14 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
               Următoarea sâmbătă liberă →
             </button>
           )}
-          {(newEvent || (!isBoss && myId)) && (
-            <button type="button" className="btn btn--small" onClick={handleNew} title={isBoss ? 'Eveniment nou (N)' : 'Nu pot (N)'}>
-              {isBoss ? '+ Eveniment' : '+ Nu pot'}
+          {canOff && (
+            <button type="button" className="btn btn--small btn--ghost" onClick={() => openOff(day < today ? today : day, day < today ? today : day, { x: window.innerWidth / 2 - 170, y: 96 })}>
+              Nu pot
+            </button>
+          )}
+          {canAdd && (
+            <button type="button" className="btn btn--small" onClick={handleNew} title="Eveniment nou (N)">
+              + Eveniment
             </button>
           )}
           <div className="sch-views" role="group" aria-label="Vederea">
@@ -477,19 +488,25 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
         </div>
       </div>
 
-      {columns.length > 1 && (
-        <div className="sch-filterrow">
-          <PeopleFilter columns={columns} selected={selection} onChange={changeSelected} myId={myId} offIds={view === 'zi' ? offToday : undefined} />
+      <div className="sch-filterrow">
+        {columns.length > 1 && <PeopleFilter columns={columns} selected={selection} onChange={changeSelected} myId={myId} offIds={view === 'zi' ? offToday : undefined} />}
           {hiddenOff.length > 0 && (
             <button type="button" className="sch-offnote" onClick={() => setShowOff(true)}>
               Nu pot: {hiddenOff.map((c) => c.name).join(', ')} · arată
             </button>
           )}
-        </div>
-      )}
+        <ul className="sch-legend" aria-label="Culorile">
+          {LEGEND.filter((l) => isBoss || !l.outline).map((l) => (
+            <li key={l.label}>
+              <span className="sch-dot" style={{ background: l.outline ? 'transparent' : l.accent, boxShadow: l.outline ? `inset 0 0 0 2px ${l.accent}` : undefined }} />
+              {l.label}
+            </li>
+          ))}
+        </ul>
+      </div>
 
-      {!isBoss && myId && (
-        <p className="adm-muted adm-small sch-hint">Ca să-ți pui zilele în care nu poți, apasă pe o zi sau trage peste mai multe. Apeși pe „nu poate” ca să-l scoți.</p>
+      {canOff && (
+        <p className="adm-muted adm-small sch-hint">Apeși pe o zi ca să pui un eveniment. Tragi peste mai multe zile (sau „Nu pot”) ca să-ți pui zilele în care nu poți; apeși pe „nu poate” ca să-l scoți.</p>
       )}
 
       <div className="sch-body" aria-live="polite">
@@ -504,8 +521,7 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
             colorOf={colorOfItem}
             names={names}
             freeOn={showFree ? (d) => (d >= today ? freeFor(d) : null) : null}
-            selectable={!isBoss && Boolean(myId)}
-            onSelectRange={(from, to, anchor) => openOff(from, to, anchor)}
+            onPickDays={pickDays}
             onOpenDay={(d) => go(d, 'zi')}
             onOpenItem={(it, anchor) => setPopover({ type: 'item', anchor, item: it })}
             onOpenOff={(o, anchor) => setPopover({ type: 'offItem', anchor, off: o })}
@@ -547,11 +563,10 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
                 cancelled={gridCancelled}
                 freeBlocks={freeBlocks}
                 draft={draft && (gridIds.has(draft.personId) || view === 'saptamana') ? draft : null}
-                colorBy={colorBy}
                 now={now}
                 density={density}
                 canEdit={isBoss}
-                canSelect={isBoss ? Boolean(newEvent) : Boolean(myId)}
+                canSelect={canAdd || canOff}
                 onSelectSlot={handleSelectSlot}
                 onSelectItem={(it, anchor) => setPopover(it.off ? { type: 'offItem', anchor, off: it.off } : { type: 'item', anchor, item: it })}
                 onItemDrop={handleDrop}
@@ -580,13 +595,8 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
         <PopoverShell anchor={popover.anchor} onClose={closePopover} width={320} title={<span className="pop__cap">{fmtDayLong(popover.day)}</span>}
           footer={
             <>
-              {!isBoss && myId && (
-                <button type="button" className="adm-link adm-small" onClick={() => openOff(popover.day, popover.day, popover.anchor)}>
-                  Nu pot
-                </button>
-              )}
-              {isBoss && newEvent && popover.day >= today && (
-                <button type="button" className="adm-link adm-small" onClick={() => openBooking({ personId: null, start: at(popover.day, `${EVENING}:00`), end: null, anchor: popover.anchor })}>
+              {canAdd && popover.day >= today && (
+                <button type="button" className="adm-link adm-small" onClick={() => bookDay(popover.day, popover.anchor)}>
                   + Eveniment
                 </button>
               )}
@@ -617,12 +627,38 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
         </PopoverShell>
       )}
 
-      {popover?.type === 'item' && <ItemPopover anchor={popover.anchor} item={popover.item} isBoss={isBoss} names={names} colors={colors} myId={myId} now={now} onClose={closePopover} />}
+      {popover?.type === 'item' && (
+        <ItemPopover
+          anchor={popover.anchor}
+          item={popover.item}
+          isBoss={isBoss}
+          api={api}
+          names={names}
+          myId={myId}
+          now={now}
+          onClose={closePopover}
+          onDeleted={(title) => (closePopover(), setMessage(`„${title}” a fost șters.`), router.refresh())}
+        />
+      )}
 
-      {popover?.type === 'book' && newEvent && (
-        <PopoverShell anchor={popover.anchor} onClose={closePopover} width={560} title="Eveniment nou" dirty={Boolean(draft && draft.title !== 'Eveniment nou')}>
+      {popover?.type === 'book' && canAdd && (
+        <PopoverShell
+          anchor={popover.anchor}
+          onClose={closePopover}
+          width={560}
+          title="Eveniment nou"
+          dirty={Boolean(draft && draft.title !== 'Eveniment nou')}
+          headerActions={
+            canOff ? (
+              <button type="button" className="adm-link adm-small" onClick={() => openOff(popover.day, popover.day, popover.anchor)}>
+                Nu pot în ziua asta
+              </button>
+            ) : null
+          }
+        >
           <NewEventForm
             {...newEvent}
+            api={api}
             defaultDate={popover.day}
             defaultStartTime={popover.startTime}
             defaultEndTime={popover.endTime}
@@ -631,7 +667,7 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
             onCancel={closePopover}
             onCreated={(j) => {
               closePopover();
-              setMessage('Evenimentul a fost adăugat. Fișa lui de client e gata.');
+              setMessage('Evenimentul a fost adăugat.');
               flash(`e${j.id}`);
               router.refresh();
             }}
@@ -663,15 +699,17 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
   );
 }
 
-// Detaliile unui eveniment (AppointmentPopover la clinică).
-function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }) {
+// Detaliile unui eveniment (AppointmentPopover la clinică), cu ștergerea (boss și echipă, doar fără contract).
+function ItemPopover({ anchor, item, isBoss, api, names, myId, now, onClose, onDeleted }) {
+  const confirm = useConfirm();
+  const [state, setState] = useState({ busy: false, error: '' });
   if (item.meeting) {
     const m = item.meeting;
     return (
       <PopoverShell anchor={anchor} onClose={onClose} accent="#ffffff" title={`Întâlnire cu ${m.name}`}
         footer={
           <Link href={m.href} className="btn btn--small">
-            Deschide fișa clientului
+            Deschide fișa evenimentului
           </Link>
         }
       >
@@ -688,6 +726,23 @@ function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }
   }
   const e = item.event;
   const look = lookFor(item, now);
+  const open = isBoss ? 'Deschide fișa evenimentului' : 'Deschide evenimentul';
+
+  async function remove() {
+    const ok = await confirm({
+      title: 'Ștergi evenimentul?',
+      body: <p>„{e.title}” dispare din calendar și din Evenimente, cu tot ce s-a scris la el. Nu se poate da înapoi.</p>,
+      confirmLabel: 'Șterge',
+      cancelLabel: 'Renunță',
+    });
+    if (!ok) return;
+    setState({ busy: true, error: '' });
+    const res = await fetch(`${api}/events/${e.id}`, { method: 'DELETE' });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut șterge.' });
+    onDeleted(e.title);
+  }
+
   return (
     <PopoverShell
       anchor={anchor}
@@ -695,19 +750,24 @@ function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }
       accent={look.accent}
       title={e.title}
       headerActions={
-        <Link href={e.href} className="pop__icon" title={isBoss ? 'Editează în fișa clientului' : 'Deschide evenimentul'} aria-label={isBoss ? 'Editează în fișa clientului' : 'Deschide evenimentul'}>
+        <Link href={e.href} className="pop__icon" title={open} aria-label={open}>
           ✎
         </Link>
       }
       footer={
         <>
+          {!e.contract && (
+            <button type="button" className="adm-link adm-small pop__delete" onClick={remove} disabled={state.busy}>
+              {state.busy ? 'Se șterge…' : 'Șterge'}
+            </button>
+          )}
           {e.sheet && (
             <Link href={e.sheet} className="btn btn--small btn--ghost">
               Fișa A4
             </Link>
           )}
           <Link href={e.href} className="btn btn--small">
-            {isBoss ? 'Deschide fișa clientului' : 'Deschide evenimentul'}
+            {open}
           </Link>
         </>
       }
@@ -720,12 +780,6 @@ function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }
         </span>
       </p>
       <dl className="pop__facts">
-        {e.type && (
-          <>
-            <dt>Ce e</dt>
-            <dd>{e.type}</dd>
-          </>
-        )}
         {e.arriveTime && (
           <>
             <dt>Echipa ajunge</dt>
@@ -740,7 +794,7 @@ function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }
         )}
         {e.clientName && (
           <>
-            <dt>Client</dt>
+            <dt>Contact</dt>
             <dd>
               {e.clientName}
               {e.clientPhone && (
@@ -758,7 +812,6 @@ function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }
             <ul className="pop__crew">
               {e.crew.map((s) => (
                 <li key={s}>
-                  <span className="sch-dot" style={{ background: colors[s] }} />
                   {names[s] || s}
                   {s === myId && <span className="adm-muted"> (tu)</span>}
                 </li>
@@ -769,7 +822,9 @@ function ItemPopover({ anchor, item, isBoss, names, colors, myId, now, onClose }
           )}
         </dd>
       </dl>
-      {isBoss && e.status === 'programat' && <p className="adm-muted adm-small">Îl muți trăgându-l în calendar, în vederea Zi sau Săptămână.</p>}
+      {e.contract && <p className="adm-muted adm-small">Are contract, deci nu se șterge. Dacă nu mai are loc, pune-l pe „Anulat” din fișă.</p>}
+      {isBoss && e.status !== 'anulat' && <p className="adm-muted adm-small">Îl muți trăgându-l în calendar, în vederea Zi sau Săptămână.</p>}
+      {state.error && <p className="adm-error adm-small">{state.error}</p>}
     </PopoverShell>
   );
 }

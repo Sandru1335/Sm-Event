@@ -15,7 +15,7 @@ import './calendar.css';
 import { format, parse, startOfWeek, getDay, differenceInMinutes, isSameDay } from 'date-fns';
 import { ro } from 'date-fns/locale';
 import { placeBeside, rectOf } from './PopoverShell';
-import { lookFor, personLook } from './colors';
+import { lookFor } from './colors';
 import { dayOf, hm } from './model';
 import { fmtDayLong } from '@/lib/calendar';
 
@@ -134,7 +134,6 @@ export default function CalendarGrid({
   offBlocks = [],
   freeBlocks = [],
   draft,
-  colorBy = 'status',
   now,
   density,
   scrollHour = 16,
@@ -152,7 +151,6 @@ export default function CalendarGrid({
   const pxPerMin = PX_PER_HOUR[density] / 60;
   const showResources = view === 'day' && columns.length > 0;
   const weekPersonId = view === 'week' && columns.length === 1 ? columns[0]?.id : undefined;
-  const colorOf = useMemo(() => Object.fromEntries(columns.map((c) => [c.id, c.color])), [columns]);
 
   const events = useMemo(() => {
     const list = [...items];
@@ -190,7 +188,7 @@ export default function CalendarGrid({
   );
 
   const minWidth = showResources && columns.length > 1 ? 64 + columns.length * 168 : undefined;
-  const editable = (ev) => canEdit && Boolean(ev.event) && ev.event.status === 'programat';
+  const editable = (ev) => canEdit && Boolean(ev.event) && ev.event.status !== 'anulat';
 
   return (
     <div className={`rbc-scheduling-grid rbc-density-${density}`} style={minWidth ? { minWidth } : undefined}>
@@ -256,8 +254,7 @@ export default function CalendarGrid({
             const look = lookFor(ev, now);
             return { className: 'cal-event-cancelled', style: { backgroundColor: look.bg, color: look.text, borderLeft: `4px solid ${look.accent}` } };
           }
-          const first = ev.resourceId?.find((s) => colorOf[s]) ?? ev.resourceId?.[0];
-          const look = colorBy === 'person' ? personLook(colorOf[first] ?? '#8d8a9e', ev, now) : lookFor(ev, now);
+          const look = lookFor(ev, now);
           return {
             className: `cal-event${highlightedId === ev.id ? ' rbc-event-flash' : ''}${look.outline ? ' cal-event-outline' : ''}`,
             style: { backgroundColor: look.bg, color: look.text, borderColor: look.outline ? look.accent : 'transparent', borderLeftColor: look.accent },

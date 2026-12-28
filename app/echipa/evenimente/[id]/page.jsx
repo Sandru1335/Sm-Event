@@ -31,7 +31,7 @@ export default async function EventPage({ params }) {
     getGear(e.id),
     getEquipment(),
     availabilityOn(e.date, e.id),
-    e.status === 'programat' ? gearShortages(e.id, e.date) : [],
+    e.status !== 'anulat' ? gearShortages(e.id, e.date) : [],
     getPlanSettings(),
   ]);
   const options = stock.map((i) => ({ id: i.id, name: i.name, category: i.category, free: avail[i.id]?.free ?? 0 }));
@@ -50,12 +50,8 @@ export default async function EventPage({ params }) {
         <p className="adm-muted adm-lead">
           {fmtDayLong(e.date)}
           {e.date && ` · ${relativeDay(daysUntil(e.date, today))}`}
-          {e.status !== 'programat' && (
-            <>
-              {' '}
-              <span className={`adm-tag${e.status === 'anulat' ? ' adm-tag--off' : ''}`}>{EVENT_STATUS_LABEL[e.status]}</span>
-            </>
-          )}
+          {' '}
+          <span className={`adm-st adm-st--${e.status}`}>{EVENT_STATUS_LABEL[e.status]}</span>
         </p>
         <p className="adm-row">
           <Link href={`/echipa/evenimente/${e.id}/fisa`} className="btn btn--small">
@@ -123,7 +119,7 @@ export default async function EventPage({ params }) {
           <TeamPlan
             eventId={e.id}
             plan={e.plan}
-            starter={planFromTemplate(planSettings.templates, e.type)}
+            starter={planFromTemplate(planSettings.templates, e.type || e.title)}
             djNotes={e.djNotes}
             locked={planLocked(e.date, today, planSettings.lockDays)}
           />

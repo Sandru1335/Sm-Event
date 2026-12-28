@@ -144,7 +144,7 @@ export default async function Money({ searchParams }) {
                         <span className="adm-muted adm-small">
                           {' '}
                           {fmtDayShort(e.date)}
-                          {e.status === 'terminat' ? '' : ', neterminat'}
+                          {e.status === 'neconfirmat' ? ', neconfirmat' : e.final ? '' : ', urmează'}
                           {e.unpaid > 0 && `, ${fmtEur(e.unpaid)} de plătit`}
                         </span>
                       </td>

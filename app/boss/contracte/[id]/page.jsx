@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 const STATUS = { in_asteptare: 'În așteptare', semnat: 'Semnat', anulat: 'Anulat' };
 
-// Rezumatul contractului, de printat sau salvat ca PDF. Starea și avansul se schimbă pe fișa clientului. Textul juridic rămâne al vostru.
+// Rezumatul contractului, de printat sau salvat ca PDF. Starea și avansul se schimbă pe fișa evenimentului. Textul juridic rămâne al vostru.
 export default async function ContractPage({ params }) {
   const { id } = await params;
   const session = await requireBoss();

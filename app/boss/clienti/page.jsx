@@ -1,133 +1,152 @@
 import Link from 'next/link';
 import { requireBoss } from '@/lib/session';
 import { getMembers } from '@/lib/store';
-import { getClients, STAGES } from '@/lib/clients';
+import { getClients } from '@/lib/clients';
+import { EVENT_STATUSES } from '@/lib/events';
 import { todayInRomania, fmtDayShort, daysUntil, relativeDay } from '@/lib/dates';
-import { fmtEur } from '@/lib/money';
 import PanelBar from '@/components/panel/PanelBar';
-import NewLeadForm from '@/components/panel/NewLeadForm';
+import EventStatusPicker from '@/components/panel/EventStatusPicker';
 
 export const dynamic = 'force-dynamic';
 
-// Câte zile au trecut de la un moment (ISO), pentru „de 3 zile”.
-const ago = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 864e5));
+const FILTERS = [
+  ['', 'Toate'],
+  ['neconfirmat', 'Neconfirmate'],
+  ['confirmat', 'Confirmate'],
+  ['anulat', 'Anulate'],
+];
 
-// O linie pe carte, după etapă: ce trebuie să știi dintr-o privire.
-function cardNote(c, today) {
-  const l = c.lead;
-  switch (c.stage) {
-    case 'nou': {
-      const d = ago(l.createdAt);
-      return [d ? `de ${d} ${d === 1 ? 'zi' : 'zile'}` : 'azi', l.contactWhen].filter(Boolean).join(' · ');
-    }
-    case 'intalnire':
-      return `întâlnire ${l.meetingAt.slice(0, 10) === today ? 'azi' : fmtDayShort(l.meetingAt.slice(0, 10))}, ${l.meetingAt.slice(11, 16)}`;
-    case 'oferta': {
-      const o = c.offers.filter((x) => x.status === 'trimisa').at(-1);
-      if (!o) return '';
-      const d = ago(o.sentAt);
-      return `${fmtEur(o.total)} · trimisă ${d === 0 ? 'azi' : d === 1 ? 'ieri' : `de ${d} zile`}`;
-    }
-    case 'avans':
-      return `avans ${fmtEur(c.contract.advance)}`;
-    case 'confirmat':
-      return c.date ? relativeDay(daysUntil(c.date, today)) : 'fără dată';
-    default:
-      return '';
-  }
-}
-
-// Clienții pe un panou cu etape: o coloană pe etapă, o carte pe client.
-export default async function ClientsPage({ searchParams }) {
+// Evenimentele într-o listă, fiecare cu statusul lui (îl schimbi direct din rând).
+// Întâi cele care urmează, apoi cele fără dată; cele trecute, la cerere. Cele noi se pun din Calendar.
+export default async function EventsListPage({ searchParams }) {
   const session = await requireBoss();
   const sp = (await searchParams) || {};
   const today = todayInRomania();
   const q = typeof sp.q === 'string' ? sp.q.slice(0, 60) : '';
-  const show = ['terminati', 'pierduti'].includes(sp.arata) ? sp.arata : '';
-  const [clients, members] = await Promise.all([getClients(today, { q }), getMembers({ withRemoved: true })]);
+  const status = EVENT_STATUSES.includes(sp.status) ? sp.status : '';
+  const showPast = sp.trecute === '1';
+  const [all, members] = await Promise.all([getClients(today, { q }), getMembers({ withRemoved: true })]);
   const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
 
-  // Pe panou stau clienții la care mai e ceva de făcut. Terminații și pierduții sunt dedesubt, la cerere.
-  const board = STAGES.filter((s) => s.key !== 'terminat');
-  const byStage = Object.fromEntries(STAGES.map((s) => [s.key, []]));
-  const lostList = [];
-  for (const c of clients) (c.stage === 'pierdut' ? lostList : byStage[c.stage]).push(c);
-  byStage.terminat.sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1));
-  for (const k of ['avans', 'confirmat']) byStage[k].sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : 1);
+  const list = all.filter((c) => c.event && (!status || c.status === status));
+  const upcoming = list.filter((c) => c.date && c.date >= today).sort((a, b) => (a.date + (a.event.startTime || '')).localeCompare(b.date + (b.event.startTime || '')));
+  const undated = list.filter((c) => !c.date);
+  const past = list.filter((c) => c.date && c.date < today).sort((a, b) => b.date.localeCompare(a.date));
+  const counts = Object.fromEntries(EVENT_STATUSES.map((s) => [s, all.filter((c) => c.event && c.status === s).length]));
 
-  const card = (c) => {
-    const l = c.lead;
-    const crew = c.event?.crew?.length ? c.event.crew.map((s) => names[s] || s).join(', ') : l.dj ? names[l.dj] || l.dj : '';
+  const href = (over) => {
+    const p = new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(showPast && { trecute: '1' }), ...over });
+    for (const [k, v] of [...p]) if (!v) p.delete(k);
+    const s = p.toString();
+    return `/boss/clienti${s ? `?${s}` : ''}`;
+  };
+
+  const row = (c, past = false) => {
+    const e = c.event;
+    const crew = e.crew.map((s) => names[s] || s).join(', ');
     return (
-      <li key={l.id}>
-        <Link href={`/boss/clienti/${l.id}`} className="adm-ccard">
-          <strong className="adm-ccard__name">{l.name}</strong>
-          <span className="adm-ccard__when">
-            {c.date ? fmtDayShort(c.date) : 'fără dată'}
-            {l.type && ` · ${l.type}`}
-          </span>
-          {cardNote(c, today) && <span className="adm-ccard__note">{cardNote(c, today)}</span>}
-          {crew && <span className="adm-ccard__crew">{crew}</span>}
-        </Link>
-      </li>
+      <tr key={e.id} className={past ? 'is-past' : undefined}>
+        <td className="adm-nowrap">
+          {c.date ? fmtDayShort(c.date) : <span className="adm-muted">fără dată</span>}
+          {e.startTime && <span className="adm-muted">, {e.startTime}</span>}
+          {c.date && !past && <span className="adm-muted adm-small adm-block">{relativeDay(daysUntil(c.date, today))}</span>}
+        </td>
+        <td className="adm-evtable__title">
+          <Link href={`/boss/clienti/${c.lead.id}`}>{e.title}</Link>
+          {e.location && <span className="adm-muted adm-small adm-block">{e.location}</span>}
+        </td>
+        <td className="adm-hide-sm">
+          {e.clientName || c.lead.name}
+          {(e.clientPhone || c.lead.phone) && <span className="adm-muted adm-small adm-block">{e.clientPhone || c.lead.phone}</span>}
+        </td>
+        <td className="adm-hide-sm">{crew || <span className="adm-muted">fără echipă</span>}</td>
+        <td>
+          <EventStatusPicker eventId={e.id} status={c.status} compact />
+        </td>
+      </tr>
     );
   };
+
+  const table = (rows, isPast = false) => (
+    <div className="adm-tablewrap">
+      <table className="adm-table adm-evtable">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Eveniment</th>
+            <th className="adm-hide-sm">Contact</th>
+            <th className="adm-hide-sm">Echipa</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>{rows.map((c) => row(c, isPast))}</tbody>
+      </table>
+    </div>
+  );
 
   return (
     <>
       <PanelBar session={session} zone="boss" />
-      <main className="adm-main adm-main--full">
+      <main className="adm-main adm-main--wide">
         <div className="adm-head">
           <div>
-            <h1 className="adm-title">Clienți</h1>
-            <p className="adm-muted adm-lead">Fiecare client e o carte. Coloana arată unde a ajuns. Apeși pe carte și ai tot: oferta, contractul, evenimentul, banii.</p>
+            <h1 className="adm-title">Evenimente</h1>
+            <p className="adm-muted adm-lead">
+              Fiecare eveniment cu statusul lui. Apeși pe titlu și ai fișa: ofertă, contract, planificare, bani. Cele noi le pui din <Link href="/boss/calendar">Calendar</Link>.
+            </p>
           </div>
+        </div>
+
+        <div className="adm-evlist__tools">
           <form className="adm-search" role="search" action="/boss/clienti">
+            {status && <input type="hidden" name="status" value={status} />}
             <label className="field">
               <span className="sr-only">Caută</span>
               <input name="q" type="search" defaultValue={q} placeholder="Caută după nume sau telefon" />
             </label>
           </form>
-        </div>
-
-        <div className="adm-row adm-row--wrap">
-          <NewLeadForm />
+          <div className="adm-tabs" role="group" aria-label="Status">
+            {FILTERS.map(([k, l]) => (
+              <Link key={k || 'toate'} href={href({ status: k })} className="chip" aria-pressed={status === k}>
+                {l}
+                {k && ` (${counts[k]})`}
+              </Link>
+            ))}
+          </div>
         </div>
 
         {q && (
           <p className="adm-muted">
-            {clients.length} {clients.length === 1 ? 'rezultat' : 'rezultate'} pentru „{q}”. <Link href="/boss/clienti">Arată tot</Link>
+            Rezultate pentru „{q}”. <Link href={href({ q: '' })}>Arată tot</Link>
           </p>
         )}
 
-        <div className="adm-board">
-          {board.map((s) => (
-            <section key={s.key} className={`adm-col adm-col--${s.key}${byStage[s.key].length ? '' : ' adm-col--empty'}`} aria-label={s.label}>
-              <header className="adm-col__head">
-                <h2>{s.label}</h2>
-                <span className="adm-col__count">{byStage[s.key].length}</span>
-              </header>
-              <p className="adm-col__hint">{s.hint}</p>
-              <ul className="adm-col__cards">{byStage[s.key].map(card)}</ul>
-            </section>
-          ))}
-        </div>
+        {upcoming.length === 0 && undated.length === 0 ? (
+          <p className="adm-card adm-muted">Niciun eveniment de acum încolo{status ? ' cu statusul ăsta' : ''}.</p>
+        ) : (
+          <>
+            {upcoming.length > 0 && table(upcoming)}
+            {undated.length > 0 && (
+              <section className="adm-section">
+                <h2 className="adm-h2">Fără dată</h2>
+                {table(undated)}
+              </section>
+            )}
+          </>
+        )}
 
         <section className="adm-section">
-          <div className="adm-tabs">
-            <Link href={show === 'terminati' ? '/boss/clienti' : '/boss/clienti?arata=terminati'} className="chip" aria-pressed={show === 'terminati'}>
-              Terminați ({byStage.terminat.length})
-            </Link>
-            <Link href={show === 'pierduti' ? '/boss/clienti' : '/boss/clienti?arata=pierduti'} className="chip" aria-pressed={show === 'pierduti'}>
-              Pierduți ({lostList.length})
-            </Link>
-          </div>
-          {show &&
-            ((show === 'terminati' ? byStage.terminat : lostList).length ? (
-              <ul className="adm-lost">{(show === 'terminati' ? byStage.terminat : lostList).map(card)}</ul>
-            ) : (
-              <p className="adm-muted">Niciunul.</p>
-            ))}
+          {showPast ? (
+            <>
+              <h2 className="adm-h2">Au trecut</h2>
+              {past.length ? table(past, true) : <p className="adm-muted">Niciunul.</p>}
+              <p>
+                <Link href={href({ trecute: '' })}>Ascunde cele trecute</Link>
+              </p>
+            </>
+          ) : (
+            past.length > 0 && <Link href={href({ trecute: '1' })}>Arată cele trecute ({past.length})</Link>
+          )}
         </section>
       </main>
     </>

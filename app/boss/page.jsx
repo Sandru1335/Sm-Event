@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { requireBoss } from '@/lib/session';
 import { getClients, todoList, upcomingMeetings } from '@/lib/clients';
-import { leadStats, getActivity, getMembers } from '@/lib/store';
+import { leadStats, getMembers } from '@/lib/store';
 import { contractStats } from '@/lib/sales';
 import { yearReport, unpaidFees } from '@/lib/finance';
 import { fmtEur } from '@/lib/money';
-import { todayInRomania, fmtWhen, fmtMonth, lastMonths, fmtDayShort, daysUntil, relativeDay } from '@/lib/dates';
+import { todayInRomania, fmtMonth, lastMonths, fmtDayShort, daysUntil, relativeDay } from '@/lib/dates';
 import Stat from '@/components/panel/Stat';
 import PanelBar from '@/components/panel/PanelBar';
 
@@ -14,11 +14,10 @@ export const dynamic = 'force-dynamic';
 export default async function BossHome() {
   const session = await requireBoss();
   const today = todayInRomania();
-  const [clients, stats, money, activity, members, report, unpaid] = await Promise.all([
+  const [clients, stats, money, members, report, unpaid] = await Promise.all([
     getClients(today),
     leadStats(today),
     contractStats(today),
-    getActivity(15),
     getMembers({ withRemoved: true }),
     yearReport(Number(today.slice(0, 4))),
     unpaidFees(today),
@@ -27,7 +26,7 @@ export default async function BossHome() {
   const todo = todoList(clients, today);
   const meetings = upcomingMeetings(clients, today);
   const week = clients
-    .filter((c) => c.event && c.event.status !== 'anulat' && c.event.date && c.event.date >= today && daysUntil(c.event.date, today) <= 7)
+    .filter((c) => c.event && c.event.status === 'confirmat' && c.event.date && c.event.date >= today && daysUntil(c.event.date, today) <= 7)
     .sort((a, b) => (a.event.date < b.event.date ? -1 : 1));
 
   const months = lastMonths(today, 12);
@@ -44,7 +43,7 @@ export default async function BossHome() {
           <section className="adm-card adm-today__todo">
             <h2 className="adm-h2">De făcut azi</h2>
             {todo.length === 0 ? (
-              <p className="adm-muted">Nimic urgent. Clienții noi apar aici singuri.</p>
+              <p className="adm-muted">Nimic urgent. Cererile de pe site apar aici singure.</p>
             ) : (
               <ul className="adm-todo">
                 {todo.map((t) => (
@@ -68,7 +67,7 @@ export default async function BossHome() {
                 <ul className="adm-todo">
                   {week.map((c) => (
                     <li key={c.lead.id}>
-                      <Link href={`/boss/clienti/${c.lead.id}?tab=eveniment`}>
+                      <Link href={`/boss/clienti/${c.lead.id}`}>
                         <strong>{c.event.title}</strong>
                         <span className="adm-muted adm-small">
                           {fmtDayShort(c.event.date)} · {relativeDay(daysUntil(c.event.date, today))}
@@ -103,8 +102,8 @@ export default async function BossHome() {
         <h2 className="adm-h2 adm-section">Cifrele anului</h2>
 
         <div className="adm-stats adm-stats--5">
-          <Stat label="Clienți noi luna asta" value={stats.thisMonth} />
-          <Stat label="Rată de confirmare" value={stats.conversion === null ? '-' : `${stats.conversion}%`} hint="din clienții închiși" />
+          <Stat label="Cereri noi luna asta" value={stats.thisMonth} />
+          <Stat label="Rată de confirmare" value={stats.conversion === null ? '-' : `${stats.conversion}%`} hint="din cererile închise" />
           <Stat label={`Contracte ${money.year}`} value={money.count} hint={fmtEur(money.total)} />
           <Stat label="Avansuri de încasat" value={fmtEur(money.pendingAdvanceSum)} hint={`${money.pendingAdvances} ${money.pendingAdvances === 1 ? 'contract' : 'contracte'}`} />
           <Stat
@@ -116,8 +115,8 @@ export default async function BossHome() {
 
         <div className="adm-dash">
           <section className="adm-card adm-dash__wide">
-            <h2 className="adm-h2">Clienți noi pe lună</h2>
-            <div className="adm-bars" role="img" aria-label="Clienți noi în ultimele 12 luni">
+            <h2 className="adm-h2">Cereri noi pe lună</h2>
+            <div className="adm-bars" role="img" aria-label="Cereri noi în ultimele 12 luni">
               {months.map((m) => {
                 const n = perMonth[m] || 0;
                 return (
@@ -129,28 +128,6 @@ export default async function BossHome() {
                 );
               })}
             </div>
-          </section>
-
-          <section className="adm-card adm-dash__wide">
-            <h2 className="adm-h2">Ultimele schimbări</h2>
-            {activity.length === 0 ? (
-              <p className="adm-muted">Nimic încă.</p>
-            ) : (
-              <ul className="adm-activity">
-                {activity.map((a) => (
-                  <li key={a.id}>
-                    <time className="adm-muted adm-small" dateTime={a.at}>
-                      {fmtWhen(a.at)}
-                    </time>
-                    <span>
-                      <strong>{a.actor}</strong> {a.action}
-                      {a.target && ` · ${names[a.target] || a.target}`}
-                      {a.detail && <span className="adm-muted"> ({a.detail})</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
         </div>
       </main>

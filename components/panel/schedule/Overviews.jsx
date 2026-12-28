@@ -2,6 +2,7 @@
 
 // Vederea Lună, ca la clinică (src/features/scheduling/Overviews.tsx): fiecare zi își arată primele evenimente,
 // „+N” deschide toată ziua într-o listă mică. Un eveniment își deschide detaliile, numărul zilei deschide ziua.
+// Clic pe locul gol al unei zile: evenimentul nou, direct. Tras peste mai multe zile: o perioadă (la echipă, „Nu pot”).
 // În plus: cine nu poate în ziua aceea și, cu „Cine e liber” pornit, cine e liber.
 
 import { useEffect, useMemo, useState } from 'react';
@@ -11,7 +12,7 @@ import { hm } from './model';
 
 const WEEKDAYS = ['lun.', 'mar.', 'mie.', 'joi', 'vin.', 'sâm.', 'dum.'];
 
-// Un eveniment pe un rând mic: ora, punctul omului, titlul.
+// Un eveniment pe un rând mic: ora, punctul cu culoarea statusului, titlul.
 export function VisitLine({ item, color, onClick }) {
   return (
     <button
@@ -30,8 +31,8 @@ export function VisitLine({ item, color, onClick }) {
   );
 }
 
-export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names, freeOn, onOpenDay, onOpenItem, onShowMore, selectable, onSelectRange, onOpenOff, myId }) {
-  // Echipa: ții apăsat pe o zi și tragi peste altele ca să alegi o perioadă în care nu poți.
+export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names, freeOn, onOpenDay, onOpenItem, onShowMore, onPickDays, onOpenOff, myId }) {
+  // Apeși pe o zi (sau ții apăsat și tragi peste altele): onPickDays(de la, până la).
   const [sel, setSel] = useState(null);
   useEffect(() => {
     if (!sel) return;
@@ -43,9 +44,9 @@ export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names
     if (!sel?.done) return;
     const [a, b] = sel.a <= sel.b ? [sel.a, sel.b] : [sel.b, sel.a];
     setSel(null);
-    if (a < today) return;
-    onSelectRange(a, b, sel.anchor);
-  }, [sel, today, onSelectRange]);
+    if (a < today) return a === b ? onOpenDay(a) : undefined;
+    onPickDays(a, b, sel.anchor);
+  }, [sel, today, onPickDays, onOpenDay]);
   const inSel = (d) => sel && d >= (sel.a <= sel.b ? sel.a : sel.b) && d <= (sel.a <= sel.b ? sel.b : sel.a);
 
   const days = useMemo(() => {
@@ -74,9 +75,8 @@ export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names
             <div
               key={d}
               className={`sch-cell${inMonth ? '' : ' is-out'}${d < today ? ' is-past' : ''}${i % 7 === 6 ? ' is-last' : ''}${i >= days.length - 7 ? ' is-bottom' : ''}${inSel(d) ? ' is-sel' : ''}`}
-              onClick={(e) => !selectable && onShowMore(d, anchorFrom(e))}
               onPointerDown={(e) => {
-                if (!selectable || e.button !== 0 || e.target.closest('button') || d < today) return;
+                if (e.button !== 0 || e.target.closest('button')) return;
                 e.preventDefault();
                 setSel({ a: d, b: d, anchor: anchorFrom(e) });
               }}

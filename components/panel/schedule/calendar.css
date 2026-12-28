@@ -243,10 +243,10 @@
 .rbc-scheduling-grid .rbc-day-slot .rbc-time-slot {
   cursor: pointer;
 }
-/* Ziua în care omul nu poate: hașurat galben. */
+/* Ziua în care omul nu poate: hașurat gri. */
 .rbc-scheduling-grid .rbc-day-slot .rbc-time-slot.rbc-slot-leave {
-  background-color: rgba(255, 210, 63, 0.05) !important;
-  background-image: repeating-linear-gradient(-45deg, rgba(255, 210, 63, 0.09), rgba(255, 210, 63, 0.09) 4px, transparent 4px, transparent 10px) !important;
+  background-color: rgba(185, 182, 200, 0.04) !important;
+  background-image: repeating-linear-gradient(-45deg, rgba(185, 182, 200, 0.08), rgba(185, 182, 200, 0.08) 4px, transparent 4px, transparent 10px) !important;
 }
 /* Orele trecute de azi. */
 .rbc-scheduling-grid .rbc-day-slot .rbc-time-slot.rbc-slot-past {
@@ -341,7 +341,8 @@
   font-weight: 500;
 }
 .cal-res__sub.is-leave {
-  color: #ffd23f;
+  color: #d6d3e3;
+  font-style: italic;
 }
 .cal-dayhead {
   display: flex;
@@ -401,4 +402,10 @@
   margin-top: 0.5rem;
   padding-left: 1.25rem;
   font-size: 0.8125rem;
+}
+
+/* „Nu poate” e gri, ca să nu se confunde cu galbenul de la neconfirmat. */
+.rbc-scheduling-grid .cal-off {
+  background: repeating-linear-gradient(-45deg, rgba(185, 182, 200, 0.14), rgba(185, 182, 200, 0.14) 4px, transparent 4px, transparent 9px);
+  color: #d6d3e3;
 }
