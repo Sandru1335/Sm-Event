@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { baseOf } from '@/lib/base';
 
 // Pictogramele meniului: linii simple, aceeași grosime.
 const ICONS = {
@@ -13,37 +14,31 @@ const ICONS = {
   depozit: 'M3 8l9-5 9 5v12H3zM3 8l9 5 9-5M12 13v7',
 };
 
-export const BOSS_NAV = [
-  ['/boss', 'Acasă', 'acasa'],
-  ['/boss/clienti', 'Evenimente', 'evenimente'],
-  ['/boss/calendar', 'Calendar', 'calendar'],
-  ['/boss/bani', 'Bani', 'bani'],
-  ['/boss/setari', 'Setări', 'setari'],
+// Meniul e același; „Bani” o are doar boss-ul. `also`: pagini care țin de un meniu fără să fie în el.
+const ITEMS = [
+  { path: '', label: 'Acasă', icon: 'acasa' },
+  { path: '/evenimente', label: 'Evenimente', icon: 'evenimente', also: ['/contracte'] },
+  { path: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { path: '/depozit', label: 'Depozit', icon: 'depozit' },
+  { path: '/bani', label: 'Bani', icon: 'bani', also: ['/cheltuieli'], boss: true },
+  { path: '/setari', label: 'Setări', icon: 'setari', also: ['/pachete', '/site', '/membri'] },
 ];
-export const TEAM_NAV = [
-  ['/echipa', 'Acasă', 'acasa'],
-  ['/echipa/evenimente', 'Evenimente', 'evenimente'],
-  ['/echipa/depozit', 'Depozit', 'depozit'],
-];
-
-// Pagini care țin de un meniu fără să fie în el (oferta ține de Evenimente, pachetele de Setări).
-const BELONGS = {
-  '/boss/clienti': ['/boss/oferte', '/boss/contracte'],
-  '/boss/bani': ['/boss/cheltuieli'],
-  '/boss/setari': ['/boss/pachete', '/boss/site'],
-};
 
 export default function PanelNav({ zone }) {
   const path = usePathname() || '';
-  const items = zone === 'boss' ? BOSS_NAV : TEAM_NAV;
-  const home = items[0][0];
-  const active = (href) =>
-    href === home ? path === home : path === href || path.startsWith(`${href}/`) || (BELONGS[href] || []).some((p) => path.startsWith(p));
+  const base = baseOf(zone);
+  const under = (p) => path === base + p || path.startsWith(`${base + p}/`);
+  const items = ITEMS.filter((i) => zone === 'boss' || !i.boss).map((i) => ({
+    ...i,
+    // Echipa n-are Setări → General: începe cu Pachete.
+    href: base + (i.path === '/setari' && zone !== 'boss' ? '/pachete' : i.path),
+    active: i.path ? [i.path, ...(i.also || [])].some(under) : path === base,
+  }));
 
   return (
     <nav className="adm-nav" aria-label="Meniu">
-      {items.map(([href, label, icon]) => (
-        <Link key={href} href={href} className="adm-nav__item" aria-current={active(href) ? 'page' : undefined}>
+      {items.map(({ href, label, icon, active }) => (
+        <Link key={href} href={href} className="adm-nav__item" aria-current={active ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d={ICONS[icon]} />
           </svg>

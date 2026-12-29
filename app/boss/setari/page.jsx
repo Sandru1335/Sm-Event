@@ -1,7 +1,6 @@
 import { requireBoss } from '@/lib/session';
 import { zonePassword } from '@/lib/auth';
-import PanelBar from '@/components/panel/PanelBar';
-import SettingsNav from '@/components/panel/SettingsNav';
+import SettingsShell from '@/components/views/SettingsShell';
 import PasswordSettings from '@/components/panel/PasswordSettings';
 import NumberingSettings from '@/components/panel/NumberingSettings';
 import PortalSettings from '@/components/panel/PortalSettings';
@@ -48,12 +47,8 @@ export default async function SettingsPage({ searchParams }) {
         : null;
 
   return (
-    <>
-      <PanelBar session={session} zone="boss" />
-      <main className="adm-main">
-        <h1 className="adm-title">Setări</h1>
-        <SettingsNav current="/boss/setari" />
-        <p className="adm-muted adm-lead">Parole, contracte, pagina clientului, amortizare, emailuri, mesaje automate, Google și backup.</p>
+    <SettingsShell session={session} zone="boss" current="/setari">
+      <div className="adm-cards">
         <PasswordSettings teamSet={Boolean(team)} bossSet={Boolean(boss)} />
         <NumberingSettings series={series} year={year} next={next} />
         <PortalSettings initial={portal} />
@@ -62,7 +57,7 @@ export default async function SettingsPage({ searchParams }) {
         <EmailSettings configured={mail.configured} from={mail.from} notify={notify} outbox={outbox} />
         <AutoMessagesSettings initial={auto} messages={AUTO_MESSAGES} editable={EDITABLE_TEXTS} defaults={DEFAULT_TEXTS} ready={mail.configured && Boolean(siteUrl())} />
         <GoogleSettings status={{ ...google, clientId: undefined }} flash={flash} />
-      </main>
-    </>
+      </div>
+    </SettingsShell>
   );
 }

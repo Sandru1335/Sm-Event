@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import useBase from './useBase';
 
-// Șterge evenimentul cu fișa lui (clientul, ofertele). Al doilea clic confirmă. Cele cu contract nu se șterg: se anulează.
+// Șterge evenimentul cu fișa lui. Al doilea clic confirmă. Cele cu contract nu se șterg: se anulează.
 export default function DeleteEvent({ eventId }) {
   const router = useRouter();
+  const base = useBase();
   const [armed, setArmed] = useState(false);
   const [state, setState] = useState({ busy: false, error: '' });
 
@@ -16,15 +18,15 @@ export default function DeleteEvent({ eventId }) {
     const j = await res.json().catch(() => ({}));
     setArmed(false);
     if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut șterge.' });
-    router.push('/boss/clienti');
+    router.push(`${base}/evenimente`);
   }
 
   return (
-    <p className="adm-small">
-      <button type="button" className={`adm-link${armed ? ' adm-error' : ''}`} disabled={state.busy} onClick={remove} onBlur={() => setArmed(false)}>
-        {armed ? 'Sigur? Se șterge evenimentul cu tot ce are' : 'Șterge evenimentul'}
+    <>
+      <button type="button" className="adm-link adm-link--danger" disabled={state.busy} onClick={remove} onBlur={() => setArmed(false)}>
+        {armed ? 'Sigur? Apasă încă o dată' : 'Șterge evenimentul'}
       </button>
-      {state.error && <span className="adm-error"> {state.error}</span>}
-    </p>
+      {state.error && <span className="adm-error adm-small">{state.error}</span>}
+    </>
   );
 }

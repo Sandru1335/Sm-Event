@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import FormFoot from './FormFoot';
 
 const KINDS = [
-  ['newLead', 'Client nou de pe site'],
+  ['newLead', 'Cerere nouă de pe site'],
   ['clientReceipt', 'Confirmare pentru client („te sunăm”), dacă a lăsat email'],
   ['questionnaire', 'Clientul a completat planificarea'],
 ];
@@ -26,7 +27,7 @@ export default function EmailSettings({ configured, from, notify, outbox }) {
   }
 
   return (
-    <section className="adm-card adm-section" id="email">
+    <section className="adm-card" id="email">
       <h2 className="adm-h2">Email</h2>
       {configured ? (
         <p className="adm-muted adm-small adm-lead">
@@ -57,11 +58,11 @@ export default function EmailSettings({ configured, from, notify, outbox }) {
             </label>
           ))}
         </div>
-        <div className="adm-row">
+        <FormFoot state={state}>
           <button className="btn btn--small" type="submit" disabled={state.busy}>
             Salvează
           </button>
-        </div>
+        </FormFoot>
       </form>
       {configured && (
         <form
@@ -80,8 +81,6 @@ export default function EmailSettings({ configured, from, notify, outbox }) {
           </button>
         </form>
       )}
-      {state.error && <p className="adm-error adm-small">{state.error}</p>}
-      {state.ok && <p className="adm-ok adm-small">{state.ok}</p>}
       {outbox.recent.some((m) => m.status !== 'sent') && (
         <ul className="adm-list adm-section">
           {outbox.recent

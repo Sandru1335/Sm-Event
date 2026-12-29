@@ -3,55 +3,59 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtEur, toEuro } from '@/lib/money';
+import Icon from '@/components/Icon';
+import FormFoot from './FormFoot';
 import ExpenseForm from './ExpenseForm';
 import DeleteExpense from './DeleteExpense';
+
+const minus = (v) => (v ? `− ${fmtEur(v)}` : fmtEur(0));
 
 // Banii evenimentului, doar pentru boss: venit, onorarii, cheltuieli, amortizare, profit.
 export default function EventMoney({ eventId, money, members, categories, categoryLabel, today }) {
   const router = useRouter();
   const [pay, setPay] = useState(money.pay.map((p) => ({ ...p, amount: toEuro(p.amount) })));
   const [revenue, setRevenue] = useState(toEuro(money.revenueManual));
-  const [state, setState] = useState({ busy: false, error: '', ok: '' });
+  const [adding, setAdding] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [state, setState] = useState({ where: '', busy: false, error: '', ok: '' });
   const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
   const t = money.totals;
 
-  async function put(body, msg) {
-    setState({ busy: true, error: '', ok: '' });
+  async function put(where, body) {
+    setState({ where, busy: true, error: '', ok: '' });
     const res = await fetch(`/api/boss/events/${eventId}/money`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
+    if (!res.ok) return void setState({ where, busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
     setPay(j.money.pay.map((p) => ({ ...p, amount: toEuro(p.amount) })));
-    setState({ busy: false, error: '', ok: msg });
+    setState({ where, busy: false, error: '', ok: 'Salvat.' });
     router.refresh();
+    return true;
   }
 
-  const row = (i, patch) => setPay((list) => list.map((p, k) => (k === i ? { ...p, ...patch } : p)));
-  const savePay = (list = pay) => put({ pay: list }, 'Onorariile sunt salvate.');
+  const row = (i, patch) => (setPay((list) => list.map((p, k) => (k === i ? { ...p, ...patch } : p))), setDirty(true));
 
   return (
-    <section className="adm-card adm-section adm-money no-print">
-      <h2 className="adm-h2">Bani</h2>
-
-      <dl className="adm-facts adm-money__totals">
+    <div className="adm-stack">
+      <dl className="adm-card adm-money__totals">
         <div>
           <dt>Venit</dt>
           <dd>{fmtEur(t.revenue)}</dd>
         </div>
         <div>
           <dt>Onorarii</dt>
-          <dd>− {fmtEur(t.pay)}</dd>
+          <dd>{minus(t.pay)}</dd>
         </div>
         <div>
           <dt>Cheltuieli</dt>
-          <dd>− {fmtEur(t.expenses)}</dd>
+          <dd>{minus(t.expenses)}</dd>
         </div>
-        <div>
+        <div title={money.depreciation.map((d) => `${d.name}: ${fmtEur(d.amount)}`).join('\n') || undefined}>
           <dt>Amortizare{money.final ? '' : ' (estimat)'}</dt>
-          <dd>− {fmtEur(t.depreciation)}</dd>
+          <dd>{minus(t.depreciation)}</dd>
         </div>
         <div className="adm-money__profit">
           <dt>Profit</dt>
@@ -59,120 +63,126 @@ export default function EventMoney({ eventId, money, members, categories, catego
         </div>
       </dl>
 
-      {!money.hasContract && (
-        <form
-          className="adm-row adm-section"
-          onSubmit={(e) => {
-            e.preventDefault();
-            put({ revenue }, 'Venitul e salvat.');
-          }}
-        >
-          <label className="field">
-            <span>Venit (€), fără contract</span>
-            <input value={revenue} onChange={(e) => setRevenue(e.target.value)} inputMode="decimal" />
-          </label>
-          <button className="btn btn--small btn--ghost" type="submit" disabled={state.busy}>
-            Salvează venitul
-          </button>
-        </form>
-      )}
+      <div className="adm-split">
+        <section className="adm-card">
+          <h2 className="adm-h2">Onorarii</h2>
+          {pay.length === 0 && <p className="adm-muted">Niciun onorariu încă.</p>}
+          {pay.length > 0 && (
+            <div className="adm-scroll">
+              <table className="adm-gear adm-pay">
+                <thead>
+                  <tr>
+                    <th>Cine</th>
+                    <th>Suma (€)</th>
+                    <th>Plătit</th>
+                    <th aria-label="Scoate" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {pay.map((p, i) => (
+                    <tr key={p.id || `n${i}`}>
+                      <td>
+                        <select value={p.member} onChange={(e) => row(i, { member: e.target.value })} aria-label="Cine">
+                          <option value="">Altcineva</option>
+                          {members
+                            .filter((m) => !m.removed || m.slug === p.member)
+                            .map((m) => (
+                              <option key={m.slug} value={m.slug}>
+                                {m.name}
+                              </option>
+                            ))}
+                        </select>
+                        {!p.member && <input value={p.note} onChange={(e) => row(i, { note: e.target.value })} placeholder="pentru cine" maxLength={120} aria-label="Pentru cine" />}
+                      </td>
+                      <td>
+                        <input className="adm-pay__amount" value={p.amount} onChange={(e) => row(i, { amount: e.target.value })} inputMode="decimal" aria-label="Suma" />
+                      </td>
+                      <td>
+                        <input type="checkbox" checked={p.paid} aria-label={`Plătit ${names[p.member] || p.note}`} onChange={(e) => row(i, { paid: e.target.checked })} />
+                      </td>
+                      <td>
+                        <button type="button" className="adm-x" aria-label="Scoate" title="Scoate" onClick={() => (setPay(pay.filter((_, k) => k !== i)), setDirty(true))}>
+                          <Icon name="x" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <FormFoot
+            state={state.where === 'pay' ? state : {}}
+            left={
+              <button type="button" className="btn btn--small btn--ghost" onClick={() => (setPay([...pay, { member: '', amount: '', paid: false, note: '' }]), setDirty(true))}>
+                + Onorariu
+              </button>
+            }
+          >
+            <button type="button" className="btn btn--small" disabled={state.busy || !dirty} onClick={() => put('pay', { pay }).then((ok) => ok && setDirty(false))}>
+              Salvează
+            </button>
+          </FormFoot>
+        </section>
 
-      <h3 className="adm-doc__h adm-section">Onorarii</h3>
-      {pay.length > 0 && (
-        <div className="adm-scroll">
-          <table className="adm-gear adm-pay">
-            <thead>
-              <tr>
-                <th>Cine</th>
-                <th>Suma (€)</th>
-                <th>Plătit</th>
-                <th aria-label="Scoate" />
-              </tr>
-            </thead>
-            <tbody>
-              {pay.map((p, i) => (
-                <tr key={p.id || `n${i}`}>
-                  <td>
-                    <select value={p.member} onChange={(e) => row(i, { member: e.target.value })} aria-label="Cine">
-                      <option value="">Altcineva</option>
-                      {members.filter((m) => !m.removed).map((m) => (
-                        <option key={m.slug} value={m.slug}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </select>
-                    {!p.member && <input value={p.note} onChange={(e) => row(i, { note: e.target.value })} placeholder="pentru cine" maxLength={120} aria-label="Pentru cine" />}
-                  </td>
-                  <td>
-                    <input className="adm-gear__qty adm-pay__amount" value={p.amount} onChange={(e) => row(i, { amount: e.target.value })} inputMode="decimal" aria-label="Suma" />
-                  </td>
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={p.paid}
-                      aria-label={`Plătit ${names[p.member] || p.note}`}
-                      onChange={(e) => {
-                        const next = pay.map((x, k) => (k === i ? { ...x, paid: e.target.checked } : x));
-                        setPay(next);
-                        savePay(next);
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <button type="button" className="adm-link adm-small" onClick={() => setPay(pay.filter((_, k) => k !== i))}>
-                      scoate
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="adm-stack">
+          {!money.hasContract && (
+            <form
+              className="adm-card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                put('revenue', { revenue });
+              }}
+            >
+              <h2 className="adm-h2">Venit</h2>
+              <label className="field">
+                <span>Suma (€), fiindcă evenimentul nu are contract</span>
+                <input value={revenue} onChange={(e) => setRevenue(e.target.value)} inputMode="decimal" />
+              </label>
+              <FormFoot state={state.where === 'revenue' ? state : {}}>
+                <button className="btn btn--small" type="submit" disabled={state.busy}>
+                  Salvează
+                </button>
+              </FormFoot>
+            </form>
+          )}
+          <section className="adm-card">
+            <div className="adm-offer__top">
+              <h2 className="adm-h2">Cheltuieli</h2>
+              {!adding && (
+                <button type="button" className="btn btn--small btn--ghost" onClick={() => setAdding(true)}>
+                  + Cheltuială
+                </button>
+              )}
+            </div>
+            {money.expenses.length > 0 ? (
+              <ul className="adm-list">
+                {money.expenses.map((x) => (
+                  <li key={x.id}>
+                    <span>
+                      {categoryLabel[x.category]}
+                      {x.description && <span className="adm-muted">, {x.description}</span>}
+                    </span>
+                    <span className="adm-nowrap">
+                      {fmtEur(x.amount)} <DeleteExpense id={x.id} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              !adding && <p className="adm-muted">Nicio cheltuială încă.</p>
+            )}
+            {adding && <ExpenseForm categories={categories} today={today} eventId={eventId} onCancel={() => setAdding(false)} />}
+          </section>
+          <p className="adm-muted adm-small">
+            {money.depreciation.length === 0
+              ? 'Amortizarea e zero: nu e echipament la încărcare sau echipamentul nu are preț de achiziție.'
+              : money.final || money.status === 'anulat'
+                ? `Amortizarea vine din ${money.depreciation.length} echipamente.`
+                : 'Amortizarea se scade definitiv când evenimentul se termină.'}
+          </p>
         </div>
-      )}
-      <div className="adm-row adm-row--wrap">
-        <button type="button" className="btn btn--small btn--ghost" onClick={() => setPay([...pay, { member: '', amount: '', paid: false, note: '' }])}>
-          + Onorariu
-        </button>
-        <button type="button" className="btn btn--small" disabled={state.busy} onClick={() => savePay()}>
-          Salvează onorariile
-        </button>
       </div>
-
-      <h3 className="adm-doc__h adm-section">Cheltuieli la eveniment</h3>
-      {money.expenses.length > 0 && (
-        <ul className="adm-list">
-          {money.expenses.map((x) => (
-            <li key={x.id}>
-              <strong>{fmtEur(x.amount)}</strong>
-              <span className="adm-muted">
-                {categoryLabel[x.category]}
-                {x.description && `, ${x.description}`} <DeleteExpense id={x.id} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <ExpenseForm categories={categories} today={today} eventId={eventId} />
-
-      <h3 className="adm-doc__h adm-section">Amortizare{money.final ? '' : ', estimată'}</h3>
-      {money.depreciation.length === 0 ? (
-        <p className="adm-muted adm-small">Nimic. Ori nu e echipament la încărcare, ori echipamentul nu are preț de achiziție.</p>
-      ) : (
-        <ul className="adm-list">
-          {money.depreciation.map((d) => (
-            <li key={d.equipmentId}>
-              <strong>{fmtEur(d.amount)}</strong>
-              <span className="adm-muted">{d.name}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!money.final && money.status !== 'anulat' && (
-        <p className="adm-muted adm-small">Se scade definitiv când evenimentul trece la „terminat” (singur, a doua zi după un eveniment confirmat).</p>
-      )}
-
-      {state.error && <p className="adm-error adm-small">{state.error}</p>}
-      {state.ok && <p className="adm-ok adm-small">{state.ok}</p>}
-    </section>
+    </div>
   );
 }

@@ -1,10 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import Icon from '@/components/Icon';
+import useBase from './useBase';
 
 // Ce pleacă din depozit la eveniment. Bifezi „în dubă” la încărcare și „înapoi” după eveniment.
 // `options`: echipamentele în folosință, cu câte bucăți sunt libere în ziua evenimentului.
 export default function GearEditor({ eventId, initial, options, categories, readOnly = false }) {
+  const base = useBase();
   const [gear, setGear] = useState(initial);
   const [pick, setPick] = useState('');
   const [qty, setQty] = useState(1);
@@ -44,7 +48,11 @@ export default function GearEditor({ eventId, initial, options, categories, read
     save(next, true);
   }
 
-  const setOne = (id, patch, log = false) => save(gear.map((g) => (g.equipmentId === id ? { ...g, ...patch } : g)), log);
+  const setOne = (id, patch, log = false) =>
+    save(
+      gear.map((g) => (g.equipmentId === id ? { ...g, ...patch } : g)),
+      log,
+    );
   const total = gear.reduce((s, g) => s + g.qty, 0);
   const loaded = gear.filter((g) => g.loaded).length;
   const back = gear.filter((g) => g.returned).length;
@@ -54,8 +62,8 @@ export default function GearEditor({ eventId, initial, options, categories, read
     <>
       <p className="adm-muted adm-small">
         {gear.length
-          ? `${gear.length} echipamente, ${total} bucăți. În dubă: ${loaded} din ${gear.length}. Înapoi în depozit: ${back} din ${gear.length}.`
-          : 'Nimic din depozit încă. Alege mai jos ce pleacă la eveniment.'}
+          ? `${gear.length === 1 ? 'Un echipament' : `${gear.length} echipamente`}, ${total === 1 ? 'o bucată' : `${total} bucăți`}. În dubă: ${loaded} din ${gear.length}. Înapoi în depozit: ${back} din ${gear.length}.`
+          : 'Nimic încă. Alege mai jos ce pleacă la eveniment.'}
       </p>
       {gear.length > 0 && (
         <div className="adm-scroll">
@@ -101,8 +109,19 @@ export default function GearEditor({ eventId, initial, options, categories, read
                   </td>
                   {!readOnly && (
                     <td>
-                      <button type="button" className="adm-link adm-small" onClick={() => save(gear.filter((x) => x.equipmentId !== g.equipmentId), true)}>
-                        scoate
+                      <button
+                        type="button"
+                        className="adm-x"
+                        aria-label={`Scoate ${g.name}`}
+                        title="Scoate"
+                        onClick={() =>
+                          save(
+                            gear.filter((x) => x.equipmentId !== g.equipmentId),
+                            true,
+                          )
+                        }
+                      >
+                        <Icon name="x" />
                       </button>
                     </td>
                   )}
@@ -143,7 +162,7 @@ export default function GearEditor({ eventId, initial, options, categories, read
           </form>
         ) : (
           <p className="adm-muted adm-small">
-            Depozitul e gol. Adaugă echipamentele în <a href="/echipa/depozit">Depozit</a>.
+            Depozitul e gol. Adaugă echipamentele în <Link href={`${base}/depozit`}>Depozit</Link>.
           </p>
         ))}
       {state.error && <p className="adm-error adm-small">{state.error}</p>}

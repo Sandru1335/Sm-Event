@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import FormFoot from './FormFoot';
 import PlanView from '../PlanView';
 import PlanEditor, { toDraft, fromDraft } from '../PlanEditor';
 
@@ -33,12 +34,11 @@ export default function TeamPlan({ eventId, plan, starter, djNotes: initialNotes
     return (
       <>
         <PlanView plan={plan} djNotes={initialNotes} />
-        <p className="adm-row adm-section">
+        <FormFoot left={<span className="adm-muted adm-small">{locked ? 'Clientul nu-l mai poate schimba: doar voi.' : 'Și clientul îl poate schimba de pe pagina lui.'}</span>}>
           <button type="button" className="btn btn--small btn--ghost" onClick={() => setEditing(true)}>
             Schimbă planul
           </button>
-          <span className="adm-muted adm-small">{locked ? 'Clientul nu-l mai poate schimba: doar voi.' : 'Și clientul îl poate schimba de pe pagina lui.'}</span>
-        </p>
+        </FormFoot>
       </>
     );
   }
@@ -50,15 +50,18 @@ export default function TeamPlan({ eventId, plan, starter, djNotes: initialNotes
         <span>Notițele DJ-ului (clientul nu le vede)</span>
         <textarea rows={3} maxLength={3000} value={djNotes} onChange={(e) => setDjNotes(e.target.value)} />
       </label>
-      <div className="adm-row">
+      <FormFoot
+        state={state}
+        left={
+          <button type="button" className="adm-link" onClick={() => setEditing(false)}>
+            Renunță
+          </button>
+        }
+      >
         <button type="button" className="btn btn--small" onClick={save} disabled={state.busy}>
-          {state.busy ? 'Se salvează…' : 'Salvează planul'}
+          {state.busy ? 'Se salvează…' : 'Salvează'}
         </button>
-        <button type="button" className="adm-link" onClick={() => setEditing(false)}>
-          Renunță
-        </button>
-        {state.error && <span className="adm-error adm-small">{state.error}</span>}
-      </div>
+      </FormFoot>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import FormFoot from './FormFoot';
 
 function PasswordCard({ zone, title, text, isSet, needsCurrent }) {
   const [state, setState] = useState({ busy: false, error: '', ok: '' });
@@ -32,13 +33,12 @@ function PasswordCard({ zone, title, text, isSet, needsCurrent }) {
     <form className="adm-card" onSubmit={onSubmit}>
       <h2 className="adm-h2">{title}</h2>
       <p className="adm-muted adm-lead">
-        {text}{' '}
-        {set ? <span className="adm-tag adm-tag--ok">✓ setată</span> : <span className="adm-tag adm-tag--off">nu e setată</span>}
+        {text} {set ? <span className="adm-tag adm-tag--ok">✓ setată</span> : <span className="adm-tag adm-tag--off">nu e setată</span>}
       </p>
       <input type="text" name="username" value={zone === 'boss' ? 'boss' : 'echipa'} autoComplete="username" readOnly hidden />
-      <div className="adm-grid">
+      <div className="adm-fields">
         {needsCurrent && set && (
-          <label className="field field--wide">
+          <label className="field field--all">
             <span>Parola actuală</span>
             <input name="current" type="password" autoComplete="current-password" required />
           </label>
@@ -52,17 +52,11 @@ function PasswordCard({ zone, title, text, isSet, needsCurrent }) {
           <input name="repeat" type="password" autoComplete="new-password" minLength={8} required />
         </label>
       </div>
-      <div className="adm-row adm-row--end">
-        {state.error && (
-          <p className="adm-error" role="alert">
-            {state.error}
-          </p>
-        )}
-        {state.ok && <p className="adm-ok">{state.ok}</p>}
-        <button className="btn" type="submit" disabled={state.busy}>
+      <FormFoot state={state}>
+        <button className="btn btn--small" type="submit" disabled={state.busy}>
           {state.busy ? 'Se salvează…' : 'Schimbă parola'}
         </button>
-      </div>
+      </FormFoot>
     </form>
   );
 }
@@ -70,19 +64,8 @@ function PasswordCard({ zone, title, text, isSet, needsCurrent }) {
 export default function PasswordSettings({ teamSet, bossSet }) {
   return (
     <div className="adm-stack">
-      <PasswordCard
-        zone="team"
-        title="Parola echipei"
-        text="O folosesc toți DJ-ii și Răzvan ca să intre în /echipa. Dacă cineva pleacă din echipă, schimb-o."
-        isSet={teamSet}
-      />
-      <PasswordCard
-        zone="boss"
-        title="Parola ta"
-        text="Doar pentru /boss. Folosește alta decât parola echipei."
-        isSet={bossSet}
-        needsCurrent
-      />
+      <PasswordCard zone="team" title="Parola echipei" text="O folosesc toți DJ-ii și Răzvan ca să intre în /echipa. Dacă cineva pleacă din echipă, schimb-o." isSet={teamSet} />
+      <PasswordCard zone="boss" title="Parola ta" text="Doar pentru /boss. Folosește alta decât parola echipei." isSet={bossSet} needsCurrent />
     </div>
   );
 }

@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 
 export async function POST(request, { params }) {
   const { id } = await params;
-  const { response } = await requireZone(request, 'team');
+  const { response } = await requireZone(request, 'any');
   if (response) return response;
   if (!/^\d+$/.test(id)) return fail('Evenimentul nu există.', 404);
   const b = await readJson(request);

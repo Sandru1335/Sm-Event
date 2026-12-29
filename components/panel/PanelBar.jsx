@@ -12,7 +12,13 @@ export default function PanelBar({ session, zone }) {
       </Link>
       <PanelNav zone={boss ? 'boss' : 'team'} />
       <div className="adm-bar__user">
-        <span>{session.actorName}</span>
+        {boss ? (
+          <span>{session.actorName}</span>
+        ) : (
+          <Link href={`/echipa/membri/${session.actor}`} title="Profilul tău">
+            {session.actorName}
+          </Link>
+        )}
         {!boss && (
           <Link href="/echipa/cine" className="adm-muted adm-small">
             schimbă

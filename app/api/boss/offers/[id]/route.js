@@ -1,5 +1,5 @@
-// Salvează oferta: liniile, reducerea, avansul cerut, DJ-ul cu onorariul lui (intern), nota și valabilitatea.
-import { saveOffer } from '@/lib/sales';
+// Salvează oferta: liniile, reducerea, DJ-ul cu onorariul lui (doar boss-ul), nota și valabilitatea.
+import { saveOffer, hideFee } from '@/lib/sales';
 import { getMember } from '@/lib/store';
 import { CATEGORY_LABEL, toCents } from '@/lib/money';
 import { json, fail, readJson, requireZone } from '@/lib/http';
@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 export async function PATCH(request, { params }) {
   const { id } = await params;
-  const { response } = await requireZone(request, 'boss');
+  const { session, response } = await requireZone(request, 'any');
   if (response) return response;
   if (!/^\d+$/.test(id)) return fail('Oferta nu există.', 404);
   const b = await readJson(request);
@@ -33,7 +33,7 @@ export async function PATCH(request, { params }) {
     });
   }
   const discount = toCents(b.discount);
-  const djFee = toCents(b.djFee);
+  const djFee = session.zone === 'boss' ? toCents(b.djFee) : undefined;
   if (discount === null) return fail('Reducere invalidă.');
   if (djFee === null) return fail('Onorariu invalid.');
   let dj = '';
@@ -46,5 +46,5 @@ export async function PATCH(request, { params }) {
 
   const r = await saveOffer(id, { items, discount, djFee, dj, validUntil, clientNote: String(b.clientNote ?? '').trim().slice(0, 1000) });
   if (r.error) return fail(r.error, r.status);
-  return json({ ok: true, offer: r.offer });
+  return json({ ok: true, offer: hideFee(r.offer, session) });
 }

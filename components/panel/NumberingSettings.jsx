@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import FormFoot from './FormFoot';
 
 export default function NumberingSettings({ series, year, next }) {
   const [state, setState] = useState({ busy: false, error: '', ok: '' });
@@ -23,7 +24,7 @@ export default function NumberingSettings({ series, year, next }) {
       <p className="adm-muted adm-lead">
         Dacă ai deja contracte pe hârtie anul acesta, pune numărul de la care continui. Următorul contract va fi <strong>{code}</strong>.
       </p>
-      <div className="adm-grid">
+      <div className="adm-fields">
         <label className="field">
           <span>Serie</span>
           <input value={preview.series} maxLength={15} onChange={(e) => setPreview({ ...preview, series: e.target.value })} required />
@@ -33,13 +34,11 @@ export default function NumberingSettings({ series, year, next }) {
           <input type="number" min={1} max={99999} value={preview.next} onChange={(e) => setPreview({ ...preview, next: e.target.value })} required />
         </label>
       </div>
-      <div className="adm-row adm-row--end">
-        {state.error && <p className="adm-error">{state.error}</p>}
-        {state.ok && <p className="adm-ok">{state.ok}</p>}
-        <button className="btn" type="submit" disabled={state.busy}>
+      <FormFoot state={state}>
+        <button className="btn btn--small" type="submit" disabled={state.busy}>
           Salvează
         </button>
-      </div>
+      </FormFoot>
     </form>
   );
 }

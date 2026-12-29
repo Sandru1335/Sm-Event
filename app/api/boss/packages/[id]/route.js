@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 
 export async function PATCH(request, { params }) {
   const { id } = await params;
-  const { session, response } = await requireZone(request, 'boss');
+  const { session, response } = await requireZone(request, 'any');
   if (response) return response;
   if (!/^\d+$/.test(id)) return fail('Pachetul nu există.', 404);
   const p = cleanPackage(await readJson(request));

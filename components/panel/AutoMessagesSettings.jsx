@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import FormFoot from './FormFoot';
 
 const TEXT_LABEL = {
   advanceReminder: 'Textul reamintirii de avans',
@@ -70,13 +71,11 @@ export default function AutoMessagesSettings({ initial, messages, editable, defa
           </li>
         ))}
       </ul>
-      <div className="adm-row adm-row--end">
-        {state.error && <p className="adm-error">{state.error}</p>}
-        {state.ok && <p className="adm-ok">{state.ok}</p>}
-        <button className="btn" type="submit" disabled={state.busy}>
+      <FormFoot state={state}>
+        <button className="btn btn--small" type="submit" disabled={state.busy}>
           Salvează
         </button>
-      </div>
+      </FormFoot>
     </form>
   );
 }

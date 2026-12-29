@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import MediaField from './MediaField';
+import FormFoot from './FormFoot';
 
 const LINKS = [
   ['instagram', 'Instagram'],
@@ -48,27 +49,27 @@ export default function MemberEditor({ member: initial }) {
   }
 
   return (
-    <div className="adm-stack">
+    <div className="adm-split">
       <form className="adm-card" onSubmit={save}>
         <h2 className="adm-h2">Profil</h2>
-        <div className="adm-grid">
-          <label className="field field--wide">
+        <div className="adm-fields">
+          <label className="field field--all">
             <span>O frază despre tine (apare sub nume)</span>
             <input value={form.tagline} onChange={set('tagline')} maxLength={140} placeholder="ex. Seturi care nu lasă pe nimeni pe scaun." />
           </label>
-          <label className="field field--wide">
+          <label className="field field--all">
             <span>
               Descriere <em className="adm-count">{form.bio.length}/900</em>
             </span>
             <textarea value={form.bio} onChange={set('bio')} maxLength={900} rows={5} placeholder="Unde cânți și ce fel de seri îți plac." />
           </label>
           {isDj && (
-            <label className="field field--wide">
+            <label className="field field--all">
               <span>Mixuri (câte un link pe rând, maxim 6: SoundCloud, Mixcloud sau YouTube). Apar sub numele tău, pe site.</span>
               <textarea value={form.mixes} onChange={set('mixes')} rows={3} placeholder="https://soundcloud.com/numele-tau/mix-vara-2026" />
             </label>
           )}
-          <label className="field field--wide">
+          <label className="field field--all">
             <span>Emailul tău (nu apare pe site; aici primești invitațiile pentru evenimente)</span>
             <input type="email" value={form.email} onChange={set('email')} maxLength={120} placeholder="nume@gmail.com" />
           </label>
@@ -79,31 +80,17 @@ export default function MemberEditor({ member: initial }) {
             </label>
           ))}
         </div>
-        <div className="adm-row adm-row--end">
-          {status.text && (
-            <p className={status.state === 'error' ? 'adm-error' : 'adm-ok'} role="status">
-              {status.text}
-            </p>
-          )}
-          <button className="btn" type="submit" disabled={status.state === 'saving'}>
-            {status.state === 'saving' ? 'Se salvează…' : 'Salvează profilul'}
+        <FormFoot state={{ error: status.state === 'error' ? status.text : '', ok: status.state === 'ok' ? status.text : '' }}>
+          <button className="btn btn--small" type="submit" disabled={status.state === 'saving'}>
+            {status.state === 'saving' ? 'Se salvează…' : 'Salvează'}
           </button>
-        </div>
+        </FormFoot>
       </form>
 
       <section className="adm-card">
         <h2 className="adm-h2">Poză și video</h2>
-        <p className="adm-muted adm-small adm-lead">
-          Pe site apare video-ul, dacă există. Altfel apare poza. Cel mai bine arată filmările și pozele verticale (ca pe telefon).
-        </p>
-        <MediaField
-          label="Poză"
-          field="photo"
-          query={query}
-          value={m.photo}
-          help="JPG sau PNG, maxim 20 MB. O micșorăm automat."
-          onChange={(v) => setM((x) => ({ ...x, ...v }))}
-        />
+        <p className="adm-muted adm-small adm-lead">Pe site apare video-ul, dacă există. Altfel apare poza. Cel mai bine arată filmările și pozele verticale (ca pe telefon).</p>
+        <MediaField label="Poză" field="photo" query={query} value={m.photo} help="JPG sau PNG, maxim 20 MB. O micșorăm automat." onChange={(v) => setM((x) => ({ ...x, ...v }))} />
         <MediaField
           label="Video"
           field="video"

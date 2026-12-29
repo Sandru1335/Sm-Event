@@ -3,7 +3,7 @@
 // Vederea Lună, ca la clinică (src/features/scheduling/Overviews.tsx): fiecare zi își arată primele evenimente,
 // „+N” deschide toată ziua într-o listă mică. Un eveniment își deschide detaliile, numărul zilei deschide ziua.
 // Clic pe locul gol al unei zile: evenimentul nou, direct. Tras peste mai multe zile: o perioadă (la echipă, „Nu pot”).
-// În plus: cine nu poate în ziua aceea și, cu „Cine e liber” pornit, cine e liber.
+// Pe telefon încap doar punctele: o zi care are ceva își deschide întâi lista. În plus: cine nu poate în ziua aceea.
 
 import { useEffect, useMemo, useState } from 'react';
 import { rangeFor, daysBetween } from '@/lib/calendar';
@@ -31,7 +31,7 @@ export function VisitLine({ item, color, onClick }) {
   );
 }
 
-export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names, freeOn, onOpenDay, onOpenItem, onShowMore, onPickDays, onOpenOff, myId }) {
+export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names, compact, onOpenDay, onOpenItem, onShowMore, onPickDays, onOpenOff, myId }) {
   // Apeși pe o zi (sau ții apăsat și tragi peste altele): onPickDays(de la, până la).
   const [sel, setSel] = useState(null);
   useEffect(() => {
@@ -62,7 +62,7 @@ export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names
           <span key={w}>{w}</span>
         ))}
       </div>
-      <div className="sch-month" style={{ gridTemplateRows: `repeat(${weeks}, minmax(6.5rem, 1fr))` }}>
+      <div className="sch-month" style={{ gridTemplateRows: `repeat(${weeks}, minmax(var(--cell-min), 1fr))` }}>
         {days.map((d, i) => {
           const list = itemsByDay[d] || [];
           const off = offByDay[d] || [];
@@ -70,16 +70,16 @@ export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names
           const total = list.length + off.length;
           const shown = total > 4 ? list.slice(0, 3) : list;
           const more = list.length - shown.length;
-          const free = freeOn ? freeOn(d) : null;
           return (
             <div
               key={d}
               className={`sch-cell${inMonth ? '' : ' is-out'}${d < today ? ' is-past' : ''}${i % 7 === 6 ? ' is-last' : ''}${i >= days.length - 7 ? ' is-bottom' : ''}${inSel(d) ? ' is-sel' : ''}`}
               onPointerDown={(e) => {
-                if (e.button !== 0 || e.target.closest('button')) return;
+                if (compact || e.button !== 0 || e.target.closest('button')) return;
                 e.preventDefault();
                 setSel({ a: d, b: d, anchor: anchorFrom(e) });
               }}
+              onClick={compact ? (e) => (total ? onShowMore(d, anchorFrom(e)) : d >= today && onPickDays(d, d, anchorFrom(e))) : undefined}
               onPointerEnter={() => sel && !sel.done && setSel({ ...sel, b: d })}
             >
               <button
@@ -126,11 +126,6 @@ export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names
                     </button>
                   ))}
               </div>
-              {free && (
-                <span className={`sch-free${free.length ? '' : ' is-none'}`} title={free.map((s) => names[s]).join(', ')}>
-                  {free.length ? `Liberi: ${free.map((s) => names[s]).join(', ')}` : 'Nimeni liber'}
-                </span>
-              )}
             </div>
           );
         })}

@@ -2,12 +2,18 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import HeadForm from './HeadForm';
+import FormFoot from './FormFoot';
+
+// Capul Depozitului, cu „+ Echipament”.
+export function WarehouseHead({ categories }) {
+  return <HeadForm title="Depozit" button="+ Echipament" formTitle="Echipament nou" form={(close) => <EquipmentForm categories={categories} onCancel={close} />} />;
+}
 
 // Adaugă sau schimbă un echipament. Prețul de achiziție îl pune boss-ul, din Setări.
-export default function EquipmentForm({ item, categories, startOpen = false }) {
+export default function EquipmentForm({ item, categories, onCancel }) {
   const router = useRouter();
   const editing = Boolean(item);
-  const [open, setOpen] = useState(startOpen);
   const [state, setState] = useState({ busy: false, error: '', ok: '' });
 
   async function onSubmit(e) {
@@ -23,29 +29,15 @@ export default function EquipmentForm({ item, categories, startOpen = false }) {
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
-    if (!editing) {
-      form.reset();
-      setState({ busy: false, error: '', ok: `Am adăugat ${data.name}.` });
-    } else setState({ busy: false, error: '', ok: 'Salvat.' });
+    if (!editing) form.reset();
+    setState({ busy: false, error: '', ok: editing ? 'Salvat.' : `Am adăugat ${data.name}.` });
     router.refresh();
   }
 
-  if (!open) {
-    return (
-      <div className="adm-row">
-        <button type="button" className="btn btn--small" onClick={() => setOpen(true)}>
-          {editing ? 'Schimbă datele' : '+ Adaugă echipament'}
-        </button>
-        {state.ok && <span className="adm-ok adm-small">{state.ok}</span>}
-      </div>
-    );
-  }
-
   return (
-    <form className="adm-card adm-section" onSubmit={onSubmit}>
-      <h2 className="adm-h2">{editing ? 'Datele echipamentului' : 'Echipament nou'}</h2>
-      <div className="adm-grid">
-        <label className="field field--wide">
+    <form onSubmit={onSubmit}>
+      <div className="adm-fields">
+        <label className="field field--2">
           <span>Nume</span>
           <input name="name" required maxLength={120} defaultValue={item?.name} placeholder="ex. Moving head Beam 230" />
         </label>
@@ -71,27 +63,30 @@ export default function EquipmentForm({ item, categories, startOpen = false }) {
           <span>Serie</span>
           <input name="serial" maxLength={120} defaultValue={item?.serial} />
         </label>
-        <label className="field field--wide">
+        <label className="field field--all">
           <span>Observații</span>
           <textarea name="notes" rows={2} maxLength={2000} defaultValue={item?.notes} />
         </label>
-        {editing && (
-          <label className="adm-check field--wide">
-            <input type="checkbox" name="active" defaultChecked={item.active} />
-            În folosință. Debifează ca să nu mai apară la încărcare.
-          </label>
-        )}
       </div>
-      <div className="adm-row">
+      <FormFoot
+        state={state}
+        left={
+          editing ? (
+            <label className="adm-check">
+              <input type="checkbox" name="active" defaultChecked={item.active} />
+              În folosință (debifat, nu mai apare la încărcare)
+            </label>
+          ) : (
+            <button type="button" className="adm-link" onClick={onCancel}>
+              Renunță
+            </button>
+          )
+        }
+      >
         <button className="btn btn--small" type="submit" disabled={state.busy}>
-          {state.busy ? 'Se salvează…' : editing ? 'Salvează' : 'Adaugă'}
+          {state.busy ? 'Se salvează…' : 'Salvează'}
         </button>
-        <button type="button" className="adm-link" onClick={() => setOpen(false)}>
-          Închide
-        </button>
-        {state.error && <span className="adm-error adm-small">{state.error}</span>}
-        {state.ok && <span className="adm-ok adm-small">{state.ok}</span>}
-      </div>
+      </FormFoot>
     </form>
   );
 }

@@ -2,11 +2,25 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import HeadForm from './HeadForm';
+import FormFoot from './FormFoot';
 
-// Cheltuială nouă: generală (pagina Cheltuieli) sau a unui eveniment (`eventId`, pagina evenimentului).
-export default function ExpenseForm({ categories, today, eventId, onSaved, startOpen = false }) {
+// Capul paginii Cheltuieli, cu „+ Cheltuială”.
+export function ExpensesHead({ year, categories, today }) {
+  return (
+    <HeadForm
+      back={{ href: `/boss/bani?an=${year}`, label: 'Bani' }}
+      title={`Cheltuieli ${year}`}
+      button="+ Cheltuială"
+      formTitle="Cheltuială nouă"
+      form={(close) => <ExpenseForm categories={categories} today={today} onCancel={close} />}
+    />
+  );
+}
+
+// Cheltuială nouă: generală (pagina Cheltuieli) sau a unui eveniment (`eventId`, fila Bani).
+export default function ExpenseForm({ categories, today, eventId, onCancel }) {
   const router = useRouter();
-  const [open, setOpen] = useState(startOpen);
   const [state, setState] = useState({ busy: false, error: '', ok: '' });
 
   async function onSubmit(e) {
@@ -24,24 +38,12 @@ export default function ExpenseForm({ categories, today, eventId, onSaved, start
     if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
     form.reset();
     setState({ busy: false, error: '', ok: 'Cheltuiala e trecută.' });
-    onSaved?.();
     router.refresh();
-  }
-
-  if (!open) {
-    return (
-      <div className="adm-row">
-        <button type="button" className="btn btn--small btn--ghost" onClick={() => setOpen(true)}>
-          + Cheltuială
-        </button>
-        {state.ok && <span className="adm-ok adm-small">{state.ok}</span>}
-      </div>
-    );
   }
 
   return (
     <form className="adm-expform" onSubmit={onSubmit}>
-      <div className="adm-grid">
+      <div className="adm-fields">
         <label className="field">
           <span>Data</span>
           <input name="date" type="date" required defaultValue={today} />
@@ -60,20 +62,23 @@ export default function ExpenseForm({ categories, today, eventId, onSaved, start
             ))}
           </select>
         </label>
-        <label className="field field--wide">
+        <label className="field">
           <span>Ce</span>
           <input name="description" maxLength={300} placeholder="ex. Motorină Vivaro, drum la Arad" />
         </label>
       </div>
-      <div className="adm-row">
+      <FormFoot
+        state={state}
+        left={
+          <button type="button" className="adm-link" onClick={onCancel}>
+            {state.ok ? 'Închide' : 'Renunță'}
+          </button>
+        }
+      >
         <button className="btn btn--small" type="submit" disabled={state.busy}>
-          {state.busy ? 'Se salvează…' : 'Adaugă'}
+          {state.busy ? 'Se salvează…' : 'Salvează'}
         </button>
-        <button type="button" className="adm-link" onClick={() => setOpen(false)}>
-          Închide
-        </button>
-        {state.error && <span className="adm-error adm-small">{state.error}</span>}
-      </div>
+      </FormFoot>
     </form>
   );
 }

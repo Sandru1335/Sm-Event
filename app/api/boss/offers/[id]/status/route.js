@@ -1,5 +1,5 @@
 // { status: 'trimisa' | 'ciorna' | 'refuzata' }
-import { setOfferStatus, getOffer } from '@/lib/sales';
+import { setOfferStatus, getOffer, hideFee } from '@/lib/sales';
 import { logActivity } from '@/lib/store';
 import { json, fail, readJson, requireZone } from '@/lib/http';
 
@@ -9,7 +9,7 @@ const LABEL = { trimisa: 'a trimis oferta', ciorna: 'a pus oferta înapoi la cio
 
 export async function POST(request, { params }) {
   const { id } = await params;
-  const { session, response } = await requireZone(request, 'boss');
+  const { session, response } = await requireZone(request, 'any');
   if (response) return response;
   if (!/^\d+$/.test(id)) return fail('Oferta nu există.', 404);
   const b = await readJson(request);
@@ -17,6 +17,6 @@ export async function POST(request, { params }) {
   const r = await setOfferStatus(id, b.status);
   if (r.error) return fail(r.error, r.status);
   const offer = await getOffer(id);
-  await logActivity({ zone: 'boss', actor: session.actorName, action: LABEL[b.status], target: offer.lead.name });
-  return json({ ok: true, offer });
+  await logActivity({ zone: session.zone, actor: session.actorName, action: LABEL[b.status], target: offer.lead.name });
+  return json({ ok: true, offer: hideFee(offer, session) });
 }

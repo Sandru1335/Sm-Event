@@ -1,8 +1,11 @@
 import { redirect } from 'next/navigation';
+import EventsView from '@/components/views/EventsView';
 
-// Lista evenimentelor e la /boss/clienti (meniul Evenimente); o lună anume se vede în Calendar.
-// Pagina rămâne doar pentru linkurile vechi.
-export default async function Events({ searchParams }) {
-  const sp = (await searchParams) || {};
-  redirect(/^\d{4}-\d{2}$/.test(sp.luna || '') ? `/boss/calendar?luna=${sp.luna}` : '/boss/clienti');
+export const dynamic = 'force-dynamic';
+
+// Linkurile vechi cu o lună (?luna=2027-05) merg în Calendar.
+export default async function Page(props) {
+  const sp = (await props.searchParams) || {};
+  if (/^\d{4}-\d{2}$/.test(sp.luna || '')) redirect(`/boss/calendar?luna=${sp.luna}`);
+  return <EventsView zone="boss" {...props} />;
 }

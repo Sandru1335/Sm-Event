@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Icon from '@/components/Icon';
 import { rangeFor, daysBetween, addDays, addMonths, monthStart, rangeLabel, fmtDayLong } from '@/lib/calendar';
 
 const WEEKDAYS = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
@@ -66,17 +67,10 @@ export default function DateJump({ label, day, today, busy, onPick, people }) {
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="sch-title"
-        onClick={() => (open ? setOpen(false) : openPanel())}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-      >
+      <button ref={buttonRef} type="button" className="sch-title" onClick={() => (open ? setOpen(false) : openPanel())} aria-haspopup="dialog" aria-expanded={open}>
         <span>{label}</span>
-        <span className={`sch-title__chev${open ? ' is-open' : ''}`} aria-hidden="true">
-          ▾
+        <span className={`sch-title__chev${open ? ' is-open' : ''}`}>
+          <Icon name="down" />
         </span>
       </button>
       {open &&
@@ -84,29 +78,15 @@ export default function DateJump({ label, day, today, busy, onPick, people }) {
         createPortal(
           <div ref={panelRef} role="dialog" aria-label="Sari la o zi" className="jump-panel" style={{ left: Math.max(8, pos.left), top: pos.top }}>
             <div className="jump-panel__head">
-              <button
-                type="button"
-                className="jump-panel__cap"
-                onClick={() => setMode(mode === 'days' ? 'months' : 'days')}
-                aria-expanded={mode === 'months'}
-                title="Alege luna și anul"
-              >
-                {mode === 'days' ? rangeLabel('luna', month) : year} <span aria-hidden="true">▾</span>
+              <button type="button" className="jump-panel__cap" onClick={() => setMode(mode === 'days' ? 'months' : 'days')} aria-expanded={mode === 'months'} title="Alege luna și anul">
+                {mode === 'days' ? rangeLabel('luna', month) : year} <Icon name="down" size={14} />
               </button>
               <div className="jump-panel__nav">
-                <button
-                  type="button"
-                  aria-label={mode === 'days' ? 'Luna anterioară' : 'Anul anterior'}
-                  onClick={() => setMonth(addMonths(month, mode === 'days' ? -1 : -12))}
-                >
-                  ‹
+                <button type="button" aria-label={mode === 'days' ? 'Luna anterioară' : 'Anul anterior'} onClick={() => setMonth(addMonths(month, mode === 'days' ? -1 : -12))}>
+                  <Icon name="back" />
                 </button>
-                <button
-                  type="button"
-                  aria-label={mode === 'days' ? 'Luna următoare' : 'Anul următor'}
-                  onClick={() => setMonth(addMonths(month, mode === 'days' ? 1 : 12))}
-                >
-                  ›
+                <button type="button" aria-label={mode === 'days' ? 'Luna următoare' : 'Anul următor'} onClick={() => setMonth(addMonths(month, mode === 'days' ? 1 : 12))}>
+                  <Icon name="next" />
                 </button>
               </div>
             </div>
@@ -167,7 +147,7 @@ export default function DateJump({ label, day, today, busy, onPick, people }) {
               </button>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );

@@ -5,6 +5,7 @@
 // se remăsoară când îi crește conținutul, ține butoanele mereu vizibile jos și pe telefon devine o foaie de jos.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Icon from '@/components/Icon';
 import { useConfirm } from './Confirm';
 
 const MARGIN = 12;
@@ -148,7 +149,7 @@ export default function PopoverShell({ anchor, title, onClose, children, footer,
           <div className="pop__title">{title}</div>
           {headerActions && <div className="pop__actions">{headerActions}</div>}
           <button type="button" className="pop__close" onClick={() => void requestClose()} aria-label="Închide">
-            ×
+            <Icon name="x" />
           </button>
         </div>
         <div className="pop__body">{children}</div>

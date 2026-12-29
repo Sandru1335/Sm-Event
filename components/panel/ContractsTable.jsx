@@ -25,7 +25,7 @@ export default function ContractsTable({ contracts, names }) {
           {contracts.map((c) => (
             <tr key={c.id} className={c.status === 'anulat' ? 'is-off' : ''}>
               <td>
-                <Link href={`/boss/clienti/${c.leadId}?tab=oferta`}>
+                <Link href={`/boss/evenimente/${c.eventId}?tab=oferta`}>
                   <strong>{c.code}</strong>
                 </Link>
               </td>

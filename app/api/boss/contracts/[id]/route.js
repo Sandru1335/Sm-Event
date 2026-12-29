@@ -1,5 +1,5 @@
 // { status, advance, advancePaid, balancePaid, notes }
-import { updateContract, CONTRACT_STATUSES } from '@/lib/sales';
+import { updateContract, hideFee, CONTRACT_STATUSES } from '@/lib/sales';
 import { eventIdForContract } from '@/lib/events';
 import { queueSync } from '@/lib/google';
 import { logActivity } from '@/lib/store';
@@ -12,7 +12,7 @@ const STATUS_LABEL = { in_asteptare: 'în așteptare', semnat: 'semnat', anulat:
 
 export async function PATCH(request, { params }) {
   const { id } = await params;
-  const { session, response } = await requireZone(request, 'boss');
+  const { session, response } = await requireZone(request, 'any');
   if (response) return response;
   if (!/^\d+$/.test(id)) return fail('Contractul nu există.', 404);
   const b = await readJson(request);
@@ -38,6 +38,6 @@ export async function PATCH(request, { params }) {
       : 'balancePaid' in f
         ? (f.balancePaid ? 'a încasat restul' : 'a scos încasarea restului')
         : 'a schimbat contractul';
-  await logActivity({ zone: 'boss', actor: session.actorName, action: what, target: r.contract.code });
-  return json({ ok: true, contract: r.contract });
+  await logActivity({ zone: session.zone, actor: session.actorName, action: what, target: r.contract.code });
+  return json({ ok: true, contract: hideFee(r.contract, session) });
 }

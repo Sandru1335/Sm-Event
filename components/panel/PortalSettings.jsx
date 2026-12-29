@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import FormFoot from './FormFoot';
 
 // Ce vede clientul pe pagina lui la Contract și la Plăți.
 export default function PortalSettings({ initial }) {
@@ -21,7 +22,7 @@ export default function PortalSettings({ initial }) {
     <form className="adm-card" onSubmit={onSubmit}>
       <h2 className="adm-h2">Pagina clientului</h2>
       <p className="adm-muted adm-lead">Datele de plată și textul contractului, așa cum le vede clientul. Fără IBAN, clientul citește că îi trimiteți datele pe WhatsApp.</p>
-      <div className="adm-grid">
+      <div className="adm-fields">
         <label className="field">
           <span>Beneficiar</span>
           <input value={f.beneficiary} maxLength={120} onChange={set('beneficiary')} placeholder="ex. SOUND MASTERS EVENTS SRL" />
@@ -42,18 +43,16 @@ export default function PortalSettings({ initial }) {
           <span>Restul se plătește cu (zile înainte de eveniment, 0 = în ziua lui)</span>
           <input type="number" min={0} max={120} value={f.balanceDays} onChange={set('balanceDays')} required />
         </label>
-        <label className="field field--wide">
+        <label className="field field--all">
           <span>Termenii contractului</span>
           <textarea rows={8} maxLength={20000} value={f.terms} onChange={set('terms')} placeholder="Textul contractului, pe care clientul îl vede pe pagina lui. Lasă-l citit de un avocat." />
         </label>
       </div>
-      <div className="adm-row adm-row--end">
-        {state.error && <p className="adm-error">{state.error}</p>}
-        {state.ok && <p className="adm-ok">{state.ok}</p>}
-        <button className="btn" type="submit" disabled={state.busy}>
+      <FormFoot state={state}>
+        <button className="btn btn--small" type="submit" disabled={state.busy}>
           Salvează
         </button>
-      </div>
+      </FormFoot>
     </form>
   );
 }

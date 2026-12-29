@@ -1,5 +1,7 @@
 'use client';
 
+import Icon from '@/components/Icon';
+
 // Pe cine arată calendarul (src/features/scheduling/DoctorFilter.tsx la clinică). null = toți.
 // Fiecare chip pornește sau oprește un om, ca bifele din Google Calendar.
 
@@ -40,7 +42,7 @@ export default function PeopleFilter({ columns, selected, onChange, myId, offIds
             title={off ? `${c.name} · nu poate în ziua asta` : c.name}
           >
             <span className="sch-check" style={{ background: on ? c.color : 'transparent', boxShadow: `inset 0 0 0 2px ${c.color}` }} aria-hidden="true">
-              {on ? '✓' : ''}
+              {on && <Icon name="check" size={11} />}
             </span>
             <span className={off ? 'is-leave' : undefined}>{c.name}</span>
             {off && <span className="sch-pill__leave">nu poate</span>}

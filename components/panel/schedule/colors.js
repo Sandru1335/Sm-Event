@@ -10,17 +10,15 @@ export const STATUS_LOOK = {
 };
 export const MEETING_LOOK = { bg: 'rgba(255,255,255,0.08)', accent: '#ffffff', text: '#f3f1fa', outline: true, label: 'Întâlnire cu clientul' };
 
-// Ordinea din legendă.
-export const LEGEND = [STATUS_LOOK.confirmat, STATUS_LOOK.neconfirmat, STATUS_LOOK.terminat, STATUS_LOOK.anulat, MEETING_LOOK];
+// Ordinea din legendă. „Anulat” e lângă, ca buton: arată sau ascunde evenimentele anulate.
+export const LEGEND = [STATUS_LOOK.confirmat, STATUS_LOOK.neconfirmat, STATUS_LOOK.terminat, MEETING_LOOK];
 
 const alpha = (hex, a) => {
   const n = parseInt(hex.replace('#', ''), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 
-const PAST = Object.fromEntries(
-  Object.entries(STATUS_LOOK).map(([k, l]) => [k, { bg: alpha(l.accent, 0.08), accent: alpha(l.accent, 0.5), text: '#b9b6c8', label: l.label, past: true }])
-);
+const PAST = Object.fromEntries(Object.entries(STATUS_LOOK).map(([k, l]) => [k, { bg: alpha(l.accent, 0.08), accent: alpha(l.accent, 0.5), text: '#b9b6c8', label: l.label, past: true }]));
 
 export function lookFor(item, now) {
   if (item.meeting) return MEETING_LOOK;

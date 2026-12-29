@@ -25,7 +25,7 @@ const LABELS = { mixes: 'mixurile', tagline: 'fraza', bio: 'descrierea', links: 
 
 export async function PATCH(request, { params }) {
   const { slug } = await params;
-  const { session, response } = await requireZone(request, 'team');
+  const { session, response } = await requireZone(request, 'any');
   if (response) return response;
 
   const body = await readJson(request);
@@ -63,7 +63,7 @@ export async function PATCH(request, { params }) {
 
   const changed = Object.keys(fields).filter((k) => JSON.stringify(result.before[k]) !== JSON.stringify(member[k]));
   if (changed.length) {
-    await logActivity({ zone: 'team', actor: session.actorName, action: 'a schimbat profilul', target: member.name, detail: changed.map((k) => LABELS[k] || k).join(', ') });
+    await logActivity({ zone: session.zone, actor: session.actorName, action: 'a schimbat profilul', target: member.name, detail: changed.map((k) => LABELS[k] || k).join(', ') });
   }
 
   return json({ ok: true, member: { ...publicMember(member), email: member.email } });

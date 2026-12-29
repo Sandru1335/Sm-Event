@@ -4,31 +4,15 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
+import TimeSelect from './TimeSelect';
+import GuestsInput from './GuestsInput';
+import FormFoot from './FormFoot';
+import DeleteEvent from './DeleteEvent';
 import { checkPhone } from '@/lib/phone';
 
-const pad = (n) => String(n).padStart(2, '0');
-// Orele din 30 în 30, de la 08:00 până a doua zi la 07:30. Ora veche care nu cade fix rămâne în listă.
-const SLOTS = Array.from({ length: 48 }, (_, i) => {
-  const m = (8 * 60 + i * 30) % 1440;
-  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-});
-function TimeSelect({ name, value, empty }) {
-  const list = value && !SLOTS.includes(value) ? [value, ...SLOTS] : SLOTS;
-  return (
-    <select name={name} className="adm-time" defaultValue={value}>
-      <option value="">{empty}</option>
-      {list.map((t) => (
-        <option key={t} value={t}>
-          {t}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-// Detaliile evenimentului, doar pentru boss: titlul, data, orele, locul, numărul de invitați, contactul (cu telefon obligatoriu), cine merge.
-// Un singur loc pentru ele: se copiază singure pe contract și pe partea clientului. Statusul e lângă, pe fișă.
-export default function EventDetailsForm({ event, members, hasContract, schedule }) {
+// Detaliile evenimentului, singurul loc unde se schimbă: când, unde, cine e contactul, cine merge, întâlnirea și notițele.
+// Se copiază singure pe contract și pe pagina clientului. Statusul e sus, lângă titlu.
+export default function EventDetailsForm({ event, members, hasContract, schedule, meetingAt = '', notes = '' }) {
   const router = useRouter();
   const [crew, setCrew] = useState(event.crew);
   const [date, setDate] = useState(event.date);
@@ -36,15 +20,15 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
 
   async function onSubmit(e) {
     e.preventDefault();
-    setState({ busy: true, error: '', ok: '' });
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const { meetDay, meetTime, ...data } = Object.fromEntries(new FormData(e.currentTarget));
     const p = checkPhone(data.clientPhone, { required: true });
     if (p.error) return setState({ busy: false, error: p.error, ok: '' });
-    data.clientPhone = p.phone;
+    if (Boolean(meetDay) !== Boolean(meetTime)) return setState({ busy: false, error: 'La întâlnire alege și ziua, și ora.', ok: '' });
+    setState({ busy: true, error: '', ok: '' });
     const res = await fetch(`/api/boss/events/${event.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...data, crew }),
+      body: JSON.stringify({ ...data, clientPhone: p.phone, crew, meetingAt: meetDay ? `${meetDay}T${meetTime}` : '' }),
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
@@ -52,72 +36,74 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
     router.refresh();
   }
 
-
   return (
-    <form className="adm-card adm-section" onSubmit={onSubmit}>
-      <h2 className="adm-h2">Detalii</h2>
-      <div className="adm-grid">
-        <label className="field field--wide">
-          <span>Ce eveniment e și al cui</span>
-          <input name="title" required maxLength={120} defaultValue={event.title} />
-        </label>
-        <label className="field">
-          <span>Data</span>
-          <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          {hasContract && <em className="adm-muted adm-small">Se schimbă și pe contract.</em>}
-        </label>
-        <label className="field">
-          <span>Echipa ajunge la</span>
-          <TimeSelect name="arriveTime" value={event.arriveTime} empty="nestabilit" />
-        </label>
-        <label className="field">
-          <span>Începe la</span>
-          <TimeSelect name="startTime" value={event.startTime} empty="toată ziua" />
-        </label>
-        <label className="field">
-          <span>Se termină la</span>
-          <TimeSelect name="endTime" value={event.endTime} empty="nu știu încă" />
-        </label>
-        <label className="field">
-          <span>Număr de invitați</span>
-          <input name="guests" type="number" min={1} max={100000} inputMode="numeric" defaultValue={event.guests ?? ''} />
-        </label>
-        <LocationInput defaultValue={event.location} fillAddress="address" />
-        <label className="field">
-          <span>Adresă</span>
-          <input name="address" maxLength={200} defaultValue={event.address} />
-        </label>
-        <label className="field">
-          <span>Persoana de contact</span>
-          <input name="clientName" maxLength={80} defaultValue={event.clientName} />
-        </label>
-        <label className="field">
-          <span>Telefon</span>
-          <input name="clientPhone" type="tel" inputMode="tel" required maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
-        </label>
-        <label className="field">
-          <span>Email</span>
-          <input name="clientEmail" type="email" maxLength={120} defaultValue={event.clientEmail} />
-        </label>
-        <div className="field--wide">
-          <CrewPicker
-            members={members}
-            crew={crew}
-            onChange={setCrew}
-            disabled={state.busy}
-            schedule={schedule}
-            date={date}
-            eventId={event.id}
-          />
+    <form className="adm-card adm-details" onSubmit={onSubmit} onChange={() => state.ok && setState({ busy: false, error: '', ok: '' })}>
+      <section>
+        <h2 className="adm-h2">Eveniment</h2>
+        <div className="adm-fields">
+          <label className="field field--2">
+            <span>Ce eveniment e și al cui</span>
+            <input name="title" required maxLength={120} defaultValue={event.title} />
+          </label>
+          <label className="field">
+            <span>Data{hasContract && ' (se schimbă și pe contract)'}</span>
+            <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Începe la</span>
+            <TimeSelect name="startTime" value={event.startTime} empty="nestabilit" />
+          </label>
+          <LocationInput defaultValue={event.location} fillAddress="address" />
+          <label className="field">
+            <span>Adresă</span>
+            <input name="address" maxLength={200} defaultValue={event.address} />
+          </label>
+          <label className="field">
+            <span>Număr de invitați</span>
+            <GuestsInput defaultValue={event.guests} />
+          </label>
+          <label className="field">
+            <span>Echipa ajunge la</span>
+            <TimeSelect name="arriveTime" value={event.arriveTime} empty="nestabilit" />
+          </label>
         </div>
-      </div>
-      <div className="adm-row">
+        <CrewPicker members={members} crew={crew} onChange={setCrew} disabled={state.busy} schedule={schedule} date={date} eventId={event.id} />
+      </section>
+
+      <section>
+        <h2 className="adm-h2">Contact</h2>
+        <div className="adm-fields">
+          <label className="field">
+            <span>Persoana de contact</span>
+            <input name="clientName" maxLength={80} defaultValue={event.clientName} />
+          </label>
+          <label className="field">
+            <span>Telefon</span>
+            <input name="clientPhone" type="tel" inputMode="tel" required maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
+          </label>
+          <label className="field">
+            <span>Email</span>
+            <input name="clientEmail" type="email" maxLength={120} defaultValue={event.clientEmail} />
+          </label>
+          <div className="field">
+            <span>Întâlnire</span>
+            <div className="adm-pair">
+              <input name="meetDay" type="date" defaultValue={meetingAt.slice(0, 10)} aria-label="Ziua întâlnirii" />
+              <TimeSelect name="meetTime" value={meetingAt.slice(11, 16)} empty="ora" aria-label="Ora întâlnirii" />
+            </div>
+          </div>
+          <label className="field field--all">
+            <span>Notițe (clientul nu le vede)</span>
+            <textarea name="notes" rows={3} maxLength={2000} defaultValue={notes} />
+          </label>
+        </div>
+      </section>
+
+      <FormFoot state={state} left={!hasContract && <DeleteEvent eventId={event.id} />}>
         <button className="btn btn--small" type="submit" disabled={state.busy}>
           {state.busy ? 'Se salvează…' : 'Salvează'}
         </button>
-        {state.error && <span className="adm-error adm-small">{state.error}</span>}
-        {state.ok && <span className="adm-ok adm-small">{state.ok}</span>}
-      </div>
+      </FormFoot>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { useState } from 'react';
 import { newMomentId } from '@/lib/plan';
 
@@ -53,13 +54,13 @@ export default function PlanEditor({ draft, onChange, disabled }) {
                 <input className="plan__time" type="time" aria-label={`Ora pentru ${m.name}`} value={m.time} onChange={(e) => setMoment(m.id, { time: e.target.value })} />
                 <span className="plan__tools">
                   <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Mută „${m.name}” mai sus`}>
-                    ↑
+                    <Icon name="up" />
                   </button>
                   <button type="button" onClick={() => move(i, 1)} disabled={i === draft.moments.length - 1} aria-label={`Mută „${m.name}” mai jos`}>
-                    ↓
+                    <Icon name="down" />
                   </button>
                   <button type="button" onClick={() => set({ moments: draft.moments.filter((x) => x.id !== m.id) })} aria-label={`Scoate „${m.name}”`}>
-                    ×
+                    <Icon name="x" />
                   </button>
                 </span>
               </div>

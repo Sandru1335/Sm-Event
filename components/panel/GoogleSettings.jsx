@@ -21,7 +21,7 @@ export default function GoogleSettings({ status, flash }) {
   }
 
   return (
-    <section className="adm-card adm-section" id="google">
+    <section className="adm-card" id="google">
       <h2 className="adm-h2">Google Calendar și backup</h2>
       {!status.configured ? (
         <p className="adm-alert adm-small">

@@ -18,7 +18,7 @@ export function ConfirmProvider({ children }) {
         resolver.current = resolve;
         setAsk(typeof q === 'string' ? { title: q } : q);
       }),
-    []
+    [],
   );
   const answer = (v) => {
     resolver.current?.(v);

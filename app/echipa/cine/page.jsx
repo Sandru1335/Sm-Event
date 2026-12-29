@@ -18,7 +18,7 @@ export default async function WhoAreYou() {
           Sound Masters <span>echipa</span>
         </p>
         <h1 className="adm-title">Cine ești?</h1>
-        <p className="adm-muted adm-lead">Numele apare în jurnal lângă fiecare schimbare. Îl poți schimba oricând din bara de sus.</p>
+        <p className="adm-muted adm-lead">Cu numele tău pui zilele în care nu poți. Îl poți schimba oricând din meniu.</p>
         <ActorPicker members={members} current={session.actor} />
       </div>
     </main>

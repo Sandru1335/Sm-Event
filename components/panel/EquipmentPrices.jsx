@@ -21,7 +21,7 @@ export default function EquipmentPrices({ items: initial }) {
   const total = items.reduce((s, i) => s + i.purchasePrice, 0);
 
   return (
-    <section className="adm-card adm-section">
+    <section className="adm-card">
       <h2 className="adm-h2">Prețurile echipamentului</h2>
       <p className="adm-muted adm-small adm-lead">
         Cât ați dat pe fiecare echipament, pentru toate bucățile. Total: {fmtEur(total)}. Lista o completează echipa în Depozit.

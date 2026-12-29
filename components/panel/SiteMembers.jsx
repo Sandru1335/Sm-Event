@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import useBase from './useBase';
 
-// Cine apare la „Meet the team”: doar numele. Restul profilului îl completează fiecare în zona echipei.
+// Cine e în echipă și în ce ordine apare la „Meet the team”. Poza, textul și mixurile sunt în profilul fiecăruia.
 export default function SiteMembers({ members: initial }) {
+  const base = useBase();
   const [members, setMembers] = useState(initial);
   const [state, setState] = useState({ busy: '', error: '' });
 
@@ -31,7 +34,7 @@ export default function SiteMembers({ members: initial }) {
     });
 
   const remove = (m) => {
-    if (!window.confirm(`Îl scoți pe ${m.name} din echipă? Dispare de pe site și din zona echipei. Evenimentele vechi îi păstrează numele.`)) return;
+    if (!window.confirm(`Îl scoți pe ${m.name} din echipă? Dispare de pe site și din aplicație. Evenimentele vechi îi păstrează numele.`)) return;
     run(m.slug, async () => {
       await send(`/api/boss/members/${m.slug}`, 'DELETE');
       setMembers((ms) => ms.filter((x) => x.slug !== m.slug));
@@ -51,9 +54,9 @@ export default function SiteMembers({ members: initial }) {
   }
 
   return (
-    <section className="adm-card adm-section">
+    <section className="adm-card">
       <h2 className="adm-h2">Echipa de pe site</h2>
-      <p className="adm-muted adm-small adm-lead">Ordinea de aici e ordinea de pe site. Poza, textul și mixurile le pune fiecare în zona echipei.</p>
+      <p className="adm-muted adm-small adm-lead">Ordinea de aici e ordinea de pe site. Poza, textul, mixurile și emailul sunt în profil.</p>
       <ul className="adm-sitemembers">
         {members.map((m) => (
           <li key={m.slug}>
@@ -68,6 +71,9 @@ export default function SiteMembers({ members: initial }) {
                 else e.target.value = m.name;
               }}
             />
+            <Link href={`${base}/membri/${m.slug}`} className="btn btn--small btn--ghost">
+              Profil
+            </Link>
             <button type="button" className="adm-link adm-link--danger" disabled={state.busy === m.slug} onClick={() => remove(m)}>
               Scoate
             </button>
