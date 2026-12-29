@@ -69,6 +69,7 @@ export default async function ClientPortal({ params, searchParams }) {
         {o?.status === 'ciorna' && <p className="portal__draft no-print">Previzualizare: clientul nu vede oferta până nu o trimiți.</p>}
 
         <p className="portal__brand">{company.name}</p>
+        <p className="portal__paper">{[company.legalName, company.cui && `CUI ${company.cui}`, company.phone, company.email].filter(Boolean).join(' · ')}</p>
         <h1 className="portal__title">Bună, {first}</h1>
         <p className="portal__event">
           {[p.lead.type, p.lead.date ? fmtDay(p.lead.date) : '', p.lead.location, p.lead.guests ? plural(p.lead.guests, 'invitat', 'invitați') : ''].filter(Boolean).join(' · ')}

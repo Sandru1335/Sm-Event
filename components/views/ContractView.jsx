@@ -5,7 +5,7 @@ import { baseOf } from '@/lib/base';
 import { getContract } from '@/lib/sales';
 import { getMembers } from '@/lib/store';
 import { fmtDay, plural, todayInRomania } from '@/lib/dates';
-import { fmtEur, CATEGORY_LABEL } from '@/lib/money';
+import { fmtEur } from '@/lib/money';
 import { getCompany, getPortalSettings } from '@/lib/portal';
 import { paymentPlan } from '@/lib/payments';
 import PageHead from '@/components/panel/PageHead';
@@ -91,8 +91,6 @@ export default async function ContractView({ zone, params }) {
             {o.items.map((it) => (
               <tr key={it.id}>
                 <td>
-                  <span className="adm-muted adm-small">{CATEGORY_LABEL[it.category]}</span>
-                  <br />
                   {it.name}
                   {it.description && <span className="adm-muted adm-small"> · {it.description}</span>}
                 </td>

@@ -19,6 +19,10 @@
 .portal__brand {
   font: 900 1.4rem/1 var(--display);
 }
+/* Datele firmei, doar pe hârtie: pe ecran sunt jos, ca butoane. */
+.portal__paper {
+  display: none;
+}
 .portal__title {
   margin-top: clamp(1.75rem, 5vw, 2.75rem);
   font: 900 clamp(2.4rem, 8vw, 4.2rem) / 0.95 var(--display);
@@ -358,10 +362,6 @@
 }
 
 @media print {
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
   .portal {
     --paper: #000;
     --haze: #555;
@@ -372,6 +372,29 @@
     --bad: #000;
     width: 100%;
     padding: 0;
+    font-size: 10.5pt;
+  }
+  .portal__paper {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--soft);
+  }
+  .portal__title {
+    margin-top: 1.25rem;
+    font-size: 24pt;
+  }
+  .portal__event {
+    margin: 0.4rem 0 1.25rem;
+    font-size: 10.5pt;
+  }
+  .portal__foot {
+    display: none;
+  }
+  .offer__group + .offer__group {
+    margin-top: 1rem;
+  }
+  .offer__group li {
+    padding: 0.5rem 0;
   }
   .portal__state,
   .portal__bank,
@@ -383,8 +406,5 @@
   .offer__group li,
   .portal__pay li {
     break-inside: avoid;
-  }
-  .no-print {
-    display: none !important;
   }
 }

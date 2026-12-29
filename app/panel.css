@@ -1906,7 +1906,6 @@ ul.adm-warn {
 }
 .adm-doc__head {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1rem;
@@ -1914,6 +1913,7 @@ ul.adm-warn {
 }
 .adm-doc__code {
   display: grid;
+  flex: none;
   align-content: start;
   justify-items: end;
   gap: 0.3rem;
@@ -2820,20 +2820,12 @@ ul.adm-warn {
 
 /* ── Print ── */
 @media print {
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .no-print,
   .adm-bar,
   .adm-nav {
     display: none !important;
   }
   .adm {
+    min-height: 0;
     --paper: #000;
     --haze: #555;
     --soft: #444;
@@ -2847,6 +2839,14 @@ ul.adm-warn {
   }
   .adm-doc {
     max-width: none;
+    gap: 1.1rem;
+    font-size: 10.5pt;
+  }
+  .adm-doc__cols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adm-doc__items td {
+    padding-block: 0.4rem;
   }
   .adm-card,
   .adm-sheet__page {

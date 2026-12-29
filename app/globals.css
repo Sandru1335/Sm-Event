@@ -1201,3 +1201,19 @@ html.lenis body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Pe hârtie: negru pe alb, fără butoane. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

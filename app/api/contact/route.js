@@ -1,6 +1,6 @@
 // Primește formularul „Hai să ne cunoaștem” de pe site: devine un eveniment neconfirmat și apare în „De făcut”.
 // Boss-ul primește un email, iar clientul o confirmare (dacă emailul e setat).
-import { addLead } from '@/lib/store';
+import { addLead, repeatLead } from '@/lib/store';
 import { notifyNewLead } from '@/lib/notify';
 import { checkPhone } from '@/lib/phone';
 import { isEmail } from '@/lib/mail';
@@ -49,6 +49,7 @@ export async function POST(req) {
     contactWhen: text(body.contactWhen, 120),
     meetMode: '',
   };
+  if (await repeatLead(lead)) return json({ ok: true });
   const id = await addLead(lead);
   await notifyNewLead({ ...lead, id });
   console.log('[cerere nouă]', id); // fără nume: jurnalul serverului nu e locul pentru date personale
