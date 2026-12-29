@@ -224,6 +224,10 @@ export default function OfferEditor({ offer: initial, leadId, client, packages, 
             </button>
           ) : ready ? (
             <span className="adm-muted adm-small">Când clientul spune da, pune evenimentul pe „Confirmat” și se face contractul.</span>
+          ) : saved && !totals.total ? (
+            <span className="adm-warn adm-small">Pune prețurile ca s-o poți trimite. Prețurile standard se trec o dată, în Setări → Pachete.</span>
+          ) : saved && !client.phone ? (
+            <span className="adm-warn adm-small">Lipsește telefonul: pune-l în Detalii eveniment.</span>
           ) : null
         }
       >
