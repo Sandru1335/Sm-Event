@@ -3,6 +3,7 @@ import { finishConnect, syncAll } from '@/lib/google';
 import { logActivity } from '@/lib/store';
 import { todayInRomania } from '@/lib/dates';
 import { requireZone } from '@/lib/http';
+import { later } from '@/lib/background';
 
 export const runtime = 'nodejs';
 
@@ -25,6 +26,6 @@ export async function GET(request) {
     return back(url.origin, { google: 'eroare', motiv: e.message });
   }
   await logActivity({ zone: 'boss', actor: session.actorName, action: 'a conectat contul Google' });
-  setImmediate(() => syncAll(todayInRomania()).catch(() => {}));
+  later('google', () => syncAll(todayInRomania()));
   return back(url.origin, { google: 'ok' });
 }
