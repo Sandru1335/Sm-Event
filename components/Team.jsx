@@ -79,7 +79,10 @@ export default function Team({ members }) {
       <div className="crew__track" ref={track}>
         <header className="crew__intro">
           <h2 className="crew__heading">{crew.heading}</h2>
-          <p>{crew.text}</p>
+          <p>
+            {crew.text}
+            {members.some((m) => (m.mixes || []).some(parseMix)) && ` ${crew.mixes}`}
+          </p>
         </header>
 
         {members.map((m) => {

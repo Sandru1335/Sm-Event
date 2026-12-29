@@ -63,7 +63,6 @@ export default function Showreel({ media }) {
       <div className="reel__glow" aria-hidden="true" />
       <div className="reel__copy">
         <h2 className="reel__heading">{showreel.heading}</h2>
-        <p>{showreel.text}</p>
       </div>
       <div className="reel__frame">
         <LazyVideo src={media.showreel.video} poster={media.showreel.poster} ref={video} />

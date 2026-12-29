@@ -598,11 +598,6 @@ html.lenis body {
   margin-bottom: 1.25rem;
   font: 900 clamp(3rem, 7.5vw, 7rem) / 0.88 var(--display);
 }
-.reel__copy p {
-  color: var(--haze);
-  margin-bottom: 2rem;
-  max-width: 32ch;
-}
 .reel__frame {
   position: relative;
   width: min(100%, 420px);
