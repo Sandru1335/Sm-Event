@@ -4,6 +4,7 @@ import { getPlanSettings } from '@/lib/planning';
 import { logActivity } from '@/lib/store';
 import { notifyQuestionnaire } from '@/lib/notify';
 import { todayInRomania } from '@/lib/dates';
+import { clientIp } from '@/lib/auth';
 import { json, fail, readJson, sameOrigin } from '@/lib/http';
 
 export const runtime = 'nodejs';
@@ -20,8 +21,7 @@ function tooMany(ip, t = Date.now()) {
 export async function POST(request, { params }) {
   const { token } = await params;
   if (!sameOrigin(request)) return fail('Cerere respinsă.', 403);
-  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
-  if (tooMany(ip)) return fail('Prea multe salvări. Încearcă din nou peste o oră.', 429);
+  if (tooMany(clientIp(request))) return fail('Prea multe salvări. Încearcă din nou peste o oră.', 429);
   const b = await readJson(request);
   if (!b) return fail('Date invalide.');
   const { lockDays } = await getPlanSettings();

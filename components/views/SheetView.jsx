@@ -6,10 +6,12 @@ import { getMembers } from '@/lib/store';
 import { getEvent } from '@/lib/events';
 import { getGear } from '@/lib/warehouse';
 import { fmtDayLong, fmtWhen } from '@/lib/dates';
-import { contact } from '@/lib/content';
+import { getCompany } from '@/lib/portal';
 import { crewLabel } from '@/lib/crew';
+import Icon from '@/components/Icon';
 import PlanView from '@/components/PlanView';
 import { getPlanSettings } from '@/lib/planning';
+import { answersFor } from '@/lib/questionnaire';
 import PageHead from '@/components/panel/PageHead';
 import PrintButton from '@/components/PrintButton';
 import QuestionnaireAnswers from '@/components/panel/QuestionnaireAnswers';
@@ -20,9 +22,12 @@ export default async function SheetView({ zone, params }) {
   if (!/^\d+$/.test(id)) notFound();
   const e = await getEvent(id);
   if (!e) notFound();
-  const [members, gear, planSettings] = await Promise.all([getMembers({ withRemoved: true }), getGear(e.id), getPlanSettings()]);
+  const [members, gear, planSettings, company] = await Promise.all([getMembers({ withRemoved: true }), getGear(e.id), getPlanSettings(), getCompany()]);
   const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
   const address = e.address || e.answers.address || '';
+  // Adresa și ora de montaj sunt deja sus.
+  const { setupFrom, ...answers } = answersFor(e);
+  if (!e.address) delete answers.address;
 
   return (
     <main className="adm-main adm-sheet">
@@ -46,18 +51,18 @@ export default async function SheetView({ zone, params }) {
           </div>
           <div className="adm-doc__code">
             <span className="adm-muted adm-small">Tipărită {fmtWhen(new Date().toISOString())}</span>
-            {!contact.phone.includes('X') && <span className="adm-muted adm-small">Birou: {contact.phone}</span>}
+            {company.phone && <span className="adm-muted adm-small">Birou: {company.phone}</span>}
           </div>
         </header>
 
-        <dl className="adm-facts adm-facts--sheet">
+        <dl className="adm-facts">
           <div>
             <dt>Echipa ajunge</dt>
             <dd>{e.arriveTime || '______'}</dd>
           </div>
           <div>
             <dt>Montaj de la</dt>
-            <dd>{e.answers.setupFrom || '______'}</dd>
+            <dd>{setupFrom || '______'}</dd>
           </div>
           <div>
             <dt>Începe</dt>
@@ -92,10 +97,10 @@ export default async function SheetView({ zone, params }) {
           <PlanView plan={e.plan} djNotes={e.djNotes} compact empty="Clientul n-a trimis programul și muzica." />
         </section>
 
-        {Object.keys(e.answers).length > 0 && (
+        {Object.keys(answers).length > 0 && (
           <section>
-            <h2 className="adm-doc__h">Locația și ziua evenimentului</h2>
-            <QuestionnaireAnswers answers={e.answers} compact />
+            <h2 className="adm-doc__h">De la client</h2>
+            <QuestionnaireAnswers answers={answers} compact />
           </section>
         )}
 
@@ -106,7 +111,7 @@ export default async function SheetView({ zone, params }) {
               {planSettings.prep.map((i) => (
                 <li key={i}>
                   <span className="adm-sheet__box" aria-hidden="true">
-                    {e.prep[i] ? '✓' : ''}
+                    {e.prep[i] && <Icon name="check" size={12} />}
                   </span>
                   {i}
                 </li>
@@ -122,7 +127,7 @@ export default async function SheetView({ zone, params }) {
               {gear.map((g) => (
                 <li key={g.equipmentId}>
                   <span className="adm-sheet__box" aria-hidden="true">
-                    {g.loaded ? '✓' : ''}
+                    {g.loaded && <Icon name="check" size={12} />}
                   </span>
                   {g.qty > 1 ? `${g.name} × ${g.qty}` : g.name}
                 </li>

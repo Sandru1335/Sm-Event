@@ -3,14 +3,14 @@
 import { forwardRef, useEffect, useRef } from 'react';
 
 // Video care pornește doar când e pe ecran și se oprește când iese.
-// Așa nu se descarcă și nu rulează toate clipurile în același timp.
+// Așa nu se descarcă și nu rulează toate clipurile în același timp. Cine a cerut din sistem mai puțină mișcare vede doar poza.
 const LazyVideo = forwardRef(function LazyVideo({ src, poster, className, eager = false, ...rest }, forwarded) {
   const local = useRef(null);
   const ref = forwarded || local;
 
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

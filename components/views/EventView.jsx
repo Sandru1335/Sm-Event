@@ -4,7 +4,7 @@ import { requirePanel } from '@/lib/session';
 import { baseOf } from '@/lib/base';
 import { getMembers } from '@/lib/store';
 import { getClient, leadIdForEvent, offerFor } from '@/lib/clients';
-import { getContract, getOffer, getPackages, hideFee } from '@/lib/sales';
+import { getContract, getOffer, getPackages, hideFee, contractOpen } from '@/lib/sales';
 import { getEvent, questionnaireOpen } from '@/lib/events';
 import { checkPhone } from '@/lib/phone';
 import { getGear, getEquipment, availabilityOn, gearShortages, GEAR_CATEGORIES } from '@/lib/warehouse';
@@ -12,15 +12,18 @@ import { getSchedule } from '@/lib/availability';
 import { busyOn } from '@/lib/crew';
 import { eventMoney, EXPENSE_CATEGORIES, EXPENSE_LABEL } from '@/lib/finance';
 import { getPlanSettings } from '@/lib/planning';
+import { getPortalSettings } from '@/lib/portal';
+import { paymentPlan } from '@/lib/payments';
+import { answersFor } from '@/lib/questionnaire';
 import { planFromTemplate, planLocked } from '@/lib/plan';
 import { todayInRomania, fmtDayLong, fmtWhen, daysUntil, relativeDay } from '@/lib/dates';
-import { fmtEur } from '@/lib/money';
 import { waLink } from '@/lib/whatsapp';
-import PanelBar from '@/components/panel/PanelBar';
 import PageHead from '@/components/panel/PageHead';
 import EventStatusPicker from '@/components/panel/EventStatusPicker';
 import EventDetailsForm from '@/components/panel/EventDetailsForm';
 import OfferEditor from '@/components/panel/OfferEditor';
+import AcceptedOffer from '@/components/panel/AcceptedOffer';
+import Tabs from '@/components/Tabs';
 import ContractControls from '@/components/panel/ContractControls';
 import SendLink from '@/components/panel/SendLink';
 import TeamPlan from '@/components/panel/TeamPlan';
@@ -30,8 +33,8 @@ import PrepList from '@/components/panel/PrepList';
 import EventMoney from '@/components/panel/EventMoney';
 
 const TABS = [
-  ['detalii', 'Detalii eveniment'],
-  ['oferta', 'Ofertă și contract'],
+  ['detalii', 'Detalii', ' eveniment'],
+  ['oferta', 'Ofertă', ' și contract'],
   ['planificare', 'Planificare'],
   ['pregatire', 'Pregătire'],
   ['bani', 'Bani'],
@@ -78,42 +81,24 @@ export default async function EventView({ zone, params, searchParams }) {
   if (tab === 'oferta') {
     if (c.contract) {
       const contract = await getContract(c.contract.id);
-      const o = contract.offer;
+      const open = contractOpen(contract);
+      const due = Object.fromEntries(paymentPlan(contract, e.date, await getPortalSettings()).map((x) => [x.key, x.due]));
       body = (
-        <div className="adm-split">
-          <section className="adm-card">
-            <h2 className="adm-h2">Oferta acceptată</h2>
-            <ul className="adm-list">
-              {o.items.map((it) => (
-                <li key={it.id}>
-                  <span>
-                    {it.qty > 1 && `${it.qty} × `}
-                    {it.name}
-                    {it.description && <span className="adm-muted adm-small adm-block">{it.description}</span>}
-                  </span>
-                  <span>{fmtEur(it.qty * it.unitPrice)}</span>
-                </li>
-              ))}
-              {o.discount > 0 && (
-                <li>
-                  <span>Reducere</span>
-                  <span>−{fmtEur(o.discount)}</span>
-                </li>
-              )}
-              <li>
-                <strong>Total</strong>
-                <strong>{fmtEur(contract.total)}</strong>
-              </li>
-            </ul>
-          </section>
-          <ContractControls contract={hideFee({ ...contract, offer: undefined, lead: undefined }, session)}>
+        <AcceptedOffer
+          offer={hideFee(contract.offer, session)}
+          total={contract.total}
+          open={open}
+          client={{ name: e.clientName || l.name, phone }}
+          packages={open ? await getPackages({ activeOnly: true }) : []}
+        >
+          <ContractControls contract={hideFee({ ...contract, offer: undefined, lead: undefined }, session)} due={due}>
             {contract.status !== 'anulat' && (
               <SendLink token={l.portalToken} tab="plati" name={e.clientName || l.name} phone={phone} date={e.date}>
                 Trimite pe WhatsApp
               </SendLink>
             )}
           </ContractControls>
-        </div>
+        </AcceptedOffer>
       );
     } else if (e.status === 'anulat') {
       body = <p className="adm-card adm-muted">Evenimentul e anulat. Dacă se reia, schimbă-i statusul și faci oferta aici.</p>;
@@ -132,6 +117,7 @@ export default async function EventView({ zone, params, searchParams }) {
           djBusy={schedule ? busyOn(schedule, e.date, e.id) : {}}
           showFee={boss}
           confirmed={e.status !== 'neconfirmat'}
+          seenAt={l.seenAt}
         />
       );
     }
@@ -147,21 +133,24 @@ export default async function EventView({ zone, params, searchParams }) {
           <TeamPlan eventId={e.id} plan={e.plan} starter={planFromTemplate(settings.templates, e.type || e.title)} djNotes={e.djNotes} locked={planLocked(e.date, today, settings.lockDays)} />
         </section>
         <section className="adm-card">
-          <h2 className="adm-h2">Ce a completat clientul</h2>
-          <p className="adm-muted adm-small">{e.qSavedAt ? `Ultima salvare: ${fmtWhen(e.qSavedAt)}.` : 'Încă nimic.'}</p>
-          <QuestionnaireAnswers answers={e.answers} />
-          {open && (
+          <h2 className="adm-h2">Locația și contactul</h2>
+          <p className="adm-muted adm-small">{e.qSavedAt ? `Completat de client pe ${fmtWhen(e.qSavedAt)}.` : 'Le completează clientul, împreună cu programul și muzica, pe pagina lui.'}</p>
+          <QuestionnaireAnswers answers={answersFor(e)} />
+          {open && e.status !== 'confirmat' && <p className="adm-muted adm-small adm-section">Pagina se deschide după ce confirmi evenimentul.</p>}
+          {open && e.status === 'confirmat' && (
             <div className="adm-foot">
-              <div className="adm-foot__l">
-                <span className="adm-muted adm-small">{e.status === 'confirmat' ? '' : 'Clientul o poate completa după ce confirmi evenimentul.'}</span>
+              <div className="adm-foot__r">
+                <SendLink
+                  className={`btn btn--small${e.qSavedAt ? ' btn--ghost' : ''}`}
+                  token={l.portalToken}
+                  tab="planificare"
+                  name={e.clientName || l.name}
+                  phone={phone}
+                  date={e.date}
+                >
+                  {e.qSavedAt ? 'Mai trimite-i linkul' : 'Trimite-i planificarea pe WhatsApp'}
+                </SendLink>
               </div>
-              {e.status === 'confirmat' && (
-                <div className="adm-foot__r">
-                  <SendLink token={l.portalToken} tab="planificare" name={e.clientName || l.name} phone={phone} date={e.date}>
-                    Trimite-i planificarea pe WhatsApp
-                  </SendLink>
-                </div>
-              )}
             </div>
           )}
         </section>
@@ -197,6 +186,7 @@ export default async function EventView({ zone, params, searchParams }) {
     body = (
       <EventMoney
         eventId={e.id}
+        crew={e.crew}
         money={await eventMoney(e.id)}
         members={members.map(({ slug, name, removed }) => ({ slug, name, removed }))}
         categories={EXPENSE_CATEGORIES}
@@ -208,45 +198,36 @@ export default async function EventView({ zone, params, searchParams }) {
 
   const href = (k) => `${base}/evenimente/${e.id}${k === 'detalii' ? '' : `?tab=${k}`}`;
   return (
-    <>
-      <PanelBar session={session} zone={zone} />
-      <main className="adm-main">
-        <PageHead
-          back={{ href: `${base}/evenimente`, label: 'Evenimente' }}
-          title={e.title}
-          meta={[e.date ? fmtDayLong(e.date) : 'fără dată', e.startTime && `de la ${e.startTime}`, e.date && e.date >= today && relativeDay(daysUntil(e.date, today)), e.location]
-            .filter(Boolean)
-            .join(' · ')}
-        >
-          {phone && (
-            <a className="btn btn--small btn--ghost" href={`tel:${phone.replace(/\s/g, '')}`}>
-              Sună {phone}
-            </a>
-          )}
-          {phone && (
-            <a className="btn btn--small btn--ghost" href={waLink(phone)} target="_blank" rel="noopener noreferrer">
-              WhatsApp
-            </a>
-          )}
-          <Link className="btn btn--small btn--ghost" href={`${base}/evenimente/${e.id}/fisa`}>
-            Fișa A4
-          </Link>
-        </PageHead>
+    <main className="adm-main">
+      <PageHead
+        back={{ href: `${base}/evenimente`, label: 'Evenimente' }}
+        title={e.title}
+        meta={[e.date ? fmtDayLong(e.date) : 'fără dată', e.startTime && `de la ${e.startTime}`, e.date && e.date >= today && relativeDay(daysUntil(e.date, today)), e.location]
+          .filter(Boolean)
+          .join(' · ')}
+      >
+        {phone && (
+          <a className="btn btn--small btn--ghost" href={`tel:${phone.replace(/\s/g, '')}`}>
+            Sună <span className="adm-wide">{phone}</span>
+          </a>
+        )}
+        {phone && (
+          <a className="btn btn--small btn--ghost" href={waLink(phone)} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+        )}
+        <Link className="btn btn--small btn--ghost" href={`${base}/evenimente/${e.id}/fisa`}>
+          Fișa <span className="adm-wide">A4</span>
+        </Link>
+      </PageHead>
 
-        <div className="adm-evbar">
-          <nav className="adm-tabline" aria-label="Fișa evenimentului">
-            {tabs.map(([k, label]) => (
-              <Link key={k} href={href(k)} aria-current={tab === k ? 'page' : undefined}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <EventStatusPicker eventId={e.id} status={e.status} offer={offerFor(c)} />
-        </div>
+      <div className="adm-evbar">
+        <Tabs label="Fișa evenimentului" current={href(tab)} items={tabs.map(([k, label, more]) => [href(k), label, more])} />
+        <EventStatusPicker eventId={e.id} title={e.title} status={e.status} offer={offerFor(c)} contract={c.contract && c.contract.status !== 'anulat' ? c.contract.code : ''} />
+      </div>
 
-        {/* cheia: după o salvare în altă parte (ex. statusul face contractul), fila se reconstruiește */}
-        <div key={`${tab}-${c.contract?.id || 0}-${e.status}`}>{body}</div>
-      </main>
-    </>
+      {/* cheia: când statusul face contractul, fila Ofertă se reconstruiește; ce scriai în Detalii rămâne */}
+      <div key={`${tab}-${c.contract?.id || 0}`}>{body}</div>
+    </main>
   );
 }

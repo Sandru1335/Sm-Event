@@ -1,24 +1,22 @@
-import Link from 'next/link';
 import { baseOf } from '@/lib/base';
+import Tabs from '@/components/Tabs';
 
+// Filele Setărilor: lucruri pe care le schimbi rar. Cele cu bani, parole și mesaje sunt doar la boss.
 const ITEMS = [
-  ['/setari', 'General', true],
   ['/pachete', 'Pachete'],
   ['/setari/seara', 'Seara'],
   ['/site', 'Site'],
+  ['/setari/firma', 'Firma', true],
+  ['/setari/mesaje', 'Mesaje', true],
+  ['/setari/amortizare', 'Amortizare', true],
+  ['/setari', 'Parole și Google', true],
 ];
 
-// Filele Setărilor: lucruri pe care le schimbi rar. „General” (parole, IBAN, bani) e doar pentru boss.
 export default function SettingsNav({ zone, current }) {
+  const base = baseOf(zone);
   return (
     <div className="adm-evbar">
-      <nav className="adm-tabline" aria-label="Setări">
-        {ITEMS.filter(([, , boss]) => zone === 'boss' || !boss).map(([href, label]) => (
-          <Link key={href} href={`${baseOf(zone)}${href}`} aria-current={current === href ? 'page' : undefined}>
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <Tabs label="Setări" current={base + current} items={ITEMS.filter(([, , boss]) => zone === 'boss' || !boss).map(([href, label]) => [base + href, label])} />
     </div>
   );
 }

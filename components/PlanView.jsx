@@ -1,4 +1,5 @@
 import { isLink } from '@/lib/plan';
+import './plan.css';
 
 // Planul serii, de citit: momentele în ordine, cu ora, dorința și piesele; apoi ce nu cântăm și ce se ascultă.
 export default function PlanView({ plan, djNotes = '', compact = false, empty = 'Clientul n-a completat încă programul și muzica.' }) {
@@ -11,7 +12,7 @@ export default function PlanView({ plan, djNotes = '', compact = false, empty = 
         <ol className="plan-view__moments">
           {moments.map((m) => (
             <li key={m.id}>
-              <span className="plan-view__time">{m.time || '·'}</span>
+              <span className="plan-view__time">{m.time || (compact ? '' : 'fără oră')}</span>
               <div>
                 <strong>{m.name}</strong>
                 {m.wish && <p>{m.wish}</p>}

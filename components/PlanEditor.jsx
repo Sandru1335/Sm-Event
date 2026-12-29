@@ -3,6 +3,7 @@
 import Icon from '@/components/Icon';
 import { useState } from 'react';
 import { newMomentId } from '@/lib/plan';
+import './plan.css';
 
 // Editorul planului serii: momentele în ordinea serii (cu săgeți sus/jos), ora, ce vrei și piesele, cu limită.
 // Îl folosesc clientul (pe pagina lui) și echipa (pe pagina evenimentului). `plan` vine cu piesele ca text, câte una pe rând.
@@ -64,17 +65,19 @@ export default function PlanEditor({ draft, onChange, disabled }) {
                   </button>
                 </span>
               </div>
-              <label className="field">
-                <span>Ce vrei la momentul ăsta</span>
-                <textarea rows={2} maxLength={500} value={m.wish} onChange={(e) => setMoment(m.id, { wish: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>
-                  Piese ({count} din {m.limit})
-                </span>
-                <textarea rows={Math.min(6, Math.max(2, count + 1))} value={m.songsText} onChange={(e) => setMoment(m.id, { songsText: e.target.value })} />
-                {count > m.limit && <em className="plan__over">Cel mult {m.limit}. Le păstrăm doar pe primele {m.limit}.</em>}
-              </label>
+              <div className="plan__fields">
+                <label className="field">
+                  <span>Ce vrei la momentul ăsta</span>
+                  <textarea rows={Math.min(6, Math.max(2, count + 1))} maxLength={500} value={m.wish} onChange={(e) => setMoment(m.id, { wish: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>
+                    Piese ({count} din {m.limit})
+                  </span>
+                  <textarea rows={Math.min(6, Math.max(2, count + 1))} value={m.songsText} onChange={(e) => setMoment(m.id, { songsText: e.target.value })} />
+                  {count > m.limit && <em className="plan__over">Cel mult {m.limit}. Le păstrăm doar pe primele {m.limit}.</em>}
+                </label>
+              </div>
             </li>
           );
         })}

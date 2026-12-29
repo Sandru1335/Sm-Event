@@ -3,38 +3,31 @@
 import { useState } from 'react';
 import MediaField from './MediaField';
 
+const SLOTS = [
+  ['hero', 'La începutul paginii', 'Rulează pe mut, în buclă. Merge bine un clip vertical de 5 până la 10 secunde.'],
+  ['showreel', 'O seară cu noi', 'Are sunet, pe care vizitatorul îl pornește singur. Merge bine sub 40 de secunde.'],
+];
+
+// Cele două filmări de pe prima pagină. Se schimbă pe loc, cum ai urcat fișierul.
 export default function SiteMediaEditor({ media: initial }) {
   const [media, setMedia] = useState(initial);
-  const update = (key) => (v) => setMedia((m) => ({ ...m, [key]: { ...m[key], ...v } }));
-
   return (
-    <div className="adm-stack">
-      <section className="adm-card">
-        <h2 className="adm-h2">Început de pagină</h2>
+    <section className="adm-card">
+      <h2 className="adm-h2">Filmările de pe prima pagină</h2>
+      {SLOTS.map(([key, label, help]) => (
         <MediaField
-          label="Video hero"
+          key={key}
+          label={label}
           field="video"
-          query="target=site&slug=hero"
-          value={media.hero.video}
-          poster={media.hero.poster}
-          removeLabel="Revino la original"
-          help="Rulează pe mut, în buclă. Ideal 5 până la 10 secunde, filmat vertical."
-          onChange={update('hero')}
+          query={`target=site&slug=${key}`}
+          value={media[key].video}
+          poster={media[key].poster}
+          original={media[key].video?.startsWith('/videos/')}
+          removeLabel="Pune înapoi filmarea de la început"
+          help={help}
+          onChange={(v) => setMedia((m) => ({ ...m, [key]: { ...m[key], ...v } }))}
         />
-      </section>
-      <section className="adm-card">
-        <h2 className="adm-h2">Showreel</h2>
-        <MediaField
-          label="Video showreel"
-          field="video"
-          query="target=site&slug=showreel"
-          value={media.showreel.video}
-          poster={media.showreel.poster}
-          removeLabel="Revino la original"
-          help="Cu sunet. Vizitatorii îl pornesc de pe site. Ideal sub 40 de secunde."
-          onChange={update('showreel')}
-        />
-      </section>
-    </div>
+      ))}
+    </section>
   );
 }

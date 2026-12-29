@@ -8,13 +8,13 @@
 // În plus, fiecare om din echipă își pune zilele în care nu poate, trăgând peste ele sau din „Nu pot”.
 // Înălțimea orelor se schimbă din rotiță (vezi CalendarGrid). Lista evenimentelor e pagina Evenimente.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { VIEWS, NO_CREW, isView, rangeLabel, step, addDays, fmtDayLong, isDay } from '@/lib/calendar';
 import Icon from '@/components/Icon';
-import { ConfirmProvider, useConfirm } from './Confirm';
+import { useConfirm } from '../Confirm';
 import PopoverShell, { anchorFrom } from './PopoverShell';
 import DateJump from './DateJump';
 import PeopleFilter from './PeopleFilter';
@@ -22,6 +22,8 @@ import { MonthOverview, VisitLine } from './Overviews';
 import { MEET_COL, at, dayOf, hm, blockEnd, eventItem, meetingItem } from './model';
 import { lookFor, LEGEND, STATUS_LOOK } from './colors';
 import NewEventForm from '../NewEventForm';
+import { api } from '@/lib/api';
+import { plural } from '@/lib/dates';
 import FormFoot from '../FormFoot';
 
 const CalendarGrid = dynamic(() => import('./CalendarGrid'), { ssr: false, loading: () => <p className="adm-muted sch-loading">Se încarcă calendarul…</p> });
@@ -47,15 +49,7 @@ function writeStore(key, value) {
 }
 const isTyping = (el) => el instanceof HTMLElement && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
 
-export default function Workspace(props) {
-  return (
-    <ConfirmProvider>
-      <SchedulingWorkspace {...props} />
-    </ConfirmProvider>
-  );
-}
-
-function SchedulingWorkspace({ data, base, myId = null, explicitView = false, newEvent }) {
+export default function Workspace({ data, base, myId = null, explicitView = false, newEvent }) {
   const router = useRouter();
   const confirm = useConfirm();
   const { zone, view, day, today, people, events, daysOff, meetings, busy } = data;
@@ -78,10 +72,12 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
   const [isMobile, setIsMobile] = useState(false);
   const [message, setMessage] = useState('');
 
+  // Cât vin zilele cerute, o linie subțire arată că se lucrează; calendarul de acum rămâne pe ecran.
+  const [waiting, startMove] = useTransition();
   const go = useCallback(
     (d, v = view, replace = false) => {
       const url = `${base}?zi=${d}&vedere=${v}`;
-      replace ? router.replace(url, { scroll: false }) : router.push(url, { scroll: false });
+      startMove(() => (replace ? router.replace(url, { scroll: false }) : router.push(url, { scroll: false })));
     },
     [base, view, router],
   );
@@ -198,11 +194,10 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
     const id = item.event.id;
     const before = patches[id];
     setPatches((p) => ({ ...p, [id]: { ...(p[id] || {}), ...changes } }));
-    const res = await fetch(`/api/boss/events/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    const j = await api(`/api/boss/events/${id}`, 'PATCH', changes);
+    if (j.error) {
       setPatches((p) => ({ ...p, [id]: before }));
-      setMessage(j.error || 'Nu am putut muta evenimentul.');
+      setMessage(`Evenimentul nu s-a mutat. ${j.error}`);
       return false;
     }
     flash(item.id);
@@ -409,7 +404,7 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
         </ul>
       </div>
 
-      <div className="sch-body" aria-live="polite" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className={`sch-body${waiting ? ' is-waiting' : ''}`} aria-busy={waiting} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {view === 'luna' ? (
           <MonthOverview
             day={day}
@@ -485,7 +480,7 @@ function SchedulingWorkspace({ data, base, myId = null, explicitView = false, ne
             {(offByDay[popover.day] || []).map((o) => (
               <button key={o.id} type="button" className="sch-off" onClick={(e) => setPopover({ type: 'offItem', anchor: anchorFrom(e), off: o })}>
                 <span className="sch-dot sch-dot--ring" style={{ borderColor: colors[o.slug] }} />
-                {names[o.slug]} nu poate{o.note ? ` (${o.note})` : ''}
+                {names[o.slug]} nu poate{o.note ? `, ${o.note}` : ''}
               </button>
             ))}
           </div>
@@ -556,7 +551,6 @@ function ItemPopover({ anchor, item, names, myId, now, onClose }) {
       <PopoverShell
         anchor={anchor}
         onClose={onClose}
-        accent={look.accent}
         title={`Întâlnire cu ${m.name}`}
         footer={
           <Link href={m.href} className="btn btn--small">
@@ -580,7 +574,6 @@ function ItemPopover({ anchor, item, names, myId, now, onClose }) {
     <PopoverShell
       anchor={anchor}
       onClose={onClose}
-      accent={look.accent}
       title={e.title}
       footer={
         <Link href={e.href} className="btn btn--small">
@@ -632,14 +625,13 @@ function OffPopover({ anchor, from, to, today, onClose, onSaved }) {
   async function save(ev) {
     ev.preventDefault();
     setState({ busy: true, error: '' });
-    const res = await fetch('/api/team/days-off', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: a, to: b < a ? a : b, note }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.' });
-    onSaved(j.added === 1 ? 'Ziua a fost pusă.' : `Am pus ${j.added} zile.`);
+    const j = await api('/api/team/days-off', 'POST', { from: a, to: b < a ? a : b, note });
+    if (j.error) return setState({ busy: false, error: j.error });
+    onSaved(j.added === 1 ? 'Ziua a fost pusă.' : `Am pus ${plural(j.added, 'zi', 'zile')}.`);
   }
   return (
     <PopoverShell anchor={anchor} onClose={onClose} width={340} title="Nu pot" dirty={Boolean(note)}>
-      <form className="sch-offform" onSubmit={save}>
+      <form  onSubmit={save}>
         <div className="adm-fields">
           <label className="field">
             <span>De pe</span>
@@ -661,11 +653,7 @@ function OffPopover({ anchor, from, to, today, onClose, onSaved }) {
               Renunță
             </button>
           }
-        >
-          <button className="btn btn--small" type="submit" disabled={state.busy}>
-            {state.busy ? 'Se salvează…' : 'Salvează'}
-          </button>
-        </FormFoot>
+        />
       </form>
     </PopoverShell>
   );
@@ -683,11 +671,10 @@ function RemoveOff({ off, onDone }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
-          const res = await fetch(`/api/team/days-off/${off.id}`, { method: 'DELETE' });
-          const j = await res.json().catch(() => ({}));
-          if (!res.ok) {
+          const j = await api(`/api/team/days-off/${off.id}`, 'DELETE');
+          if (j.error) {
             setBusy(false);
-            return setError(j.error || 'Nu s-a putut scoate.');
+            return setError(j.error);
           }
           onDone('Ziua a fost scoasă.');
         }}

@@ -3,6 +3,37 @@
    Paleta vine din filmări: negru de sală, lumină UV și roșul brandului.
    ───────────────────────────────────────────────────────── */
 
+/* Fonturile stau la noi, nu la Google: adresa vizitatorilor nu pleacă nicăieri, iar textul apare mai repede.
+   Licența OFL e lângă ele, în public/fonts. „latin-ext” are ă, ș și ț. */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/big-shoulders-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/big-shoulders-latin.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
 :root {
   --ink: #000000;
   --paper: #f3f1fa;
@@ -40,6 +71,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 ::selection {
@@ -80,6 +112,14 @@ html.lenis body {
   overflow: hidden;
 }
 
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .section-heading {
   margin-bottom: 1.25rem;
   font: 900 clamp(3rem, 8vw, 7.5rem) / 0.86 var(--display);
@@ -117,6 +157,11 @@ html.lenis body {
   padding: 0.7em 1.2em;
   font-size: 0.9375rem;
 }
+@media (pointer: coarse) {
+  .btn--small {
+    min-height: 44px;
+  }
+}
 .btn--ghost {
   background: transparent;
   color: var(--paper);
@@ -136,17 +181,15 @@ html.lenis body {
   align-items: center;
   gap: 2rem;
   padding: 18px var(--gutter);
-  transition: background-color 0.35s, backdrop-filter 0.35s;
+  transition: background-color 0.35s;
 }
 .nav--solid {
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #000;
 }
 .nav__logo {
   font: 900 1.6rem/1 var(--display);
   text-decoration: none;
-  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 .nav__links {
   display: flex;
@@ -260,24 +303,6 @@ html.lenis body {
   transform-origin: 50% 0;
   pointer-events: none;
 }
-.what__kicker {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  color: var(--haze);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.875rem;
-}
-.what__count {
-  display: none;
-  font-variant-numeric: tabular-nums;
-}
-.what__count b {
-  color: var(--paper);
-}
 .what__stage {
   position: relative;
   display: grid;
@@ -319,21 +344,15 @@ html.lenis body {
 .what__outro {
   position: relative;
   max-width: 24ch;
-  font: 800 clamp(1.9rem, 3.4vw, 3.2rem) / 1 var(--display);
+  font: 900 clamp(1.9rem, 3.4vw, 3.2rem) / 1 var(--display);
 }
 
 /* Pe desktop secțiunea stă pe loc, iar cuvintele se schimbă unul peste altul. */
 .what--pinned {
   height: 100vh;
   padding: 0 var(--gutter);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   gap: 0;
-}
-.what--pinned .what__kicker {
-  padding-top: 14vh;
-}
-.what--pinned .what__count {
-  display: inline;
 }
 .what--pinned .what__stage {
   align-items: center;
@@ -446,6 +465,12 @@ html.lenis body {
 .crew__links a:hover {
   color: var(--signal);
 }
+@media (pointer: coarse) {
+  .crew__links a {
+    padding-block: 0.7rem;
+    background-position: 0 calc(100% - 0.7rem);
+  }
+}
 
 /* Mixurile stau direct în profil, fără pagină separată. */
 .crew__mixes {
@@ -493,6 +518,57 @@ html.lenis body {
   }
   .crew__placeholder span {
     font-size: 30vh;
+  }
+}
+
+/* Fără poze: o listă de citit, titlul în stânga, oamenii în dreapta. */
+.crew--list {
+  height: auto;
+  overflow: visible;
+}
+.crew--list .crew__track {
+  display: block;
+  gap: 0;
+  width: auto;
+  height: auto;
+  padding: 12vh var(--gutter) 14vh;
+}
+.crew--list .crew__intro {
+  width: auto;
+  margin-bottom: 3rem;
+}
+.crew--list .crew__panel {
+  display: block;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.crew--list .crew__name {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+}
+.crew--list .crew__copy {
+  display: grid;
+  gap: 1rem 3vw;
+}
+.crew--list .crew__copy > div > :last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .crew--list .crew__track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    column-gap: 6vw;
+  }
+  .crew--list .crew__intro {
+    position: sticky;
+    top: 16vh;
+    grid-row: 1 / span 40;
+    align-self: start;
+  }
+  .crew--list .crew__panel {
+    grid-column: 2;
+  }
+  .crew--list .crew__copy {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
 }
 
@@ -563,10 +639,8 @@ html.lenis body {
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.7);
   color: var(--paper);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
@@ -580,7 +654,7 @@ html.lenis body {
 .sound-pop {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   z-index: 60;
   display: grid;
   grid-template-columns: auto 1fr;
@@ -590,10 +664,8 @@ html.lenis body {
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: rgba(21, 18, 31, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 30px 80px -20px rgba(109, 76, 255, 0.55);
+  background: var(--panel);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
   transform: translateX(-50%);
   animation: sound-pop-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -736,7 +808,6 @@ html.lenis body {
    Singura secțiune luminoasă: restul site-ului e sala întunecată, aici se aprinde lumina.
    Totul pe centru, o singură coloană (formularele pe o coloană se completează mai repede). */
 .meet {
-  --meet-ink: #14060a;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -746,7 +817,7 @@ html.lenis body {
   padding: 18vh var(--gutter) 14vh;
   overflow: hidden;
   scroll-margin-top: 0;
-  color: var(--meet-ink);
+  color: #14060a;
 }
 .meet__light {
   position: absolute;
@@ -800,11 +871,12 @@ html.lenis body {
   text-transform: uppercase;
   text-wrap: balance;
 }
+/* Loc sus și jos în mască: altfel se taie căciula de la „Ă” și virgula de la „Ș”. */
 .meet__mask {
   display: inline-block;
   overflow: hidden;
-  padding-block: 0.04em;
-  margin-inline: 0.12em;
+  padding-block: 0.2em 0.16em;
+  margin: -0.18em 0.12em -0.12em;
   vertical-align: top;
 }
 .meet__word {
@@ -813,7 +885,7 @@ html.lenis body {
 .meet__lead {
   max-width: 34ch;
   margin: 0 auto 2.5rem;
-  color: var(--meet-ink);
+  color: #14060a;
   opacity: 0.88;
   font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.45;
@@ -829,7 +901,7 @@ html.lenis body {
   text-align: left;
 }
 .meet .field span {
-  color: var(--meet-ink);
+  color: #14060a;
   font-weight: 600;
   font-size: 0.9375rem;
 }
@@ -851,7 +923,7 @@ html.lenis body {
   box-shadow: none;
 }
 .meet .field ::placeholder {
-  color: rgba(20, 6, 10, 0.45);
+  color: rgba(20, 6, 10, 0.62);
 }
 .meet__submit {
   justify-self: stretch;
@@ -860,18 +932,19 @@ html.lenis body {
   background: #14060a;
   color: #fff;
   font-size: 1.0625rem;
+  transition: background-color 0.2s, color 0.2s; /* fără transform: pe el îl mișcă GSAP */
 }
 .meet__submit:hover {
   background: #fff;
   color: #14060a;
 }
 .meet :focus-visible {
-  outline-color: var(--meet-ink);
+  outline-color: #14060a;
 }
 .meet .form__note,
 .meet .form__status {
   margin: 0;
-  color: var(--meet-ink);
+  color: #14060a;
   opacity: 0.85;
   text-align: center;
 }
@@ -890,7 +963,7 @@ html.lenis body {
   min-height: 44px;
   border: 0;
   background: none;
-  color: var(--meet-ink);
+  color: #14060a;
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -902,13 +975,7 @@ html.lenis body {
   }
 }
 
-/* Formular */
-.form {
-  display: grid;
-  gap: 2rem;
-  align-content: start;
-}
-
+/* ── Câmpuri: cutii, ca să se vadă unde scrii ── */
 .field {
   display: grid;
   gap: 0.4rem;
@@ -919,15 +986,18 @@ html.lenis body {
 }
 .field input,
 .field select,
-.field textarea {
+.field textarea,
+.plan__name,
+.plan__time {
   width: 100%;
-  padding: 0.65rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(243, 241, 250, 0.16);
+  border-radius: 10px;
+  background-color: rgba(243, 241, 250, 0.03);
   color: var(--paper);
-  font: 400 1.125rem/1.4 var(--body);
+  font: 400 1rem/1.4 var(--body);
   color-scheme: dark;
   transition: border-color 0.2s;
 }
@@ -935,26 +1005,24 @@ html.lenis body {
   resize: vertical;
   min-height: 6.5rem;
 }
-.field select {
-  appearance: none;
-  cursor: pointer;
-}
-.field option {
-  background: var(--ink);
+.field input:hover,
+.field select:hover,
+.field textarea:hover,
+.plan__name:hover,
+.plan__time:hover {
+  border-color: rgba(243, 241, 250, 0.32);
 }
 .field input:focus,
 .field select:focus,
-.field textarea:focus {
+.field textarea:focus,
+.plan__name:focus,
+.plan__time:focus {
+  border-color: var(--paper);
   outline: none;
-  border-bottom-color: var(--signal);
-}
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible {
-  box-shadow: 0 1px 0 0 var(--signal);
+  box-shadow: 0 0 0 1px var(--paper);
 }
 .field ::placeholder {
-  color: rgba(154, 151, 174, 0.6);
+  color: #8f8ca3;
 }
 .field--trap {
   position: absolute;
@@ -963,25 +1031,10 @@ html.lenis body {
   height: 1px;
   overflow: hidden;
 }
-.form .btn {
-  justify-self: start;
-}
-
 .form__status {
   min-height: 1.5em;
-  color: var(--haze);
 }
-
-@media (min-width: 700px) {
-  
-  .field--wide {
-    grid-column: 1 / -1;
-  }
-}
-
 .form__note {
-  margin-top: 1rem;
-  color: var(--haze);
   font-size: 0.875rem;
 }
 
@@ -1083,6 +1136,25 @@ html.lenis body {
   font-size: 0.875rem;
 }
 
+/* ── Pagini lipsă și erori ── */
+.lost {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  justify-items: start;
+  gap: 1rem;
+  padding: var(--gutter);
+}
+.lost .section-heading {
+  margin: 0;
+  font-size: clamp(2.8rem, 10vw, 6.5rem);
+}
+.lost p {
+  max-width: 44ch;
+  margin-bottom: 0.75rem;
+  color: var(--haze);
+}
+
 /* ── Footer ── */
 .footer {
   display: flex;
@@ -1132,166 +1204,5 @@ html.lenis body {
 *::before,
 *::after {
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Planul serii: editorul (pagina clientului și echipa) și varianta de citit (echipa, boss, fișa A4). */
-.plan {
-  display: grid;
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.plan__title {
-  float: left;
-  width: 100%;
-  font: 900 1.7rem/1 var(--display);
-  text-transform: uppercase;
-}
-.plan__hint {
-  clear: both;
-  max-width: 60ch;
-  color: var(--haze);
-}
-.plan__moments {
-  list-style: none;
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-}
-.plan__moment {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1rem 1.1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(243, 241, 250, 0.03);
-}
-.plan__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-.plan__num {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--signal);
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 0.875rem;
-}
-.plan__name,
-.plan__time {
-  min-height: 40px;
-  padding: 0.35rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  color: var(--paper);
-  font: 600 1.0625rem/1.3 var(--body);
-  color-scheme: dark;
-}
-.plan__name {
-  flex: 1 1 10rem;
-  min-width: 0;
-}
-.plan__time {
-  width: 7.5rem;
-  font-weight: 400;
-}
-.plan__name:focus,
-.plan__time:focus {
-  outline: none;
-  border-bottom-color: var(--signal);
-}
-.plan__tools {
-  display: inline-flex;
-  gap: 0.35rem;
-  margin-left: auto;
-}
-.plan__tools button {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: none;
-  color: var(--paper);
-  font-size: 1.05rem;
-  cursor: pointer;
-}
-.plan__tools button:hover:not(:disabled) {
-  border-color: rgba(243, 241, 250, 0.45);
-}
-.plan__tools button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.plan__moment .field textarea {
-  min-height: 0;
-}
-.plan__over {
-  color: #ffb86b;
-  font-size: 0.875rem;
-  font-style: normal;
-}
-.plan__add {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1rem;
-}
-.plan__add .field {
-  flex: 1 1 14rem;
-}
-.plan-view__moments {
-  list-style: none;
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-}
-.plan-view__moments > li {
-  display: grid;
-  grid-template-columns: 4rem 1fr;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
-}
-.plan-view__time {
-  color: var(--haze);
-  font-variant-numeric: tabular-nums;
-}
-.plan-view__moments p,
-.plan-view__block p {
-  margin-top: 0.2rem;
-  color: var(--haze);
-  white-space: pre-wrap;
-}
-.plan-view__songs {
-  margin: 0.35rem 0 0;
-  padding-left: 1.1rem;
-}
-.plan-view__songs a {
-  overflow-wrap: anywhere;
-}
-.plan-view__block {
-  margin-top: 1rem;
-}
-.plan-view--compact .plan-view__moments > li {
-  padding: 0.35rem 0;
-}
-@media print {
-  .plan-view__moments p,
-  .plan-view__block p,
-  .plan-view__time {
-    color: #333;
   }
 }

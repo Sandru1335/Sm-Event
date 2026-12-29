@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 
 // „Am sunat”: cererea nouă iese din „De sunat” și trece la pasul următor.
 export default function CalledButton({ eventId, name }) {
@@ -15,8 +16,8 @@ export default function CalledButton({ eventId, name }) {
       aria-label={`Am sunat: ${name}`}
       onClick={async () => {
         setBusy(true);
-        const res = await fetch(`/api/boss/events/${eventId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ called: true }) });
-        if (res.ok) router.refresh();
+        const j = await api(`/api/boss/events/${eventId}`, 'PATCH', { called: true });
+        if (!j.error) router.refresh();
         setBusy(false);
       }}
     >

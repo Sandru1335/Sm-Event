@@ -19,14 +19,14 @@ Ai nevoie de Node 22.13 sau mai nou.
 | Adresă | Cine | Ce face |
 |---|---|---|
 | `/` | clienții | O singură pagină: ce facem, echipa cu tot ce ține de fiecare DJ (mixuri incluse), întrebări și formularul „Hai să ne cunoaștem”. |
-| `/echipa` | DJ-ii și Răzvan, cu parola echipei | După parolă, fiecare alege cine e. Aceeași aplicație ca la boss: Acasă, Evenimente, Calendar, Depozit, Setări (Pachete, Seara, Site). Fără Bani și fără onorarii. |
-| `/boss` | doar boss-ul, cu parola boss | Tot ce are echipa, plus Bani și Setări → General (parole, IBAN, numerotare, email, Google). Cu parola boss nu intri în `/echipa`, iar cu cea a echipei nu intri în `/boss`. |
+| `/echipa` | DJ-ii și Răzvan, cu parola echipei | După parolă, fiecare alege cine e. Aceeași aplicație ca la boss: Acasă, Evenimente, Calendar, Depozit, Setări (Pachete, Seara, Site). Fără Bani și fără onorarii. Pe telefon, Setările, „Schimbă omul” și „Ieși” sunt sub inițiala din colț. |
+| `/boss` | doar boss-ul, cu parola boss | Tot ce are echipa, plus Bani și încă patru file în Setări: Firma, Mesaje, Amortizare, Parole și Google. Cu parola boss nu intri în `/echipa`, iar cu cea a echipei nu intri în `/boss`. |
 | `/confidentialitate` | oricine | Politica de confidențialitate (GDPR). |
 | `/client/…` | clientul, din linkul primit | Pagina lui: oferta (fără onorariul DJ-ului), contractul după ce confirmăm noi oferta, plățile cu IBAN-ul, planificarea serii și echipa care vine. Linkurile vechi `/oferta/…` și `/chestionar/…` duc aici. |
 
 ## Evenimente: de la „Hai să ne cunoaștem” la seara evenimentului
 
-Fiecare eveniment are o fișă (`/boss/evenimente/…` sau `/echipa/evenimente/…`) cu filele **Detalii eveniment** (titlul, data, ora de început, locul, numărul de invitați, contactul cu telefon obligatoriu, întâlnirea, notițele, cine merge), **Ofertă și contract**, **Planificare**, **Pregătire** (ce se încarcă și lista de bifat) și **Bani** (doar boss). Statusul e sus, în dreapta. Când se termină evenimentul nu se mai trece nicăieri. În meniul **Evenimente** stau toate într-o listă; statusul îl schimbi direct din rând. Întâi cele care urmează, apoi cele fără dată; cele trecute, la cerere. Filtrezi pe status și cauți după titlu, nume sau telefon. **„+ Eveniment nou”** cere titlul și telefonul (data poate veni după) și te duce în Detalii eveniment; cu data pusă apare și în calendar, unde se poate face și direct.
+Fiecare eveniment are o fișă (`/boss/evenimente/…` sau `/echipa/evenimente/…`) cu filele **Detalii eveniment** (titlul, data, ora de început, locul, numărul de invitați, contactul cu telefon obligatoriu, întâlnirea, notițele, cine merge), **Ofertă și contract**, **Planificare**, **Pregătire** (ce se încarcă și lista de bifat) și **Bani** (doar boss). Statusul e sus, în dreapta. Când se termină evenimentul nu se mai trece nicăieri. În meniul **Evenimente** stau toate într-o listă; statusul îl schimbi direct din rând. Pornește cu **Urmează**: cele cu dată, apoi cele fără dată. Ce a trecut și ce s-a anulat găsești la statusul lui (Terminate, Anulate), cu numărul lângă nume. Căutarea merge cât scrii și se uită în toate, după titlu, nume sau telefon. **„+ Eveniment nou”** cere titlul și telefonul (data poate veni după) și te duce în Detalii eveniment; cu data pusă apare și în calendar, unde se poate face și direct.
 
 | Status | Când |
 | --- | --- |
@@ -38,14 +38,15 @@ Fiecare eveniment are o fișă (`/boss/evenimente/…` sau `/echipa/evenimente/�
 În calendar, culoarea spune statusul: verde confirmat, galben neconfirmat, gri terminat, roșu anulat. Oamenii n-au culori proprii. Datele evenimentului (titlu, dată, ore, loc, contact, echipă) se schimbă într-un singur loc, la „Detalii eveniment”; se copiază singure pe contract și pe partea clientului. Titlul spune și ce eveniment e („Nuntă Ana și Mihai”); de acolo se alege șablonul planului serii.
 
 1. **Formularul de pe site** cere numele, telefonul, emailul (opțional) și când îi putem suna.
-2. **Oferta** se face chiar în fișă, la „Ofertă și contract”: alegi pachetele, prețul pentru clientul respectiv, reducerea, DJ-ul și onorariul lui (îl vede doar boss-ul). Avansul e mereu 30% din total. Sunt două butoane: „Salvează”, apoi „Trimite pe WhatsApp”, care trimite linkul paginii clientului.
-3. **Contractul**: oferta o confirmăm doar noi. După ce vorbești cu clientul, pui evenimentul pe „Confirmat”: se face contractul, cu numărul următor (`SM-CTR-2026/001`) și avansul de 30%. În aceeași filă bifezi „Semnat”, „Avans încasat” și „Rest încasat”. „De printat” e foaia pentru PDF.
+2. **Oferta** se face chiar în fișă, la „Ofertă și contract”: alegi pachetele, prețul pentru clientul respectiv, reducerea, DJ-ul și onorariul lui (îl vede doar boss-ul). Avansul e mereu 30% din total. Sunt două butoane: „Salvează”, apoi „Trimite pe WhatsApp”, care trimite linkul paginii clientului. După aceea scrie lângă titlu dacă și când a deschis-o clientul.
+3. **Contractul**: oferta o confirmăm doar noi. După ce vorbești cu clientul, pui evenimentul pe „Confirmat”: se face contractul, cu numărul următor (`SM-CTR-2026/001`) și avansul de 30%. În aceeași filă bifezi „Semnat”, „Avans încasat” și „Rest încasat”. „De printat” e foaia pentru PDF, cu datele firmei și termenele. Cât timp contractul nu e semnat sau plătit, oferta se mai poate schimba, iar contractul ia totalul nou. Contractul păstrează textul pe care îl avea în ziua confirmării, chiar dacă îl schimbi apoi din Setări.
 4. **Planificarea** o completează clientul pe pagina lui; linkul i-l trimiți din fila Planificare. La „Bani” boss-ul vede venitul, onorariile și cheltuielile.
-**Pagina clientului** are un singur link; butoanele de WhatsApp din file i-l trimit deschis la pasul potrivit. Clientul vede doar filele la care a ajuns: Oferta, Contract, Plăți (avansul și restul, cu termenele și IBAN-ul), Planificare și Echipa ta (DJ-ul, cu poza și textul din profil). Se deschide singură la pasul următor. Datele de plată, termenele și textul contractului se pun în Setări, la „Pagina clientului”. Textul contractului trebuie verificat cu un avocat.
+
+**Pagina clientului** are un singur link; butoanele de WhatsApp din file i-l trimit deschis la pasul potrivit. Clientul vede doar filele la care a ajuns: Oferta, Contract, Plăți (avansul și restul, cu termenele și IBAN-ul), Planificare și Echipa (DJ-ul, cu poza și textul din profil). Se deschide singură la pasul următor, iar dacă pleacă de la planificare fără să salveze, întreabă întâi. Datele firmei, IBAN-ul, termenele și textul contractului se pun în Setări, la **Firma**. Textul contractului trebuie verificat cu un avocat.
 
 5. **Evenimente noi** (un club, un festival, un client care a sunat): din Calendar, apăsând pe o zi sau pe o oră liberă (sau „+ Eveniment”, sau tasta N). Le pune oricine, boss sau echipă. Primesc și ele fișă. Le poate șterge oricine, din Detalii eveniment, jos în stânga; cele cu contract nu se șterg, se pun pe „Anulat”.
 
-**Acasă** arată ce e de făcut: pe cine suni (cererile de pe site), întâlnirile de azi, ofertele trimise de mai mult de 3 zile, avansurile de verificat, planificările necompletate cu o lună înainte, plata finală cu o săptămână înainte de eveniment. La o cerere nouă apeși „Am sunat” și dispare. Lângă: ce urmează, întâlnirile și cine nu poate. Cifrele stau doar în Bani.
+**Acasă** arată ce e de făcut: pe cine suni (cererile de pe site), întâlnirile de azi, ofertele trimise de mai mult de 3 zile (și dacă le-a deschis clientul), planificările necompletate cu o lună înainte, evenimentele trecute rămase neconfirmate, avansul și restul din ziua termenului. Termenele sunt cele din Setări → Firma, aceleași pe care le vede clientul: avansul la 7 zile de la confirmare, dar niciodată după rest. La o cerere nouă apeși „Am sunat” și dispare. Lângă: ce urmează, întâlnirile și cine nu poate. Cifrele stau doar în Bani.
 
 **Calendar** (`/boss/calendar`, `/echipa/calendar`), la fel pentru toți, pe tot ecranul. E programatorul din aplicația clinicii, luat aproape la fel (react-big-calendar):
 
@@ -56,7 +57,7 @@ Fiecare eveniment are o fișă (`/boss/evenimente/…` sau `/echipa/evenimente/�
 - Muți un eveniment trăgându-l (altă oră, altă zi, alt om). Dacă se suprapune cu altceva, întreabă înainte.
 - Filtrul pe oameni: „Toți”, „Doar eu” (la echipă) și „Fără echipă”.
 - Apeși pe un eveniment: statusul, ora, locul, contactul, echipa și drumul spre fișă.
-- **Zilele în care nu poți** le pune fiecare om din calendar: trage peste mai multe zile, sau „Nu pot” (în bară sau în fereastra evenimentului nou, „Nu pot în ziua asta”). Apeși pe „nu poate” al tău ca să-l scoți. Le văd toți, în gri.
+- **Zilele în care nu poți** le pune fiecare om din calendar: trage peste mai multe zile, sau „Nu pot” (în bară sau în fereastra evenimentului nou, „Nu pot în ziua asta”). Apeși pe „nu poate” al tău ca să-l scoți. Le văd toți, ca o bandă hașurată peste zilele respective.
 - Tastele: T azi, ← → înapoi/înainte, D zi, W săptămână, M lună, N nou, Esc închide.
 - Pe telefon, luna arată puncte și apeși pe zi ca să vezi ce e în ea; glisezi stânga-dreapta ca să schimbi luna, săptămâna sau ziua. Vederea, oamenii aleși și anulatele se țin minte în browser.
 
@@ -69,13 +70,13 @@ Fiecare eveniment are o fișă (`/boss/evenimente/…` sau `/echipa/evenimente/�
 - **Setări → Seara:** momentele de pornire pe tip de eveniment, cu limita de piese, cu câte zile înainte se blochează planul și lista de pregătire.
 - **Tipul evenimentului** se scrie liber: nuntă, botez, lansare de carte. Planul serii pornește de la șablonul găsit după cuvinte („Nunta Ana și Mihai” ia momentele de la Nunți, „Bal de absolvire” pe cele de la Baluri). Ce nu se potrivește ia șablonul Altele.
 - **Locația** primește sugestii din Google Maps pe măsură ce scrii (în Detalii eveniment și la evenimentul nou). Alegi o sugestie și se completează și adresa. Fără cheia `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` rămâne un câmp de text obișnuit. Cheia vine din Google Cloud, cu **Places API (New)** pornit; restrânge-o la domeniul site-ului. Pagina clientului (chestionarul) are adresa fără Google, ca să nu pună cookie-uri fără acord.
-- **Echipa la eveniment** e doar lista de oameni. Pe pagina clientului, la „Echipa ta”, apare ce scrie în profilul fiecăruia (DJ sau Lumini).
+- **Echipa la eveniment** e doar lista de oameni. Pe pagina clientului, la „Echipa”, apare ce scrie în profilul fiecăruia (DJ sau Lumini).
 - **Zile în care nu poți:** fiecare își pune zilele din calendar, cu un motiv dacă vrea. Când alegi cine merge, lângă cine nu poate sau e deja la alt eveniment în aceeași zi apare un punct portocaliu și motivul. La ofertă, la fel pentru DJ.
 - **Google Calendar** primește doar evenimentele confirmate; cele neconfirmate și anulate nu trimit invitații.
 
 ## Depozit
 
-- **Depozit**: fiecare echipament cu câte bucăți aveți și unde stă. Îl adaugă oricine. Prețul de achiziție îl pune boss-ul din Setări.
+- **Depozit**: fiecare echipament cu câte bucăți aveți și unde stă. Îl adaugă oricine. Prețul de achiziție îl pune boss-ul din Setări → Amortizare.
 - **Încărcare**: în fila Pregătire a evenimentului alegi ce pleacă din depozit. Lista arată câte bucăți sunt libere în ziua aceea. Bifezi „în dubă” la încărcare și „înapoi” după eveniment.
 
 ## Bani (doar boss-ul)
@@ -84,16 +85,16 @@ Fiecare eveniment are o fișă (`/boss/evenimente/…` sau `/echipa/evenimente/�
   - Venitul vine din contract. La evenimentele fără contract îl scrii de mână.
   - Onorariul DJ-ului se pune singur din ofertă. Adaugi și pe ceilalți (luminist, ajutoare) și bifezi când i-ai plătit.
 - **Cheltuieli**: cele legate de un eveniment le pui pe fișa evenimentului, la Bani. Cele generale (chirie, marketing) le pui în `/boss/cheltuieli` și se scad din anul respectiv.
-- **Amortizare**: fiecare bucată dusă la eveniment costă prețul de achiziție împărțit la ani × evenimente pe an (implicit 5 ani, 50 de evenimente, se schimbă din Setări). Se scade definitiv a doua zi după un eveniment confirmat (sarcina de dimineață). Până atunci e estimare. Dacă evenimentul trece înapoi la neconfirmat sau anulat, se scoate. Nu trece niciodată de prețul de achiziție.
-- **Raportul pe an** (`/boss/bani`): totaluri, lunile, fiecare eveniment, onorariile încă neplătite, cererile de pe site pe lună și registrul contractelor. Facturile și TVA-ul rămân la contabil.
+- **Amortizare**: fiecare bucată dusă la eveniment costă prețul de achiziție împărțit la ani × evenimente pe an (implicit 5 ani, 50 de evenimente, se schimbă din Setări → Amortizare). Se scade definitiv a doua zi după un eveniment confirmat (sarcina de dimineață). Până atunci e estimare. Dacă evenimentul trece înapoi la neconfirmat sau anulat, se scoate. Nu trece niciodată de prețul de achiziție.
+- **Raportul pe an** (`/boss/bani`): totalurile, ce mai e de încasat și de plătit (cu ce a depășit termenul), fiecare eveniment, lunile, cheltuielile generale, registrul contractelor și cererile de pe site pe lună. Un eveniment neconfirmat, fără bani puși, nu intră. Facturile și TVA-ul rămân la contabil.
 
 ## Email, Google și backup
 
-Toate se setează din `/boss/setari`. Fără ele aplicația merge, doar că nu trimite emailuri și nu scrie în Google.
+Emailurile se pornesc din Setări → **Mesaje**, iar Google și backup-ul din Setări → **Parole și Google**. Fără ele aplicația merge, doar că nu trimite emailuri și nu scrie în Google.
 
-**Emailuri.** Boss-ul primește un email la cerere nouă de pe site și la planificare completată. Clientul primește confirmarea că îl sunăm pentru întâlnire, dacă a lăsat email. Fiecare se poate opri din Setări. Emailurile care nu pleacă se reîncearcă de 5 ori.
+**Emailuri.** Boss-ul primește un email la cerere nouă de pe site și la planificare completată. Clientul primește confirmarea că îl sunăm pentru întâlnire, dacă a lăsat email. Fiecare se poate opri din Setări → Mesaje. Emailurile care nu pleacă se reîncearcă de 5 ori.
 
-**Mesaje automate.** Pleacă singure, o dată pe oră între 9 și 20, fiecare o singură dată. Le pornești și le oprești din Setări, unde schimbi și textele pentru clienți:
+**Mesaje automate.** Pleacă singure, o dată pe oră între 9 și 20, fiecare o singură dată. Le pornești și le oprești din Setări → Mesaje, unde schimbi și textele pentru clienți:
 
 | Când | Cui |
 | --- | --- |
@@ -125,7 +126,7 @@ Gmail trimite câteva sute de emailuri pe zi, suficient aici. Merge la fel cu se
 3. La „OAuth consent screen”: tip External, numele aplicației, emailul tău. Apoi apasă „Publish app”. Cât stă în „Testing”, Google retrage accesul după 7 zile.
 4. La „Credentials”, „Create credentials”, „OAuth client ID”, tip „Web application”. La „Authorized redirect URIs” pune `https://adresa-site-ului/api/boss/google/callback` (și `http://localhost:3000/api/boss/google/callback` pentru încercări pe Mac).
 5. Pe server: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` și `SITE_URL=https://adresa-site-ului`.
-6. În `/boss/setari` apasă „Conectează contul Google”. Google o să arate un avertisment că aplicația nu e verificată: e aplicația voastră, apasă „Continuă”.
+6. În Setări → Parole și Google apasă „Conectează contul Google”. Google o să arate un avertisment că aplicația nu e verificată: e aplicația voastră, apasă „Continuă”.
 
 Tokenul Google se ține criptat cu `SESSION_SECRET`. Dacă schimbi secretul, conectezi Google din nou.
 
@@ -133,7 +134,7 @@ Nu există conturi individuale. Numele ales în `/echipa` spune ale cui sunt zil
 
 ## Parole
 
-Se setează din **/boss, Setări**, sau pe server:
+Se setează din **/boss, Setări → Parole și Google**, sau pe server:
 
 ```bash
 npm run set-password -- echipa
@@ -161,7 +162,10 @@ Fișierele urcate (poze, video) stau în `data/uploads/` local și în Vercel Bl
 - `lib/store.js`: tot ce se citește și se scrie
 - `lib/auth.js`, `lib/password.js`: parolele și sesiunile
 - `components/views/`: paginile comune, scrise o singură dată; primesc zona (`boss` sau `team`)
-- `app/echipa/`, `app/boss/`: adresele, care doar deschid paginile comune. Doar Bani, Cheltuieli și Setări → General sunt numai la boss
+- `components/panel/`: bucățile panoului. `PanelShell` e rama (meniul, întrebarea „Sigur?” și paza pentru ce n-ai salvat), `useSave` și `FormFoot` sunt aceleași în toate formularele
+- `app/echipa/`, `app/boss/`: adresele, care doar deschid paginile comune. `(panel)` sunt paginile cu meniu, `(foaie)` e fișa A4. Doar Bani, Cheltuieli și patru file din Setări sunt numai la boss
+- `lib/payments.js`: termenele de plată; `lib/wording.js`: cum îi vorbim clientului în mesaje; `lib/portal.js`: datele firmei și pagina clientului
+- `public/fonts/`: fonturile site-ului (Instrument Sans și Big Shoulders, licență liberă). Nu se încarcă nimic de la Google
 - `app/api/`: rutele. `requireZone(request, 'any')` = oricine are una din parole, `'boss'` = doar boss-ul
 
 ## Publicare (Vercel)
@@ -172,7 +176,7 @@ Codul stă pe GitHub, Vercel îl publică la fiecare push pe `main`.
 2. **Fișiere:** Storage → Blob. Vercel pune singur `BLOB_READ_WRITE_TOKEN`. Pozele și video-urile merg direct din browser în Blob; pozele se micșorează în browser la 1600 px. Video-urile nu se comprimă pe Vercel (nu există ffmpeg), deci clipuri MP4 sub 40 MB.
 3. **Variabile** (Settings → Environment Variables): `SESSION_SECRET` (obligatoriu, un text lung și aleator), `SITE_URL`, `CRON_SECRET` (alt text aleator), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, apoi SMTP și Google dacă le folosești. Lista e în `.env.example`.
 4. **Sarcinile automate** (mesajele automate, emailurile rămase, backup-ul, ștergerea cererilor vechi) le pornește Vercel Cron prin `/api/cron`, după `vercel.json`. Pe planul gratuit Vercel le rulează o dată pe zi (la 6 UTC, adică 8 sau 9 dimineața în România). Pe planul Pro poți pune `0 * * * *` pentru o dată pe oră.
-5. **Parolele de pornire**: `TEAM_PASSWORD_HASH` și `BOSS_PASSWORD_HASH` în Vercel, ca amprentă scrypt (comanda e în `.env.example`). După prima intrare, boss-ul le schimbă din /boss → Setări și de atunci contează cele din bază.
+5. **Parolele de pornire**: `TEAM_PASSWORD_HASH` și `BOSS_PASSWORD_HASH` în Vercel, ca amprentă scrypt (comanda e în `.env.example`). După prima intrare, boss-ul le schimbă din Setări → Parole și Google și de atunci contează cele din bază.
 
 Pe un server propriu (VPS) merge și fără Vercel: `npm run build && npm start`, cu `DATABASE_URL` și discul permanent pentru `data/uploads`.
 
@@ -193,12 +197,16 @@ Pe un server propriu (VPS) merge și fără Vercel: `npm run build && npm start`
 - [x] 13. Statusuri: neconfirmat, confirmat, anulat (culorile din calendar); Evenimente în loc de Clienți, ca listă; fișa evenimentului; clic pe zi deschide formularul (17:00, ore din 30 în 30, telefon verificat); echipa adaugă și șterge evenimente; fără jurnal pe Acasă
 - [x] 14. Detalii eveniment într-o singură filă; „+ Eveniment nou” în Evenimente; telefon obligatoriu; fără „Când îl suni”, „Ce ne-a spus”, istoric, instrucțiuni și notițele echipei; avans fix 30%; oferta confirmată doar de noi; statusul „Terminat” înapoi
 - [x] 15. Aceeași aplicație pentru echipă și boss (Bani doar la boss); oferta făcută și trimisă din fișă, cu două butoane; „Confirmat” face contractul; fără ora de sfârșit; calendar pe tot ecranul, cu înălțimea orelor din rotiță; fără „Cine e liber”; pagini pe toată lățimea, înapoi în stânga și salvare în dreapta
+- [x] 16. Totul verificat, pagină cu pagină: Setări pe file (Firma, Mesaje, Amortizare); oferta se mai schimbă până la semnătură sau plată, iar contractul își păstrează textul; se vede când a deschis clientul oferta; o singură salvare pe pagină și întrebare la ce n-ai salvat; termenele la fel peste tot; pagina clientului refăcută; meniul de pe telefon cu cinci butoane; fonturile pe serverul nostru; pagini de eroare și 404 în română; iconiță pe ecranul telefonului
 
 ## Confidențialitate și Google
 
 - Cererile fără contract se șterg singure după 2 ani. Evenimentele confirmate rămân. Datele unui client se șterg oricând odată cu evenimentul lui („Șterge evenimentul” pe fișă), dacă nu are contract.
 - Playerele de mixuri se încarcă doar după click, ca să nu pună cookie-uri fără acord.
 - `/sitemap.xml` și `/robots.txt` se fac singure. Zonele interne și linkurile clienților nu apar în Google.
-- Completează în `lib/content.js` denumirea legală, CUI-ul și adresa (`company`). Textul din `/confidentialitate` e scris după ce face aplicația. Dă-l și unui avocat să-l citească.
+- Denumirea legală, CUI-ul, adresa, telefonul și linkurile social se completează în Setări → Firma și apar singure pe site, pe contract și în politica de confidențialitate. Textul din `/confidentialitate` e scris după ce face aplicația. Dă-l și unui avocat să-l citească.
+- Site-ul trimite antete de securitate (`next.config.mjs`) și nu poate fi pus în rama altei pagini.
 
-Rămân de completat telefonul (apare și pe oferte, cu buton de WhatsApp), link-urile social și logo-ul. Le găsești în `lib/content.js` și `app/manifest.js`.
+## Pe ecranul telefonului
+
+Deschizi `/echipa` (sau `/boss`) în Safari sau Chrome și alegi „Adaugă pe ecranul principal”. Se deschide ca o aplicație, direct în panou. Iconițele (`app/icon.png`, `app/apple-icon.png`, `public/icons/`) sunt un „SM” provizoriu, până avem logo-ul.

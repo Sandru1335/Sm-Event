@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { api } from '@/lib/api';
 
-// Lista fixă de pregătire (prelungitoare, bandă, lanterne...). Aceeași la fiecare eveniment, din Setări → Seara.
+// Lista fixă de pregătire (prelungitoare, bandă, lanterne...). Aceeași la fiecare eveniment, din Setări, la Seara.
+// Fiecare bifă se salvează pe loc.
 export default function PrepList({ eventId, items, initial, readOnly }) {
   const [done, setDone] = useState(initial || {});
   const [error, setError] = useState('');
@@ -10,19 +12,18 @@ export default function PrepList({ eventId, items, initial, readOnly }) {
   async function toggle(item, value) {
     setDone((d) => ({ ...d, [item]: value }));
     setError('');
-    const res = await fetch(`/api/team/events/${eventId}/prep`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item, done: value }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    const j = await api(`/api/team/events/${eventId}/prep`, 'POST', { item, done: value });
+    if (j.error) {
       setDone((d) => ({ ...d, [item]: !value }));
-      setError(j.error || 'Nu s-a putut salva.');
+      setError(j.error);
     } else setDone(j.prep);
   }
 
-  const count = items.filter((i) => done[i]).length;
+  if (!items.length) return <p className="adm-muted">Lista e goală. Se completează în Setări, la Seara.</p>;
   return (
-    <div>
+    <>
       <p className="adm-muted adm-small">
-        {count} din {items.length} pregătite
+        {items.filter((i) => done[i]).length} din {items.length} pregătite
       </p>
       <ul className="adm-prep">
         {items.map((i) => (
@@ -34,7 +35,11 @@ export default function PrepList({ eventId, items, initial, readOnly }) {
           </li>
         ))}
       </ul>
-      {error && <p className="adm-error adm-small">{error}</p>}
-    </div>
+      {error && (
+        <p className="adm-error adm-small" role="alert">
+          {error}
+        </p>
+      )}
+    </>
   );
 }

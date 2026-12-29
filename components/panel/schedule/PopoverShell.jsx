@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
-import { useConfirm } from './Confirm';
+import { useConfirm } from '../Confirm';
 
 const MARGIN = 12;
 const GAP = 8;
@@ -61,7 +61,7 @@ export function placeBeside(anchor, width, height) {
 
 const ORIGIN = { right: 'left top', left: 'right top', below: 'center top', above: 'center bottom', center: 'center center' };
 
-export default function PopoverShell({ anchor, title, onClose, children, footer, width = 340, dirty = false, headerActions, accent }) {
+export default function PopoverShell({ anchor, title, onClose, children, footer, width = 340, dirty = false, headerActions }) {
   const confirm = useConfirm();
   const ref = useRef(null);
   const [position, setPosition] = useState(null);
@@ -116,11 +116,23 @@ export default function PopoverShell({ anchor, title, onClose, children, footer,
     function onKey(e) {
       if (e.key !== 'Escape') return;
       if (document.querySelector('[role="listbox"], .sm-confirm')) return;
+      e.preventDefault(); // altfel aceeași apăsare închide și întrebarea abia deschisă
       void requestClose();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [requestClose]);
+
+  // Tastatura intră în fereastră (pe calculator direct în primul câmp), iar la închidere se întoarce de unde a plecat.
+  const shown = narrow || Boolean(position);
+  useEffect(() => {
+    if (!shown || !ref.current) return;
+    const before = document.activeElement;
+    const field = narrow ? null : ref.current.querySelector('input:not([type="hidden"]), select, textarea');
+    (field || ref.current).focus({ preventScroll: true });
+    return () => before?.isConnected && before.focus?.({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
 
   const w = typeof window === 'undefined' ? width : Math.min(width, window.innerWidth - MARGIN * 2);
   return (
@@ -129,13 +141,13 @@ export default function PopoverShell({ anchor, title, onClose, children, footer,
       <div
         ref={ref}
         role="dialog"
+        tabIndex={-1}
         aria-label={typeof title === 'string' ? title : undefined}
         className={`pop${narrow ? ' pop--sheet' : ''}`}
         style={
           narrow
-            ? { '--accent': accent }
+            ? undefined
             : {
-                '--accent': accent,
                 left: position?.left ?? anchor.x,
                 top: position?.top ?? anchor.y,
                 width: w,
@@ -145,7 +157,6 @@ export default function PopoverShell({ anchor, title, onClose, children, footer,
         }
       >
         <div className="pop__head">
-          {accent && <span className="pop__accent" aria-hidden="true" />}
           <div className="pop__title">{title}</div>
           {headerActions && <div className="pop__actions">{headerActions}</div>}
           <button type="button" className="pop__close" onClick={() => void requestClose()} aria-label="Închide">

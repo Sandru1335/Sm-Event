@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 
-// „Cine ești?” după parola echipei. Numele apare în jurnal la ce schimbi.
+// „Cine ești?”, după parola echipei. După nume se știe ale cui sunt zilele în care nu poate.
 export default function ActorPicker({ members, current }) {
   const router = useRouter();
   const [busy, setBusy] = useState('');
@@ -12,17 +13,10 @@ export default function ActorPicker({ members, current }) {
   async function pick(slug) {
     setBusy(slug);
     setError('');
-    const res = await fetch('/api/auth/actor', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ actor: slug }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    const j = await api('/api/auth/actor', 'POST', { actor: slug });
+    if (j.error) {
       setBusy('');
-      setError(j.error || 'Nu a mers. Încearcă din nou.');
-      if (res.status === 401) router.replace('/echipa/intra');
-      return;
+      return setError(j.error);
     }
     router.replace('/echipa');
     router.refresh();

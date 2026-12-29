@@ -19,16 +19,18 @@ export const viewport = {
   themeColor: '#000000',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover', // ca meniul de jos să știe cât loc ocupă bara iPhone-ului
 };
+
+const FONTS = ['instrument-sans-latin', 'instrument-sans-latin-ext', 'big-shoulders-latin', 'big-shoulders-latin-ext'];
 
 export default function RootLayout({ children }) {
   return (
     <html lang="ro">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&display=swap" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" />
+        {FONTS.map((f) => (
+          <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
       </head>
       <body>
         <SmoothScroll>{children}</SmoothScroll>

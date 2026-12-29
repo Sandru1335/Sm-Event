@@ -110,7 +110,8 @@ function capturePoster(file) {
   });
 }
 
-export default function MediaField({ label, field, query, value, poster, onChange, removeLabel = 'Scoate', help }) {
+// `original`: filmarea cu care vine site-ul, deci n-ai ce să pui înapoi.
+export default function MediaField({ label, field, query, value, poster, onChange, removeLabel = 'Scoate', original = false, help }) {
   const kind = field === 'video' ? 'video' : 'image';
   const input = useRef(null);
   const [progress, setProgress] = useState(null);
@@ -166,17 +167,17 @@ export default function MediaField({ label, field, query, value, poster, onChang
             <img src={value} alt="" />
           )
         ) : (
-          <span className="adm-muted">{kind === 'video' ? 'Niciun video' : 'Nicio poză'}</span>
+          <span className="adm-muted">{kind === 'video' ? 'Nicio filmare' : 'Nicio poză'}</span>
         )}
       </div>
       <div className="adm-media__side">
         <p className="adm-media__label">{label}</p>
         {help && <p className="adm-muted adm-small">{help}</p>}
         <div className="adm-row">
-          <button type="button" className="btn btn--small" onClick={() => input.current?.click()} disabled={progress !== null}>
-            {value ? 'Schimbă' : 'Urcă'} {kind === 'video' ? 'video-ul' : 'poza'}
+          <button type="button" className="btn btn--small btn--ghost" onClick={() => input.current?.click()} disabled={progress !== null}>
+            {value ? 'Schimbă' : 'Urcă'} {kind === 'video' ? 'filmarea' : 'poza'}
           </button>
-          {value && (
+          {value && !original && (
             <button type="button" className="adm-link" onClick={onRemove} disabled={progress !== null}>
               {removeLabel}
             </button>

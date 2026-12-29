@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FormFoot from './FormFoot';
+import useSave from './useSave';
+import { useUnsaved } from './UnsavedGuard';
 import PlanView from '../PlanView';
 import PlanEditor, { toDraft, fromDraft } from '../PlanEditor';
 
@@ -13,21 +15,25 @@ export default function TeamPlan({ eventId, plan, starter, djNotes: initialNotes
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => toDraft(plan?.moments?.length ? plan : starter));
   const [djNotes, setDjNotes] = useState(initialNotes);
-  const [state, setState] = useState({ busy: false, error: '' });
+  const [dirty, setDirty] = useState(false);
+  const { state, save: send } = useSave();
+  useUnsaved(editing && dirty);
 
   async function save() {
-    setState({ busy: true, error: '' });
-    const res = await fetch(`/api/team/events/${eventId}/plan`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: fromDraft(draft), djNotes }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.' });
+    const j = await send(`/api/team/events/${eventId}/plan`, 'PUT', { plan: fromDraft(draft), djNotes });
+    if (!j) return;
     setDraft(toDraft(j.plan));
-    setState({ busy: false, error: '' });
+    setDirty(false);
     setEditing(false);
     router.refresh();
+  }
+
+  // Renunți: revine planul salvat.
+  function cancel() {
+    setDraft(toDraft(plan?.moments?.length ? plan : starter));
+    setDjNotes(initialNotes);
+    setDirty(false);
+    setEditing(false);
   }
 
   if (!editing) {
@@ -45,15 +51,15 @@ export default function TeamPlan({ eventId, plan, starter, djNotes: initialNotes
 
   return (
     <div className="adm-planedit">
-      <PlanEditor draft={draft} onChange={setDraft} disabled={state.busy} />
+      <PlanEditor draft={draft} onChange={(d) => (setDraft(d), setDirty(true))} disabled={state.busy} />
       <label className="field">
         <span>Notițele DJ-ului (clientul nu le vede)</span>
-        <textarea rows={3} maxLength={3000} value={djNotes} onChange={(e) => setDjNotes(e.target.value)} />
+        <textarea rows={3} maxLength={3000} value={djNotes} onChange={(e) => (setDjNotes(e.target.value), setDirty(true))} />
       </label>
       <FormFoot
         state={state}
         left={
-          <button type="button" className="adm-link" onClick={() => setEditing(false)}>
+          <button type="button" className="adm-link" onClick={cancel}>
             Renunță
           </button>
         }

@@ -1,0 +1,158 @@
+/* Planul serii: editorul (pagina clientului și echipa) și varianta de citit (echipa, boss, fișa A4). */
+.plan {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.plan__title {
+  float: left;
+  width: 100%;
+  font: 900 1.8rem/1 var(--display);
+}
+.plan__hint {
+  clear: both;
+  max-width: 60ch;
+  color: var(--haze);
+}
+.plan__moments {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+.plan__moment {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(243, 241, 250, 0.03);
+}
+.plan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.plan__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(243, 241, 250, 0.1);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.plan__name {
+  flex: 1 1 10rem;
+  font-weight: 600;
+}
+.plan__time {
+  flex: none;
+  width: 7.5rem;
+}
+.plan__tools {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.plan__tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+.plan__tools button:hover:not(:disabled) {
+  border-color: rgba(243, 241, 250, 0.45);
+}
+.plan__tools button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.plan__moment .field textarea {
+  min-height: 4.6rem;
+  max-height: 16rem;
+  field-sizing: content; /* crește cu textul, unde știe browserul */
+}
+.plan__fields {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .plan__fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.plan__over {
+  color: var(--amber);
+  font-size: 0.875rem;
+  font-style: normal;
+}
+.plan__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.plan__add .field {
+  flex: 1 1 14rem;
+}
+.plan__add .btn {
+  min-height: 46px;
+}
+.plan-view__moments {
+  list-style: none;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.plan-view__moments > li {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.plan-view__time {
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+}
+.plan-view__moments p,
+.plan-view__block p {
+  margin-top: 0.2rem;
+  color: var(--haze);
+  white-space: pre-wrap;
+}
+.plan-view__songs {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+.plan-view__songs a {
+  overflow-wrap: anywhere;
+}
+.plan-view__block {
+  margin-top: 1rem;
+}
+.plan-view--compact .plan-view__moments > li {
+  padding: 0.35rem 0;
+}
+@media print {
+  .plan-view__moments p,
+  .plan-view__block p,
+  .plan-view__time {
+    color: #333;
+  }
+}

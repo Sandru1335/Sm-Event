@@ -1,67 +1,89 @@
 /* Pagina clientului: simplă, se citește bine pe telefon și se printează curat. */
-.offer {
+.portal {
+  --soft: #b4b1c4;
+  --edge: rgba(243, 241, 250, 0.16);
+  --raised: #15141b;
+  --good: #7fe0a3;
+  --bad: #ff7a82;
+  --amber: #ffb86b;
   width: min(100% - 2 * var(--gutter), 760px);
   margin: 0 auto;
-  padding: clamp(2rem, 6vw, 4rem) 0 5rem;
+  padding: clamp(1.25rem, 4vw, 3rem) 0 calc(4rem + env(safe-area-inset-bottom));
 }
-.offer__draft {
+.portal__draft {
   margin-bottom: 1.5rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
   background: rgba(109, 76, 255, 0.2);
 }
-.offer__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--line);
+.portal__brand {
+  font: 900 1.4rem/1 var(--display);
 }
-.offer__brand {
-  font: 900 1.5rem/1 var(--display);
-  text-transform: uppercase;
-}
-.offer__brand span {
-  color: var(--signal);
-}
-.offer__muted {
-  color: var(--haze);
-}
-.offer__title {
-  margin-top: 2.5rem;
+.portal__title {
+  margin-top: clamp(1.75rem, 5vw, 2.75rem);
   font: 900 clamp(2.4rem, 8vw, 4.2rem) / 0.95 var(--display);
+  overflow-wrap: anywhere;
 }
-.offer__event {
+.portal__event {
   margin-top: 0.75rem;
-  color: var(--haze);
-  font-size: 1.125rem;
+  color: var(--soft);
+  font-size: 1.0625rem;
 }
-.offer__warn,
-.offer__ok {
-  margin-top: 1.5rem;
+.portal__muted {
+  color: var(--soft);
+}
+.portal__gap {
+  margin-top: 1rem;
+}
+.portal__intro {
+  max-width: 60ch;
+  color: var(--soft);
+}
+.portal__h2 {
+  margin-bottom: 1rem;
+  font: 900 1.8rem/1 var(--display);
+}
+
+/* Filele rămân sus când derulezi. */
+.portal__tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 1.25rem 0 1.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+}
+
+/* Cele cinci file încap pe un telefon de 390px. */
+@media (max-width: 520px) {
+  .portal__tabs .tabs {
+    gap: 0.9rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* Răspunsuri scurte: e confirmat, a expirat, s-a anulat. */
+.portal__state {
+  margin-bottom: 1.75rem;
   padding: 0.85rem 1rem;
   border-radius: 12px;
-  background: rgba(255, 46, 59, 0.14);
-  color: #ff8a92;
+  background: rgba(127, 224, 163, 0.12);
+  color: var(--good);
 }
-.offer__ok {
-  background: rgba(155, 231, 176, 0.12);
-  color: #9be7b0;
+.portal__state--bad {
+  background: rgba(255, 93, 93, 0.14);
+  color: #ff9aa0;
 }
-.offer__items {
-  margin-top: 2.5rem;
-}
+
+/* ── Oferta ── */
 .offer__group + .offer__group {
-  margin-top: 2rem;
+  margin-top: 1.75rem;
 }
 .offer__group h2 {
   margin-bottom: 0.5rem;
-  color: var(--haze);
-  font-size: 0.8125rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .offer__group ul {
   list-style: none;
@@ -70,12 +92,20 @@
   display: flex;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 0.9rem 0;
+  padding: 0.85rem 0;
   border-top: 1px solid var(--line);
+}
+.offer__group li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.offer__group li strong {
+  font-weight: 600;
 }
 .offer__group li p {
   margin-top: 0.2rem;
-  color: var(--haze);
+  max-width: 52ch;
+  color: var(--soft);
   font-size: 0.9375rem;
 }
 .offer__group li > span {
@@ -85,8 +115,9 @@
 .offer__totals {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-items: baseline;
   gap: 0.4rem 1.5rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
   padding-top: 1.25rem;
   border-top: 2px solid var(--paper);
   font-variant-numeric: tabular-nums;
@@ -98,201 +129,39 @@
   font: 900 2rem/1 var(--display);
 }
 .offer__note {
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  border-left: 3px solid var(--signal);
-  background: rgba(243, 241, 250, 0.04);
+  margin-top: 1.5rem;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: rgba(243, 241, 250, 0.06);
   white-space: pre-wrap;
-}
-.offer__foot {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-}
-.offer__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
+  overflow-wrap: anywhere;
 }
 
-/* Planificarea: chestionarul. */
-.quest__intro {
-  margin-top: 1.5rem;
-  max-width: 56ch;
-  color: var(--haze);
-}
-.quest {
-  margin-top: 2rem;
-}
-.quest__section {
-  margin: 0;
-  padding: 1.75rem 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-.quest__section + .quest__section {
-  margin-top: 2rem;
-}
-.quest__section legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 1.25rem;
-  font: 900 1.7rem/1 var(--display);
-  text-transform: uppercase;
-}
-.quest__grid {
-  clear: both;
-  display: grid;
-  gap: 1.25rem 1.5rem;
-}
-@media (min-width: 640px) {
-  .quest__grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .quest__grid .field--wide {
-    grid-column: 1 / -1;
-  }
-}
-.quest__hint {
-  color: var(--haze);
-  font-size: 0.875rem;
-  font-style: normal;
-}
-.quest__section:disabled {
-  opacity: 0.75;
-}
-.quest__save {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 2.5rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--line);
-  background: var(--ink);
-}
-.quest__ok {
-  color: #9be7b0;
-}
-.quest__error {
-  color: #ff6b74;
-}
-
-/* File, fapte, plăți, echipa. */
-.portal__intro {
-  margin-top: 1.5rem;
-  max-width: 56ch;
-  color: var(--haze);
-}
-.portal__gap {
-  margin-top: 1rem;
-}
-.portal__tabs {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  gap: 0.5rem;
-  margin: 2rem 0;
-  padding: 0.75rem 0;
-  overflow-x: auto;
-  background: var(--ink);
-  border-bottom: 1px solid var(--line);
-  scrollbar-width: none;
-}
-.portal__tabs::-webkit-scrollbar {
-  display: none;
-}
-.portal__tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  min-height: 44px;
-  padding: 0.5rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--paper);
-  font-weight: 500;
-  white-space: nowrap;
-  text-decoration: none;
-}
-.portal__tab:hover {
-  border-color: rgba(243, 241, 250, 0.45);
-}
-.portal__tab[aria-current='page'] {
-  border-color: var(--paper);
-  background: var(--paper);
-  color: var(--ink);
-}
-.portal__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--signal);
-}
-.portal__h2 {
-  margin-bottom: 1rem;
-  font: 900 1.7rem/1 var(--display);
-  text-transform: uppercase;
-}
+/* ── Contract ── */
 .portal__facts {
   display: grid;
-  grid-template-columns: minmax(7rem, auto) 1fr;
+  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
   gap: 0.75rem 1.5rem;
-  margin-top: 1.5rem;
 }
 .portal__facts dt {
-  color: var(--haze);
+  color: var(--soft);
 }
 .portal__facts dd {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .portal__terms {
-  margin-top: 2.5rem;
+  margin-top: 2.25rem;
   padding-top: 1.75rem;
   border-top: 1px solid var(--line);
 }
 .portal__text {
   max-width: 68ch;
-  color: rgba(243, 241, 250, 0.86);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.portal__accept {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 2.5rem;
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgba(243, 241, 250, 0.04);
-}
-.portal__accept .portal__h2 {
-  margin: 0;
-}
-.portal__check {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  cursor: pointer;
-}
-.portal__check input {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  margin-top: 0.05rem;
-  accent-color: var(--signal);
-}
-.portal__acceptRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
+
+/* ── Plăți ── */
 .portal__pay {
   list-style: none;
 }
@@ -305,7 +174,7 @@
   border-bottom: 1px solid var(--line);
 }
 .portal__pay li:first-child {
-  border-top: 1px solid var(--line);
+  padding-top: 0;
 }
 .portal__pay p {
   margin-top: 0.2rem;
@@ -317,103 +186,170 @@
   text-align: right;
 }
 .portal__status {
-  grid-column: 2;
   justify-self: end;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(255, 46, 59, 0.14);
-  color: #ff8a92;
-  font-size: 0.8125rem;
+  color: var(--amber);
   font-weight: 600;
 }
 .portal__status.is-paid {
-  background: rgba(155, 231, 176, 0.12);
-  color: #9be7b0;
+  color: var(--good);
+}
+.portal__status.is-late {
+  color: var(--bad);
 }
 .portal__bank {
+  margin-top: 1.5rem;
   padding: 1.25rem;
-  border-radius: 16px;
-  background: rgba(243, 241, 250, 0.04);
+  border-radius: 14px;
+  background: rgba(243, 241, 250, 0.06);
 }
 .copytext {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
 }
 .copytext__value {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
 }
 .copytext__btn {
-  min-height: 32px;
-  padding: 0.2rem 0.75rem;
-  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--edge);
   border-radius: 999px;
   background: none;
   color: var(--paper);
-  font: inherit;
-  font-size: 0.8125rem;
+  font: 600 0.875rem/1 var(--body);
   cursor: pointer;
 }
 .copytext__btn:hover {
   border-color: rgba(243, 241, 250, 0.45);
 }
+
+/* ── Planificare ── */
+.quest {
+  display: grid;
+  gap: 2.25rem;
+  margin-top: 1.75rem;
+}
+.quest__section {
+  margin: 0;
+  padding: 1.75rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.quest__section legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 1.25rem;
+  font: 900 1.8rem/1 var(--display);
+}
+.quest__section:disabled {
+  opacity: 0.75;
+}
+.quest__grid {
+  clear: both;
+  display: grid;
+  gap: 1.25rem 1.5rem;
+}
+.quest__hint {
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-style: normal;
+}
+/* Salvarea stă mereu la vedere: în dreapta butonul, în stânga cum a mers. */
+.quest__save {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0 calc(0.85rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--ink);
+}
+.quest__save .btn {
+  flex: none;
+}
+.quest__status {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.quest__status.is-ok {
+  color: var(--good);
+}
+.quest__status.is-bad {
+  color: var(--bad);
+}
+
+/* ── Echipa ── */
 .portal__team {
   display: grid;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 .portal__member {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
-.portal__member img,
-.portal__avatar {
-  width: 120px;
+.portal__member + .portal__member {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+.portal__member--text {
+  display: block;
+}
+.portal__member img {
+  width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 14px;
   object-fit: cover;
-  background: rgba(243, 241, 250, 0.06);
-}
-.portal__avatar {
-  display: grid;
-  place-items: center;
-  font: 900 3rem/1 var(--display);
-  color: var(--haze);
-}
-.portal__role {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .portal__name {
-  margin-top: 0.25rem;
   font: 900 2rem/1 var(--display);
-  text-transform: uppercase;
 }
 .portal__tagline {
   margin-top: 0.5rem;
   font-size: 1.0625rem;
 }
 .portal__bio {
-  margin-top: 0.75rem;
+  margin-top: 0.6rem;
   max-width: 60ch;
-  color: var(--haze);
+  color: var(--soft);
   white-space: pre-wrap;
+}
+
+/* ── Subsolul: cum dai de noi ── */
+.portal__foot {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.portal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .quest__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quest__grid .field--wide {
+    grid-column: 1 / -1;
+  }
 }
 @media (max-width: 520px) {
   .portal__member {
-    grid-template-columns: 88px 1fr;
-  }
-  .portal__member img,
-  .portal__avatar {
-    width: 88px;
+    grid-template-columns: 88px minmax(0, 1fr);
   }
   .portal__facts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.15rem;
   }
   .portal__facts dd {
@@ -426,15 +362,27 @@
     background: #fff !important;
     color: #000 !important;
   }
-  .offer {
+  .portal {
     --paper: #000;
     --haze: #555;
+    --soft: #444;
     --line: #ccc;
+    --good: #000;
+    --amber: #000;
+    --bad: #000;
     width: 100%;
     padding: 0;
   }
-  .portal__text {
+  .portal__state,
+  .portal__bank,
+  .offer__note {
+    border: 1px solid #ccc;
+    background: none;
     color: #000;
+  }
+  .offer__group li,
+  .portal__pay li {
+    break-inside: avoid;
   }
   .no-print {
     display: none !important;

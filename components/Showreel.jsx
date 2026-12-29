@@ -6,12 +6,13 @@ import { showreel } from '@/lib/content';
 import LazyVideo from './LazyVideo';
 
 // Filmarea pornește fără sunet (așa cer browserele). Când ajungi la ea, un mesaj te invită să pornești sunetul.
-// Mesajul apare o singură dată pe vizită.
+// Mesajul stă doar cât filmarea e pe ecran (altfel ar acoperi formularul) și, odată închis, nu mai apare în vizita asta.
 export default function Showreel({ media }) {
   const root = useRef(null);
   const video = useRef(null);
   const [sound, setSound] = useState(false);
   const [prompt, setPrompt] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -35,22 +36,15 @@ export default function Showreel({ media }) {
     try {
       seen = sessionStorage.getItem('sm:sound-prompt') === '1';
     } catch {}
-    if (seen || !root.current) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setPrompt(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.55 }
-    );
+    if (seen || closed || !root.current) return;
+    const io = new IntersectionObserver(([e]) => setPrompt(e.isIntersecting), { threshold: 0.5 });
     io.observe(root.current.querySelector('.reel__frame'));
     return () => io.disconnect();
-  }, []);
+  }, [closed]);
 
   const close = () => {
     setPrompt(false);
+    setClosed(true);
     try {
       sessionStorage.setItem('sm:sound-prompt', '1');
     } catch {}

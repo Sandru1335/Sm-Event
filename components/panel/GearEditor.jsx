@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import { plural } from '@/lib/dates';
 import useBase from './useBase';
+import { api } from '@/lib/api';
 
 // Ce pleacă din depozit la eveniment. Bifezi „în dubă” la încărcare și „înapoi” după eveniment.
 // `options`: echipamentele în folosință, cu câte bucăți sunt libere în ziua evenimentului.
@@ -12,25 +14,20 @@ export default function GearEditor({ eventId, initial, options, categories, read
   const [gear, setGear] = useState(initial);
   const [pick, setPick] = useState('');
   const [qty, setQty] = useState(1);
-  const [state, setState] = useState({ busy: false, error: '' });
+  const [state, setState] = useState({ busy: false, error: '', ok: '' });
   const free = Object.fromEntries(options.map((o) => [o.id, o.free]));
 
   async function save(next, log = false) {
     const prev = gear;
     setGear(next);
-    setState({ busy: true, error: '' });
-    const res = await fetch(`/api/team/events/${eventId}/gear`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gear: next.map(({ equipmentId, qty: q, loaded, returned }) => ({ equipmentId, qty: q, loaded, returned })), log }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    setState({ busy: true, error: '', ok: '' });
+    const j = await api(`/api/team/events/${eventId}/gear`, 'PUT', { gear: next.map(({ equipmentId, qty: q, loaded, returned }) => ({ equipmentId, qty: q, loaded, returned })), log });
+    if (j.error) {
       setGear(prev);
-      return setState({ busy: false, error: j.error || 'Nu s-a putut salva.' });
+      return setState({ busy: false, error: j.error, ok: '' });
     }
     setGear(j.gear);
-    setState({ busy: false, error: '' });
+    setState({ busy: false, error: '', ok: 'Salvat.' });
   }
 
   function add(e) {
@@ -62,7 +59,7 @@ export default function GearEditor({ eventId, initial, options, categories, read
     <>
       <p className="adm-muted adm-small">
         {gear.length
-          ? `${gear.length === 1 ? 'Un echipament' : `${gear.length} echipamente`}, ${total === 1 ? 'o bucată' : `${total} bucăți`}. În dubă: ${loaded} din ${gear.length}. Înapoi în depozit: ${back} din ${gear.length}.`
+          ? `${plural(gear.length, 'echipament', 'echipamente')}, ${plural(total, 'bucată', 'bucăți')}. În dubă: ${loaded} din ${gear.length}. Înapoi în depozit: ${back} din ${gear.length}.`
           : 'Nimic încă. Alege mai jos ce pleacă la eveniment.'}
       </p>
       {gear.length > 0 && (
@@ -74,7 +71,11 @@ export default function GearEditor({ eventId, initial, options, categories, read
                 <th>Buc.</th>
                 <th>În dubă</th>
                 <th>Înapoi</th>
-                {!readOnly && <th aria-label="Scoate" />}
+                {!readOnly && (
+                  <th>
+                    <span className="sr-only">Scoate</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -102,10 +103,14 @@ export default function GearEditor({ eventId, initial, options, categories, read
                     )}
                   </td>
                   <td>
-                    <input type="checkbox" checked={g.loaded} disabled={state.busy} aria-label={`${g.name} e în dubă`} onChange={(e) => setOne(g.equipmentId, { loaded: e.target.checked })} />
+                    <label className="adm-hit">
+                      <input type="checkbox" checked={g.loaded} disabled={state.busy} aria-label={`${g.name} e în dubă`} onChange={(e) => setOne(g.equipmentId, { loaded: e.target.checked })} />
+                    </label>
                   </td>
                   <td>
-                    <input type="checkbox" checked={g.returned} disabled={state.busy} aria-label={`${g.name} e înapoi`} onChange={(e) => setOne(g.equipmentId, { returned: e.target.checked })} />
+                    <label className="adm-hit">
+                      <input type="checkbox" checked={g.returned} disabled={state.busy} aria-label={`${g.name} e înapoi`} onChange={(e) => setOne(g.equipmentId, { returned: e.target.checked })} />
+                    </label>
                   </td>
                   {!readOnly && (
                     <td>
@@ -165,7 +170,9 @@ export default function GearEditor({ eventId, initial, options, categories, read
             Depozitul e gol. Adaugă echipamentele în <Link href={`${base}/depozit`}>Depozit</Link>.
           </p>
         ))}
-      {state.error && <p className="adm-error adm-small">{state.error}</p>}
+      <p role="status" className={`adm-small ${state.error ? 'adm-error' : 'adm-ok'}`}>
+        {state.error || state.ok}
+      </p>
     </>
   );
 }

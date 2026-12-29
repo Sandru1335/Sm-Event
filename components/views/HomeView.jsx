@@ -4,9 +4,9 @@ import { baseOf } from '@/lib/base';
 import { getClients, todoList, upcomingMeetings } from '@/lib/clients';
 import { getMembers } from '@/lib/store';
 import { getDaysOff } from '@/lib/availability';
+import { getPortalSettings } from '@/lib/portal';
 import { EVENT_STATUS_LABEL } from '@/lib/events';
 import { todayInRomania, fmtDayShort, daysUntil, relativeDay } from '@/lib/dates';
-import PanelBar from '@/components/panel/PanelBar';
 import PageHead from '@/components/panel/PageHead';
 import CalledButton from '@/components/panel/CalledButton';
 
@@ -26,10 +26,10 @@ export default async function HomeView({ zone }) {
   const session = await requirePanel(zone);
   const base = baseOf(zone);
   const today = todayInRomania();
-  const [clients, members, off] = await Promise.all([getClients(today), getMembers({ withRemoved: true }), getDaysOff({ from: today })]);
+  const [clients, members, off, settings] = await Promise.all([getClients(today), getMembers({ withRemoved: true }), getDaysOff({ from: today }), getPortalSettings()]);
   const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
   const eventOf = Object.fromEntries(clients.map((c) => [c.lead.id, c.event?.id]));
-  const todo = todoList(clients, today);
+  const todo = todoList(clients, today, Date.now(), settings);
   const meetings = upcomingMeetings(clients, today);
   const next = clients
     .filter((c) => c.event && c.event.date && c.event.date >= today && c.status !== 'anulat')
@@ -38,101 +38,98 @@ export default async function HomeView({ zone }) {
   const away = periods(off.filter((o) => names[o.slug] && daysUntil(o.day, today) <= 30));
 
   return (
-    <>
-      <PanelBar session={session} zone={zone} />
-      <main className="adm-main">
-        <PageHead title={zone === 'boss' ? 'Acasă' : `Salut, ${session.actorName}`} />
-        <div className="adm-home">
-          <section className="adm-card">
-            <h2 className="adm-h2">De făcut</h2>
-            {todo.length === 0 ? (
-              <p className="adm-muted">Nimic urgent. Cererile de pe site apar aici singure.</p>
-            ) : (
-              <ul className="adm-todo">
-                {todo.map((t) => (
-                  <li key={`${t.id}-${t.rank}`}>
-                    <Link href={`${base}/evenimente/${eventOf[t.id]}${t.tab ? `?tab=${t.tab}` : ''}`}>
-                      <strong>{t.text}</strong>
-                      {t.note && <span className="adm-muted adm-small">{t.note}</span>}
-                    </Link>
-                    {t.rank === 0 && <CalledButton eventId={eventOf[t.id]} name={t.name} />}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+    <main className="adm-main">
+      <PageHead title={zone === 'boss' ? 'Acasă' : `Salut, ${session.actorName}`} />
+      <div className="adm-home">
+        <section className="adm-card">
+          <h2 className="adm-h2">De făcut</h2>
+          {todo.length === 0 ? (
+            <p className="adm-muted">Nimic de făcut acum. Cererile de pe site apar aici singure.</p>
+          ) : (
+            <ul className="adm-todo">
+              {todo.map((t) => (
+                <li key={`${t.id}-${t.rank}`}>
+                  <Link href={`${base}/evenimente/${eventOf[t.id]}${t.tab ? `?tab=${t.tab}` : ''}`}>
+                    <strong>{t.text}</strong>
+                    {t.note && <span className="adm-muted adm-small">{t.note}</span>}
+                  </Link>
+                  {t.rank === 0 && <CalledButton eventId={eventOf[t.id]} name={t.name} />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
+        <section className="adm-card">
+          <h2 className="adm-h2">Ce urmează</h2>
+          {next.length === 0 ? (
+            <p className="adm-muted">
+              Niciun eveniment de acum încolo. Pui unul din <Link href={`${base}/calendar`}>Calendar</Link>.
+            </p>
+          ) : (
+            <ul className="adm-todo">
+              {next.map((c) => (
+                <li key={c.event.id}>
+                  <Link href={`${base}/evenimente/${c.event.id}`}>
+                    <strong>{c.event.title}</strong>
+                    <span className="adm-muted adm-small">
+                      {[
+                        `${fmtDayShort(c.event.date)}${c.event.startTime ? `, ${c.event.startTime}` : ''}`,
+                        relativeDay(daysUntil(c.event.date, today)),
+                        c.event.crew.map((s) => names[s] || s).join(', ') || 'fără echipă',
+                      ].join(' · ')}
+                    </span>
+                  </Link>
+                  <span className={`adm-st adm-st--${c.status}`}>{EVENT_STATUS_LABEL[c.status]}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="adm-home__side">
           <section className="adm-card">
-            <h2 className="adm-h2">Ce urmează</h2>
-            {next.length === 0 ? (
-              <p className="adm-muted">
-                Niciun eveniment de acum încolo. Pui unul din <Link href={`${base}/calendar`}>Calendar</Link>.
-              </p>
+            <h2 className="adm-h2">Întâlniri</h2>
+            {meetings.length === 0 ? (
+              <p className="adm-muted">Nicio întâlnire în următoarele 7 zile.</p>
             ) : (
               <ul className="adm-todo">
-                {next.map((c) => (
-                  <li key={c.event.id}>
-                    <Link href={`${base}/evenimente/${c.event.id}`}>
-                      <strong>{c.event.title}</strong>
+                {meetings.map((c) => (
+                  <li key={c.lead.id}>
+                    <Link href={`${base}/evenimente/${c.event?.id}`}>
+                      <strong>{c.lead.name}</strong>
                       <span className="adm-muted adm-small">
-                        {[
-                          `${fmtDayShort(c.event.date)}${c.event.startTime ? `, ${c.event.startTime}` : ''}`,
-                          relativeDay(daysUntil(c.event.date, today)),
-                          c.event.crew.map((s) => names[s] || s).join(', ') || 'fără echipă',
-                        ].join(' · ')}
+                        {fmtDayShort(c.lead.meetingAt.slice(0, 10))}, {c.lead.meetingAt.slice(11, 16)}
                       </span>
                     </Link>
-                    <span className={`adm-st adm-st--${c.status}`}>{EVENT_STATUS_LABEL[c.status]}</span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
-
-          <div className="adm-home__side">
-            <section className="adm-card">
-              <h2 className="adm-h2">Întâlniri</h2>
-              {meetings.length === 0 ? (
-                <p className="adm-muted">Nicio întâlnire în următoarele 7 zile.</p>
-              ) : (
-                <ul className="adm-todo">
-                  {meetings.map((c) => (
-                    <li key={c.lead.id}>
-                      <Link href={`${base}/evenimente/${c.event?.id}`}>
-                        <strong>{c.lead.name}</strong>
-                        <span className="adm-muted adm-small">
-                          {fmtDayShort(c.lead.meetingAt.slice(0, 10))}, {c.lead.meetingAt.slice(11, 16)}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-            <section className="adm-card">
-              <h2 className="adm-h2">Cine nu poate</h2>
-              {away.length === 0 ? (
-                <p className="adm-muted">Toată lumea poate în următoarele 30 de zile.</p>
-              ) : (
-                <ul className="adm-todo">
-                  {away.map((p) => (
-                    <li key={p.slug + p.from}>
-                      <Link href={`${base}/calendar?vedere=luna&zi=${p.from}`}>
-                        <strong>{names[p.slug]}</strong>
-                        <span className="adm-muted adm-small">
-                          {fmtDayShort(p.from)}
-                          {p.to !== p.from && ` - ${fmtDayShort(p.to)}`}
-                          {p.note && ` · ${p.note}`}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
+          <section className="adm-card">
+            <h2 className="adm-h2">Cine nu poate</h2>
+            {away.length === 0 ? (
+              <p className="adm-muted">Toată lumea poate în următoarele 30 de zile.</p>
+            ) : (
+              <ul className="adm-todo">
+                {away.map((p) => (
+                  <li key={p.slug + p.from}>
+                    <Link href={`${base}/calendar?vedere=luna&zi=${p.from}`}>
+                      <strong>{names[p.slug]}</strong>
+                      <span className="adm-muted adm-small">
+                        {fmtDayShort(p.from)}
+                        {p.to !== p.from && ` - ${fmtDayShort(p.to)}`}
+                        {p.note && ` · ${p.note}`}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

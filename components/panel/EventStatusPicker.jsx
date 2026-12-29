@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtEur, ADVANCE_PERCENT } from '@/lib/money';
-import { ConfirmProvider, useConfirm } from './schedule/Confirm';
+import { useConfirm } from './Confirm';
+import { hasUnsaved } from './UnsavedGuard';
+import { api } from '@/lib/api';
 
 const OPTIONS = [
   ['neconfirmat', 'Neconfirmat'],
@@ -14,16 +16,10 @@ const OPTIONS = [
 
 // Statusul evenimentului: neconfirmat (până se confirmă), confirmat, terminat (singur, după dată), anulat.
 // Se salvează pe loc. Dacă are o ofertă salvată (`offer`), „Confirmat” face și contractul, deci întreabă înainte.
+// Cu oferta începută și nesalvată nu confirmă: ar ieși un eveniment fără contract.
+// Cu contract (`contract`: codul lui), „Anulat” îl anulează și pe el, deci întreabă și atunci.
 // `compact`: o listă mică colorată, pentru rândurile din Evenimente. Altfel butoane, pe fișă.
-export default function EventStatusPicker(props) {
-  return (
-    <ConfirmProvider>
-      <Picker {...props} />
-    </ConfirmProvider>
-  );
-}
-
-function Picker({ eventId, status, offer = null, compact = false }) {
+export default function EventStatusPicker({ eventId, title = '', status, offer = null, contract = '', compact = false }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [value, setValue] = useState(status);
@@ -35,47 +31,69 @@ function Picker({ eventId, status, offer = null, compact = false }) {
     setValue(status);
   }
 
-  async function change(next) {
-    if (next === value) return;
+  function ask(next) {
+    if (next === 'confirmat' && !compact && hasUnsaved('oferta')) {
+      return confirm({
+        title: 'Salvează întâi ce ai schimbat',
+        body: <p>Contractul se face din oferta salvată, deci schimbările de acum n-ar intra în el.</p>,
+        confirmLabel: 'Am înțeles',
+      }).then(() => false);
+    }
     if (next === 'confirmat' && offer) {
-      const yes = await confirm({
+      return confirm({
         title: 'Confirmi evenimentul?',
         body: (
           <p>
-            Oferta de {fmtEur(offer.total)} devine contract, cu avans de {ADVANCE_PERCENT}% ({fmtEur(offer.advance)}). După asta nu se mai poate schimba.
+            Din oferta de {fmtEur(offer.total)} se face contractul, cu avans de {ADVANCE_PERCENT}% ({fmtEur(offer.advance)}). Oferta o mai poți schimba până când contractul e semnat sau avansul e încasat.
           </p>
         ),
-        confirmLabel: 'Confirmă',
+        confirmLabel: 'Confirmă și fă contractul',
         cancelLabel: 'Renunță',
       });
-      if (!yes) return;
     }
+    if (next === 'anulat' && contract) {
+      return confirm({
+        title: `Anulezi ${title ? `„${title}”` : 'evenimentul'}?`,
+        body: <p>Se anulează și contractul {contract}. Dacă se reia, schimbi statusul înapoi și revine și contractul.</p>,
+        confirmLabel: 'Anulează evenimentul',
+        cancelLabel: 'Îl las așa',
+        danger: true,
+      });
+    }
+    return true;
+  }
+
+  async function change(next) {
+    if (next === value || !(await ask(next))) return;
     const before = value;
     setValue(next);
     setState({ busy: true, error: '', ok: '' });
-    const res = await fetch(`/api/boss/events/${eventId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    const j = await api(`/api/boss/events/${eventId}`, 'PATCH', { status: next });
+    if (j.error) {
       setValue(before);
-      return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
+      return setState({ busy: false, error: j.error, ok: '' });
     }
     setState({ busy: false, error: '', ok: j.contract ? `Contractul ${j.contract} e gata.` : '' });
     router.refresh();
   }
 
-  const note = (state.error || state.ok) && <em className={`adm-small ${state.error ? 'adm-error' : 'adm-ok'}`}>{state.error || state.ok}</em>;
+  const note = (
+    <em className={`adm-small ${state.error ? 'adm-error' : 'adm-ok'}`} role="status">
+      {state.error || state.ok}
+    </em>
+  );
 
   if (compact) {
     return (
       <span className="adm-evstatus">
-        <select className={`adm-stselect adm-st--${value}`} value={value} disabled={state.busy} onChange={(e) => change(e.target.value)} aria-label="Status">
+        <select className={`adm-stselect adm-st--${value}`} value={value} disabled={state.busy} onChange={(e) => change(e.target.value)} aria-label={`Status: ${title}`}>
           {OPTIONS.map(([k, l]) => (
             <option key={k} value={k}>
               {l}
             </option>
           ))}
         </select>
-        {note}
+        {(state.error || state.ok) && note}
       </span>
     );
   }
@@ -88,7 +106,7 @@ function Picker({ eventId, status, offer = null, compact = false }) {
           </button>
         ))}
       </div>
-      {note}
+      {(state.error || state.ok) && note}
     </div>
   );
 }

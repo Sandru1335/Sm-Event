@@ -21,7 +21,8 @@ const ITEMS = [
   { path: '/calendar', label: 'Calendar', icon: 'calendar' },
   { path: '/depozit', label: 'Depozit', icon: 'depozit' },
   { path: '/bani', label: 'Bani', icon: 'bani', also: ['/cheltuieli'], boss: true },
-  { path: '/setari', label: 'Setări', icon: 'setari', also: ['/pachete', '/site', '/membri'] },
+  // Pe telefon Setările stau sub cont, sus: jos rămân cel mult cinci.
+  { path: '/pachete', label: 'Setări', icon: 'setari', also: ['/setari', '/site', '/membri'], wide: true },
 ];
 
 export default function PanelNav({ zone }) {
@@ -30,15 +31,14 @@ export default function PanelNav({ zone }) {
   const under = (p) => path === base + p || path.startsWith(`${base + p}/`);
   const items = ITEMS.filter((i) => zone === 'boss' || !i.boss).map((i) => ({
     ...i,
-    // Echipa n-are Setări → General: începe cu Pachete.
-    href: base + (i.path === '/setari' && zone !== 'boss' ? '/pachete' : i.path),
+    href: base + i.path,
     active: i.path ? [i.path, ...(i.also || [])].some(under) : path === base,
   }));
 
   return (
     <nav className="adm-nav" aria-label="Meniu">
-      {items.map(({ href, label, icon, active }) => (
-        <Link key={href} href={href} className="adm-nav__item" aria-current={active ? 'page' : undefined}>
+      {items.map(({ href, label, icon, active, wide }) => (
+        <Link key={href} href={href} className={`adm-nav__item${wide ? ' adm-wide' : ''}`} aria-current={active ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d={ICONS[icon]} />
           </svg>

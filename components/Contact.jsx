@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, MQ } from '@/lib/gsap';
 import { meet } from '@/lib/content';
+import { api } from '@/lib/api';
+import { checkPhone } from '@/lib/phone';
 
 // Scopul paginii: „Hai să ne cunoaștem”. Singura secțiune luminoasă de pe site.
 // La scroll lumina se aprinde din centru și umple secțiunea, apoi titlul și câmpurile urcă pe rând.
@@ -17,13 +19,14 @@ export default function Contact() {
     mm.add(
       MQ.motion,
       () => {
-        // Lumina și culoarea textului merg împreună: cât e întuneric, textul e deschis.
-        gsap
-          .timeline({ scrollTrigger: { trigger: root.current, start: 'top 85%', end: 'top 15%', scrub: 0.6 } })
-          .fromTo('.meet__light', { clipPath: 'circle(6% at 50% 55%)' }, { clipPath: 'circle(75% at 50% 55%)', ease: 'none' }, 0)
-          .fromTo(root.current, { '--meet-ink': '#f3f1fa' }, { '--meet-ink': '#14060a', ease: 'power2.in' }, 0);
+        // Lumina umple secțiunea până urcă titlul, ca textul închis să nu stea nicio clipă pe negru.
+        gsap.fromTo(
+          '.meet__light',
+          { clipPath: 'circle(6% at 50% 55%)' },
+          { clipPath: 'circle(90% at 50% 55%)', ease: 'none', scrollTrigger: { trigger: root.current, start: 'top 90%', end: 'top 38%', scrub: 0.4 } }
+        );
         gsap.from('.meet__word', {
-          yPercent: 110,
+          yPercent: 140,
           duration: 1,
           ease: 'expo.out',
           stagger: 0.08,
@@ -46,23 +49,22 @@ export default function Contact() {
 
   async function onSubmit(e) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const phone = checkPhone(form.phone.value, { required: true });
+    if (phone.error) {
+      setError(phone.error);
+      setState('error');
+      return form.phone.focus();
+    }
     setState('sending');
     setError('');
-    const form = e.currentTarget;
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || 'Mesajul nu a putut fi trimis.');
-      setState('sent');
-      form.reset();
-    } catch (err) {
-      setError(`${err.message} Încearcă din nou peste câteva minute.`);
-      setState('error');
+    const r = await api('/api/contact', 'POST', Object.fromEntries(new FormData(form)));
+    if (r.error) {
+      setError(r.error);
+      return setState('error');
     }
+    setState('sent');
+    form.reset();
   }
 
   const words = meet.heading.split(' ');

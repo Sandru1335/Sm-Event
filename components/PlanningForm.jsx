@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { Q_SECTIONS } from '@/lib/questionnaire';
+import { api } from '@/lib/api';
 import PlanEditor, { toDraft, fromDraft } from './PlanEditor';
 import PlanView from './PlanView';
+import { useUnsaved } from './panel/UnsavedGuard';
 
 const fmtSaved = (iso) =>
   new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' }).format(new Date(iso));
@@ -15,8 +17,13 @@ export default function PlanningForm({ token, plan, answers: initialAnswers, sav
   const [answers, setAnswers] = useState(initialAnswers || {});
   const [savedAt, setSavedAt] = useState(initialSaved || '');
   const [state, setState] = useState({ busy: false, error: '', ok: false });
+  const [dirty, setDirty] = useState(false);
+  useUnsaved(dirty);
 
-  const touch = () => setState((s) => ({ ...s, ok: false }));
+  const touch = () => {
+    setDirty(true);
+    setState((s) => ({ ...s, ok: false }));
+  };
   const set = (key) => (e) => {
     setAnswers((a) => ({ ...a, [key]: e.target.value }));
     touch();
@@ -25,18 +32,13 @@ export default function PlanningForm({ token, plan, answers: initialAnswers, sav
   async function onSubmit(e) {
     e.preventDefault();
     setState({ busy: true, error: '', ok: false });
-    try {
-      const body = planLocked ? { answers } : { answers, plan: fromDraft(draft) };
-      const res = await fetch(`/api/chestionar/${token}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error || 'Nu s-a putut salva.');
-      setAnswers(j.event.answers);
-      if (!planLocked) setDraft(toDraft(j.event.plan));
-      setSavedAt(j.event.qSavedAt);
-      setState({ busy: false, error: '', ok: true });
-    } catch (err) {
-      setState({ busy: false, error: err.message, ok: false });
-    }
+    const j = await api(`/api/chestionar/${token}`, 'POST', planLocked ? { answers } : { answers, plan: fromDraft(draft) });
+    if (j.error) return setState({ busy: false, error: j.error, ok: false });
+    setAnswers(j.event.answers);
+    if (!planLocked) setDraft(toDraft(j.event.plan));
+    setSavedAt(j.event.qSavedAt);
+    setDirty(false);
+    setState({ busy: false, error: '', ok: true });
   }
 
   return (
@@ -79,12 +81,12 @@ export default function PlanningForm({ token, plan, answers: initialAnswers, sav
 
       {open && (
         <div className="quest__save">
+          <p role="status" aria-live="polite" className={`quest__status${state.error ? ' is-bad' : state.ok ? ' is-ok' : ''}`}>
+            {state.error || (state.ok ? 'Salvat. Poți reveni oricând.' : dirty ? 'Nesalvat' : savedAt ? `Salvat pe ${fmtSaved(savedAt)}` : '')}
+          </p>
           <button className="btn" type="submit" disabled={state.busy}>
             {state.busy ? 'Se salvează…' : 'Salvează'}
           </button>
-          <p role="status" aria-live="polite" className={state.error ? 'quest__error' : 'quest__ok'}>
-            {state.error || (state.ok ? 'Salvat. Mulțumim! Poți reveni oricând să schimbi ceva.' : savedAt ? `Ultima salvare: ${fmtSaved(savedAt)}.` : '')}
-          </p>
         </div>
       )}
     </form>

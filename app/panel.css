@@ -16,18 +16,24 @@
   --st-anulat: #ff5d5d;
   --st-terminat: #9a97ae;
   --pad: clamp(16px, 2.2vw, 36px);
+  --cardpad: clamp(16px, 1.5vw, 24px);
+  --tap: 40px;
+  --navh: 0px; /* cât ocupă meniul de jos, pe telefon */
   --r: 12px;
   --z-bar: 20;
   --z-list: 30;
   --z-pop: 60;
   --z-toast: 70;
-  --z-confirm: 90;
   min-height: 100vh;
+  color-scheme: dark; /* bifele, datele și listele browserului, pe închis */
   font-size: 0.9375rem;
   line-height: 1.45;
 }
-.adm a {
-  color: inherit;
+/* Apare doar pe ecranele late. */
+@media (max-width: 999px) {
+  .adm .adm-wide {
+    display: none;
+  }
 }
 .adm-muted {
   color: var(--soft);
@@ -62,6 +68,7 @@ ul.adm-warn {
 .adm-lead {
   margin-bottom: 1.25rem;
   max-width: 75ch;
+  text-wrap: pretty;
 }
 .adm-note {
   margin-top: 1.5rem;
@@ -71,6 +78,7 @@ ul.adm-warn {
 .adm-title {
   font: 900 2rem/1.05 var(--display);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .adm-h2 {
   margin-bottom: 0.9rem;
@@ -133,19 +141,19 @@ ul.adm-warn {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin: -2px 0 0 -8px;
+  width: 44px;
+  height: 44px;
+  margin: -4px 0 0 -10px;
   border-radius: 50%;
-  color: var(--soft) !important;
+  color: var(--soft);
 }
 .adm-back:hover {
   background: var(--hover);
-  color: var(--paper) !important;
+  color: var(--paper);
 }
 .adm-card {
   min-width: 0;
-  padding: clamp(16px, 1.5vw, 24px);
+  padding: var(--cardpad);
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--surface);
@@ -159,12 +167,10 @@ ul.adm-warn {
   align-content: start;
   gap: 1.25rem;
 }
-.adm-headform,
-.adm-stats {
+.adm-headform {
   margin-bottom: 1.25rem;
 }
-.adm-split,
-.adm-cards {
+.adm-split {
   display: grid;
   min-width: 0;
   align-items: start;
@@ -173,10 +179,6 @@ ul.adm-warn {
 .adm-split > *,
 .adm-home > * {
   min-width: 0;
-}
-.adm-split + .adm-card,
-.adm-card + .adm-card:not(.adm-stack > *):not(.adm-split > *):not(.adm-home > *):not(.adm-home__side > *):not(.adm-cards > *) {
-  margin-top: 1.25rem;
 }
 .adm-card + p {
   margin-top: 1rem;
@@ -187,22 +189,6 @@ ul.adm-warn {
   }
   .adm-split--main {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-}
-/* Setări → General: cardurile curg pe două coloane, fără goluri între ele. */
-@media (min-width: 1200px) {
-  .adm-cards {
-    display: block;
-    columns: 2;
-    column-gap: 1.25rem;
-  }
-  .adm-cards > *,
-  .adm-cards > .adm-stack > * {
-    break-inside: avoid;
-    margin: 0 0 1.25rem;
-  }
-  .adm-cards > .adm-stack {
-    display: contents;
   }
 }
 .adm-row {
@@ -218,7 +204,83 @@ ul.adm-warn {
   margin-top: 1.25rem;
 }
 .adm-grow {
-  flex: 1 1 280px;
+  flex: 1 1 220px;
+}
+/* Un câmp și butonul lui, pe un rând. */
+.adm-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.adm-inline .adm-link {
+  min-height: var(--tap);
+}
+.adm-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 560px;
+}
+/* Ce se deschide la cerere: restul unei liste, registrul. */
+.adm-more > summary {
+  display: flex;
+  min-height: var(--tap);
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--soft);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.adm-more > summary::-webkit-details-marker {
+  display: none;
+}
+.adm-more > summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.adm-more[open] > summary::before {
+  transform: rotate(45deg);
+}
+.adm-more > summary:hover {
+  color: var(--paper);
+}
+.adm-card.adm-more {
+  padding-block: 0.75rem;
+}
+/* Locul conținutului cât se citește pagina. */
+.adm-skel {
+  display: block;
+  border-radius: var(--r);
+  background: var(--surface);
+  animation: skel 1.1s ease-in-out 0.15s infinite alternate;
+}
+.adm-skel--title {
+  width: 190px;
+  height: 34px;
+  margin: 5px 0 27px;
+}
+.adm-skel--bar {
+  width: min(100%, 520px);
+  height: 38px;
+  margin-bottom: 1.25rem;
+}
+.adm-skel--block {
+  height: min(420px, 55vh);
+}
+.adm-skel--fill {
+  flex: 1;
+}
+@keyframes skel {
+  to {
+    background: var(--raised);
+  }
 }
 .adm-scroll,
 .adm-tablewrap {
@@ -236,32 +298,6 @@ ul.adm-warn {
 }
 .adm-evbar .adm-status {
   padding-bottom: 8px;
-}
-.adm-tabline {
-  display: flex;
-  min-width: 0;
-  gap: 1.5rem;
-  margin-bottom: -1px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.adm-tabline::-webkit-scrollbar {
-  display: none;
-}
-.adm-tabline a {
-  flex: none;
-  padding: 0.75rem 0 0.7rem;
-  border-bottom: 2px solid transparent;
-  color: var(--soft);
-  font-weight: 600;
-  text-decoration: none;
-}
-.adm-tabline a:hover {
-  color: var(--paper);
-}
-.adm-tabline a[aria-current='page'] {
-  border-bottom-color: var(--signal);
-  color: var(--paper);
 }
 @media (max-width: 899px) {
   .adm-evbar {
@@ -294,6 +330,16 @@ ul.adm-warn {
   margin-left: auto;
   justify-content: flex-end;
 }
+/* La formularele lungi, Salvează rămâne la vedere. */
+.adm-foot--stick {
+  position: sticky;
+  bottom: var(--navh);
+  z-index: 5;
+  margin: 1.25rem calc(-1 * var(--cardpad)) calc(-1 * var(--cardpad));
+  padding: 0.75rem var(--cardpad);
+  border-radius: 0 0 var(--r) var(--r);
+  background: var(--surface);
+}
 .adm-foot__msg {
   font-size: 0.8125rem;
 }
@@ -316,12 +362,66 @@ ul.adm-warn {
   /* Fără backdrop-filter: ar face din bară cadrul meniului fix de jos, iar meniul ar urca sus. */
   background: #000;
 }
-.adm-bar__user {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.adm-user {
+  position: relative;
+}
+.adm-user__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--paper);
+  font: 650 0.875rem/1 var(--body);
+  cursor: pointer;
+}
+.adm-user__btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(243, 241, 250, 0.13);
+}
+.adm-user__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: none;
+  min-width: 190px;
+  padding: 0.4rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--raised);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+.adm-user__list.is-open {
+  display: grid;
+}
+.adm-user__name {
+  padding: 0.5rem 0.75rem 0.35rem;
   color: var(--soft);
   font-size: 0.8125rem;
+}
+.adm-user__item {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.adm-user__item:hover {
+  background: var(--hover);
 }
 .adm-nav {
   position: fixed;
@@ -344,21 +444,23 @@ ul.adm-warn {
   gap: 2px;
   padding: 4px 2px;
   border-radius: 10px;
-  color: var(--soft) !important;
+  color: var(--soft);
   font-size: 0.6875rem;
   text-decoration: none;
 }
 .adm-nav__item[aria-current='page'] {
-  color: var(--paper) !important;
+  color: var(--paper);
 }
 .adm-nav__item[aria-current='page'] svg {
   color: var(--signal);
 }
 .adm:has(.adm-nav) {
-  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  --navh: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: var(--navh);
 }
 @media (min-width: 1000px) {
   .adm:has(.adm-nav) {
+    --navh: 0px;
     padding: 0 0 0 208px;
   }
   .adm-bar {
@@ -378,7 +480,8 @@ ul.adm-warn {
   }
   .adm-bar .adm-brand {
     padding: 0 10px;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
+    white-space: nowrap;
   }
   .adm-nav {
     position: static;
@@ -401,22 +504,51 @@ ul.adm-warn {
   }
   .adm-nav__item:hover {
     background: var(--hover);
-    color: var(--paper) !important;
+    color: var(--paper);
   }
   .adm-nav__item[aria-current='page'] {
     background: rgba(243, 241, 250, 0.1);
   }
-  .adm-bar__user {
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
+  /* Pe calculator, contul stă deschis, jos, sub meniu. */
+  .adm-user {
     margin-top: auto;
+  }
+  .adm-user__btn,
+  .adm-user__item--sm {
+    display: none;
+  }
+  .adm-user__list,
+  .adm-user__list.is-open {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .adm-user__name {
+    flex-basis: 100%;
+    padding: 0 10px 0.15rem;
+    color: var(--paper);
+    font-weight: 600;
+  }
+  .adm-user__item {
+    min-height: 32px;
     padding: 0 10px;
+    color: var(--soft);
+    font-size: 0.8125rem;
+  }
+  .adm-user__item:hover {
+    color: var(--paper);
   }
 }
 
 /* ── Butoane ── */
 .adm .btn--small {
-  min-height: 40px;
+  gap: 0.3em;
+  min-height: var(--tap);
   padding: 0 1.1em;
   font-size: 0.875rem;
 }
@@ -438,6 +570,7 @@ ul.adm-warn {
   outline-offset: 2px;
 }
 .adm-link {
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
@@ -450,6 +583,11 @@ ul.adm-warn {
 .adm-link:hover {
   color: var(--paper);
 }
+@media (pointer: coarse) {
+  .adm-link {
+    min-height: var(--tap);
+  }
+}
 .adm-link:disabled {
   opacity: 0.5;
   cursor: default;
@@ -459,9 +597,10 @@ ul.adm-warn {
 }
 .adm-x {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--tap);
+  height: var(--tap);
   border: 0;
   border-radius: 50%;
   background: none;
@@ -477,7 +616,7 @@ ul.adm-warn {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  min-height: 36px;
+  min-height: max(36px, var(--tap) - 4px);
   padding: 0 0.85rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -533,6 +672,11 @@ ul.adm-warn {
 .adm-search {
   width: min(100%, 340px);
 }
+@media (max-width: 767px) {
+  .adm-search {
+    width: 100%;
+  }
+}
 .adm-tag {
   display: inline-block;
   padding: 0.15rem 0.55rem;
@@ -540,10 +684,6 @@ ul.adm-warn {
   background: var(--hover);
   color: var(--soft);
   font-size: 0.75rem;
-}
-.adm-tag--ok {
-  background: rgba(127, 224, 163, 0.13);
-  color: var(--good);
 }
 .adm-tag--off {
   background: rgba(255, 93, 93, 0.15);
@@ -570,29 +710,36 @@ ul.adm-warn {
 .adm .field input,
 .adm .field select,
 .adm .field textarea,
-.adm-gear select,
 .adm-gear input:not([type='checkbox']),
-.adm-sitemembers input,
-.adm-members__add input,
 .adm-tpl input,
 .adm .plan__name,
 .adm .plan__time {
-  width: 100%;
-  min-width: 0;
   min-height: 42px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--edge);
   border-radius: 9px;
+  font-size: 0.9375rem;
+}
+/* Câmpurile din tabele și liste, care nu stau într-un .field. */
+.adm-gear input:not([type='checkbox']),
+.adm-tpl input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--edge);
   background-color: rgba(243, 241, 250, 0.03);
   color: var(--paper);
-  font: 400 0.9375rem/1.4 var(--body);
-  color-scheme: dark;
+  font-family: var(--body);
+  line-height: 1.4;
+}
+.adm-gear input:focus,
+.adm-tpl input:focus {
+  border-color: var(--paper);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--paper);
 }
 .adm .field textarea {
   min-height: 0;
 }
-.adm .field select,
-.adm-gear select {
+.adm .field select {
   padding-right: 2rem;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4b1c4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -606,30 +753,8 @@ ul.adm-warn {
   background: var(--raised);
   color: var(--paper);
 }
-.adm .field input:hover,
-.adm .field select:hover,
-.adm .field textarea:hover {
-  border-color: rgba(243, 241, 250, 0.32);
-}
-.adm .field input:focus,
-.adm .field select:focus,
-.adm .field textarea:focus,
-.adm-gear select:focus,
-.adm-gear input:focus,
-.adm-sitemembers input:focus,
-.adm-members__add input:focus,
-.adm-tpl input:focus,
-.adm .plan__name:focus,
-.adm .plan__time:focus {
-  border-color: var(--paper);
-  outline: none;
-  box-shadow: none;
-}
 .adm .field input[aria-invalid='true'] {
   border-color: var(--bad);
-}
-.adm .field ::placeholder {
-  color: #8f8ca3;
 }
 .adm-fields {
   display: grid;
@@ -640,17 +765,36 @@ ul.adm-warn {
 .adm-fields .field--all {
   grid-column: 1 / -1;
 }
+/* Pe telefon Safari mărește pagina dacă scrisul din câmp e sub 16px, iar degetul are nevoie de 44px. */
+@media (pointer: coarse) {
+  .adm {
+    --tap: 44px;
+  }
+  .adm .field input,
+  .adm .field select,
+  .adm .field textarea,
+  .adm-gear input:not([type='checkbox']),
+  .adm-tpl input,
+  .adm .plan__name,
+  .adm .plan__time {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+}
 @media (min-width: 720px) {
   .adm-fields .field--2 {
     grid-column: span 2;
   }
 }
-/* Eveniment nou pe telefon: data lângă oră, numele lângă telefon. */
+/* Evenimentul pe telefon: data lângă oră, numele lângă telefon, restul pe tot rândul. */
 @media (max-width: 640px) {
-  .adm-newev .adm-fields {
+  .adm-newev .adm-fields,
+  .adm-details .adm-fields {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.9rem 0.7rem;
   }
-  .adm-newev .adm-fields > div.field {
+  .adm-newev .adm-fields > div.field,
+  .adm-details .field:not(.field--half) {
     grid-column: 1 / -1;
   }
 }
@@ -691,16 +835,24 @@ ul.adm-warn {
 .adm-check {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 32px;
+  gap: 0.65rem;
+  min-height: calc(var(--tap) - 4px);
   cursor: pointer;
 }
 .adm input[type='checkbox'] {
   flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.2rem;
+  height: 1.2rem;
   min-height: 0;
   accent-color: var(--signal);
+}
+/* O bifă fără text lângă ea: se apasă toată celula. */
+.adm-hit {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  cursor: pointer;
 }
 .adm-count {
   float: right;
@@ -739,7 +891,7 @@ ul.adm-warn {
 }
 .adm-seg__opt {
   flex: 1;
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0 0.85rem;
   border: 0;
   border-left: 1px solid var(--line);
@@ -786,7 +938,7 @@ ul.adm-warn {
   gap: 0.2rem;
 }
 .adm-stselect {
-  min-height: 34px;
+  min-height: calc(var(--tap) - 6px);
   padding: 0 1.7rem 0 0.75rem;
   border: 0;
   border-radius: 999px;
@@ -800,6 +952,11 @@ ul.adm-warn {
 }
 .adm-stselect:hover {
   background-color: color-mix(in srgb, var(--st) 28%, transparent);
+}
+@media (pointer: coarse) {
+  .adm-stselect {
+    min-height: var(--tap);
+  }
 }
 
 /* ── Liste și tabele ── */
@@ -818,6 +975,53 @@ ul.adm-warn {
   gap: 0.25rem 1rem;
   padding: 0.6rem 0;
   border-top: 1px solid var(--line);
+}
+.adm-list > li > .adm-x {
+  margin: -0.5rem -0.6rem -0.5rem 0;
+}
+.adm-list--x li {
+  align-items: center;
+  padding: 0.25rem 0;
+}
+.adm-list--x .adm-x {
+  margin: 0 -0.6rem 0 0.25rem;
+}
+.adm-list--x li > :last-child:not(.adm-x) {
+  display: inline-flex;
+  align-items: center;
+}
+/* Tot rândul se apasă, nu doar numele. */
+.adm-list__link {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+  margin: -0.6rem 0;
+  padding: 0.6rem 0;
+  text-decoration: none;
+}
+.adm-list--x .adm-list__link {
+  margin: 0;
+  padding: 0.35rem 0;
+}
+.adm-list__link strong {
+  font-weight: 600;
+}
+.adm-list__go {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  justify-self: end;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.adm-list__link:hover .adm-list__go {
+  color: var(--paper);
+}
+.adm-list__link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .adm-list li:first-child,
 .adm-todo li:first-child {
@@ -877,6 +1081,9 @@ ul.adm-warn {
 .adm-evtable__group + tr td {
   border-top: 0;
 }
+.adm-evtable__title {
+  min-width: 13rem;
+}
 .adm-evtable__title a {
   font-weight: 650;
   text-decoration: none;
@@ -895,10 +1102,76 @@ ul.adm-warn {
   border-top: 1px solid var(--edge);
   font-weight: 700;
 }
-.adm-evtable .adm-num {
+.adm-evtable .adm-num,
+.adm-table .adm-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+/* Evenimentele pe telefon: titlul, sub el data și echipa, iar statusul în dreapta. Tot rândul deschide fișa. */
+@media (max-width: 767px) {
+  .adm-evtable--events,
+  .adm-evtable--events tbody,
+  .adm-evtable--events .adm-evtable__group,
+  .adm-evtable--events .adm-evtable__group th {
+    display: block;
+  }
+  .adm-evtable--events thead {
+    display: none;
+  }
+  .adm-evtable--events tbody tr:not(.adm-evtable__group) {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 0.6rem;
+    padding: 0.7rem 0.75rem 0.7rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .adm-evtable--events tbody:first-of-type tr:first-child,
+  .adm-evtable--events .adm-evtable__group + tr {
+    border-top: 0;
+  }
+  .adm-evtable--events tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .adm-evtable--events tr:hover td {
+    background: none;
+  }
+  .adm-evtable--events .adm-evtable__group th {
+    padding: 1.1rem 1rem 0.2rem;
+  }
+  .adm-evtable--events .adm-hide-sm,
+  .adm-evtable--events .adm-hide-md,
+  .adm-evtable--events .adm-evtable__when .adm-block {
+    display: none;
+  }
+  .adm-evtable__title {
+    min-width: 0;
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .adm-evtable--events .adm-evtable__title a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .adm-evtable__when,
+  .adm-evtable__crew {
+    grid-row: 2;
+    overflow: hidden;
+    color: var(--soft);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .adm-evtable__status {
+    position: relative;
+    z-index: 1;
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
 }
 .adm-clip {
   max-width: 24rem;
@@ -956,15 +1229,11 @@ ul.adm-warn {
   text-align: right;
   white-space: nowrap;
 }
-.adm-table--contracts {
-  min-width: 760px;
-}
 .adm-table--contracts tr.is-off td {
   color: var(--soft);
   text-decoration: line-through;
 }
 .adm-fin {
-  min-width: 620px;
   font-variant-numeric: tabular-nums;
 }
 .adm-fin th,
@@ -980,9 +1249,6 @@ ul.adm-warn {
 .adm-fin td:first-child {
   text-align: left;
   white-space: normal;
-}
-.adm-fin--list {
-  min-width: 0;
 }
 .adm-fin tfoot td {
   border-top: 1px solid rgba(243, 241, 250, 0.35);
@@ -1050,6 +1316,9 @@ ul.adm-warn {
 .adm-details .adm-foot {
   margin-top: 0;
 }
+.adm-details .adm-foot--stick {
+  margin-top: 0;
+}
 @media (min-width: 1200px) {
   .adm-details {
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
@@ -1093,6 +1362,9 @@ ul.adm-warn {
 .adm-offer__top .adm-h2 {
   margin: 0;
 }
+.adm-offer__top > strong {
+  font-variant-numeric: tabular-nums;
+}
 .adm-offer .adm-offer__top {
   margin: 0;
 }
@@ -1101,40 +1373,73 @@ ul.adm-warn {
 }
 .adm-lines {
   display: grid;
-  gap: 0.75rem;
-  list-style: none;
+  gap: 0.5rem;
 }
-.adm-line {
+/* Pe telefon: numele, descrierea, apoi bucăți × preț = total. */
+.adm .adm-line {
   display: grid;
-  grid-template-columns: 4.5rem 1fr auto 36px;
+  grid-template-columns: 5rem minmax(0, 8rem) minmax(0, 1fr) auto;
   align-items: end;
-  gap: 0.5rem 0.75rem;
-  padding-bottom: 0.75rem;
+  gap: 0.5rem 0.6rem;
+  padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--line);
 }
-.adm-line__name,
+.adm .adm-line--head {
+  display: none;
+}
+.adm-line__name {
+  grid-column: 1 / 4;
+  font-weight: 600 !important;
+}
+.adm-line__x {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: center;
+}
 .adm-line__desc {
   grid-column: 1 / -1;
 }
+.adm .adm-line .adm-line__desc {
+  min-height: 42px;
+  overflow: hidden;
+  resize: none;
+}
 .adm-line__total {
-  align-self: center;
-  padding-top: 1.1rem;
+  grid-column: 3 / -1;
+  align-self: end;
+  padding: 0.65rem 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.adm-line .adm-x {
-  margin-bottom: 3px;
-}
+/* Pe calculator, ca un tabel: capul de tabel o dată, nu etichete pe fiecare rând. */
 @media (min-width: 720px) {
-  .adm-line {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 4.5rem 6.5rem 5.5rem 36px;
-    padding-bottom: 0;
-    border-bottom: 0;
+  .adm .adm-line,
+  .adm .adm-line--head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.7fr) 4.25rem 6.25rem 5.5rem var(--tap);
+    align-items: start;
+    padding: 0;
+    border: 0;
+  }
+  .adm-line--head {
+    color: var(--soft);
+    font-size: 0.8125rem;
   }
   .adm-line__name,
-  .adm-line__desc {
+  .adm-line__desc,
+  .adm-line__total,
+  .adm-line__x {
     grid-column: auto;
+    grid-row: auto;
+    align-self: start;
+  }
+  .adm-line--head .adm-line__total {
+    padding: 0;
+  }
+  .adm-line label > span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 .adm-totals {
@@ -1171,15 +1476,11 @@ ul.adm-warn {
 }
 .adm-answers {
   display: grid;
-  gap: 1.25rem;
-  margin-top: 1rem;
-}
-.adm-answers dl {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
 }
-.adm-answers dl > div.is-long {
+.adm-answers > .is-long {
   grid-column: 1 / -1;
 }
 .adm-answers dd {
@@ -1187,14 +1488,11 @@ ul.adm-warn {
   overflow-wrap: anywhere;
 }
 .adm-answers--compact {
-  gap: 0.8rem;
-  margin-top: 0.5rem;
-}
-.adm-answers--compact dl {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 0.4rem 1.25rem;
+  margin-top: 0.4rem;
 }
-.adm-answers--compact dl > div.is-long {
+.adm-answers--compact > .is-long {
   grid-column: span 2;
 }
 .adm-planedit {
@@ -1245,74 +1543,62 @@ ul.adm-warn {
 .adm-gear__addqty {
   width: 5rem;
 }
-.adm-pay td:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+/* Onorariile: cine, cât, plătit. La „Altcineva”, numele se scrie dedesubt. */
+.adm-fees {
+  display: grid;
+  gap: 0.5rem;
 }
-.adm-pay td:first-child > * {
-  flex: 1 1 9rem;
+.adm .adm-fee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem var(--tap) var(--tap);
+  align-items: center;
+  gap: 0.5rem;
 }
-.adm-pay td:nth-child(2),
-.adm-pay th:nth-child(2) {
-  width: 7rem;
+.adm-fee--head {
+  color: var(--soft);
+  font-size: 0.8125rem;
 }
-.adm-pay td {
-  vertical-align: top;
+.adm-fee--head span:nth-child(3) {
+  text-align: center;
 }
-.adm-prices .adm-pay__amount {
-  width: 7rem;
-  min-height: 36px;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--edge);
-  border-radius: 9px;
-  background: none;
-  color: inherit;
-  font: inherit;
+.adm-fee__who {
+  grid-column: 1 / -1;
+}
+.adm .field .adm-price {
+  width: 8rem;
+  margin-left: auto;
   text-align: right;
 }
-.adm-money__totals {
+.adm-moneybar dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 0.9rem 1.25rem;
 }
-.adm-money__totals dt {
+.adm-moneybar dt {
   color: var(--soft);
   font-size: 0.8125rem;
 }
-.adm-money__totals dd {
-  font: 900 1.5rem/1.2 var(--display);
+.adm-moneybar dd {
+  font: 900 1.6rem/1.2 var(--display);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.adm-moneybar p {
+  margin-top: 0.9rem;
+  max-width: 90ch;
+}
+@media (max-width: 640px) {
+  .adm-moneybar dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adm-moneybar dl > :last-child {
+    grid-column: 1 / -1;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
 }
 
 /* ── Bani ── */
-.adm-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-}
-.adm-stat {
-  display: grid;
-  align-content: start;
-  gap: 0.2rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-}
-.adm-stat__value {
-  font: 900 1.75rem/1.1 var(--display);
-  font-variant-numeric: tabular-nums;
-}
-.adm-stat__value--good {
-  color: var(--good);
-}
-.adm-stat__value--bad {
-  color: var(--bad);
-}
-.adm-stat__label {
-  font-weight: 600;
-}
 .adm-bars {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -1349,35 +1635,64 @@ ul.adm-warn {
 }
 
 /* ── Setări ── */
+/* Pachetele: un tabel de completat. Pe telefon, numele cu X, descrierea, prețul. */
 .adm-pkgs {
   display: grid;
-  gap: 0.9rem;
-  list-style: none;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
 }
-.adm-pkg__form {
+.adm-pkgs__cat {
+  font: 650 0.9375rem/1.3 var(--body);
+}
+.adm-pkgs > .adm-link {
+  justify-self: start;
+  min-height: var(--tap);
+}
+.adm .adm-pkg {
   display: grid;
-  align-items: end;
-  gap: 0.6rem 1rem;
+  grid-template-columns: minmax(0, 1fr) 3.5rem var(--tap);
+  gap: 0.4rem 0.5rem;
 }
-.adm-pkg__actions {
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+.adm-pkg input:nth-of-type(1) {
+  grid-column: 1 / 3;
+  font-weight: 600;
 }
-.adm-pkg__msg {
-  grid-column: 1 / -1;
+.adm-pkg .adm-x {
+  grid-column: 3;
+  grid-row: 1;
 }
-@media (min-width: 900px) {
-  .adm-pkg__form {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 9rem auto;
+.adm-pkg input:nth-of-type(3) {
+  grid-column: 2 / 4;
+}
+.adm .adm-pkg--head {
+  display: none;
+}
+@media (min-width: 720px) {
+  .adm .adm-pkg,
+  .adm .adm-pkg--head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 8rem var(--tap);
+    align-items: center;
+  }
+  .adm-pkg input:nth-of-type(n) {
+    grid-column: auto;
+    font-weight: 400;
+  }
+  .adm-pkg .adm-x {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .adm-pkg--head {
+    padding-bottom: 0.4rem;
+    color: var(--soft);
+    font-size: 0.8125rem;
   }
 }
-.adm-checks {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 0.75rem;
+@media (max-width: 719px) {
+  .adm-pkg + .adm-pkg {
+    margin-top: 0.75rem;
+  }
 }
 .adm-auto {
   list-style: none;
@@ -1386,11 +1701,21 @@ ul.adm-warn {
   display: grid;
   justify-items: start;
   gap: 0.5rem;
-  padding: 0.7rem 0;
+  padding: 0.6rem 0;
   border-top: 1px solid var(--line);
 }
 .adm-auto .field {
   width: 100%;
+}
+.adm-auto .adm-check {
+  align-items: flex-start;
+}
+.adm-auto .adm-check input {
+  margin-top: 0.1rem;
+}
+.adm-auto > li > :not(.adm-check) {
+  margin-left: 1.85rem;
+  max-width: calc(100% - 1.85rem);
 }
 .adm-tpl {
   display: grid;
@@ -1417,19 +1742,17 @@ ul.adm-warn {
 .adm-tpl .adm-tpl__limit input {
   width: 4.5rem;
 }
-.adm-sitemembers {
-  display: grid;
-  gap: 0.5rem;
-  list-style: none;
-}
-.adm-sitemembers li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.adm-sitemembers input,
-.adm-members__add input {
-  flex: 1;
+@media (max-width: 640px) {
+  .adm-tpl {
+    gap: 0.9rem;
+  }
+  .adm-tpl li {
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .adm-tpl li > input {
+    flex-basis: 100%;
+  }
 }
 .adm-media {
   display: grid;
@@ -1619,6 +1942,7 @@ ul.adm-warn {
 }
 .adm-doc__note {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .adm-doc__sign {
   display: grid;
@@ -1749,8 +2073,8 @@ ul.adm-warn {
 .sch-arrow {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: var(--tap);
+  height: var(--tap);
   border: 0;
   border-radius: 50%;
   background: none;
@@ -1763,7 +2087,7 @@ ul.adm-warn {
 }
 .sch-title {
   display: inline-flex;
-  min-height: 38px;
+  min-height: var(--tap);
   align-items: center;
   gap: 0.35rem;
   padding: 0 0.6rem;
@@ -1795,7 +2119,7 @@ ul.adm-warn {
   background: rgba(243, 241, 250, 0.07);
 }
 .sch-views button {
-  min-height: 34px;
+  min-height: calc(var(--tap) - 6px);
   padding: 0 0.85rem;
   border: 0;
   border-radius: 8px;
@@ -1829,7 +2153,7 @@ ul.adm-warn {
   flex: none;
   align-items: center;
   gap: 0.45rem;
-  min-height: 32px;
+  min-height: calc(var(--tap) - 8px);
   padding: 0 0.8rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1927,6 +2251,26 @@ ul.adm-warn {
   flex: 1;
   flex-direction: column;
 }
+/* Linia de sus: vin zilele cerute. */
+.sch-body.is-waiting::before {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 2px;
+  background: var(--signal);
+  content: '';
+  animation: sch-wait 0.9s ease-in-out 0.15s infinite alternate both;
+}
+@keyframes sch-wait {
+  from {
+    left: 0;
+  }
+  to {
+    left: 70%;
+  }
+}
 .sch-gridwrap {
   min-height: 0;
   flex: 1;
@@ -2016,8 +2360,9 @@ ul.adm-warn {
 .sch-cell.is-out {
   background: rgba(243, 241, 250, 0.02);
 }
-.sch-cell.is-out .sch-items {
-  opacity: 0.6;
+.sch-cell.is-out .sch-items,
+.sch-cell.is-out .sch-bands {
+  opacity: 0.75;
 }
 .sch-cell.is-sel {
   background: rgba(109, 76, 255, 0.28);
@@ -2061,7 +2406,8 @@ ul.adm-warn {
   min-width: 0;
   align-items: center;
   gap: 6px;
-  padding: 3px 6px;
+  min-height: 24px;
+  padding: 2px 6px;
   overflow: hidden;
   border: 0;
   border-radius: 6px;
@@ -2084,12 +2430,46 @@ ul.adm-warn {
 .sch-off {
   color: var(--soft);
 }
-.sch-off.is-mine {
-  color: var(--paper);
-}
 .sch-line.is-anulat .sch-name {
   opacity: 0.7;
   text-decoration: line-through;
+}
+/* „Nu poate”, o bandă hașurată peste zilele la rând. */
+.sch-bands {
+  display: grid;
+  flex: none;
+  gap: 2px;
+}
+.sch-band {
+  display: block;
+  min-width: 0;
+  height: 22px;
+  margin: 0 -4px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 0;
+  background: repeating-linear-gradient(-45deg, rgba(185, 182, 200, 0.16), rgba(185, 182, 200, 0.16) 4px, rgba(185, 182, 200, 0.06) 4px, rgba(185, 182, 200, 0.06) 9px);
+  color: #d6d3e3;
+  font: 500 0.75rem/22px var(--body);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sch-band.is-start {
+  margin-left: 0;
+  border-radius: 6px 0 0 6px;
+}
+.sch-band.is-end {
+  margin-right: 0;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+.sch-band.is-empty {
+  background: none;
+}
+.sch-band.is-mine {
+  background-color: rgba(157, 136, 255, 0.22);
 }
 .sch-line--meet {
   font-style: italic;
@@ -2124,18 +2504,20 @@ ul.adm-warn {
   .sch-cell {
     padding: 3px 2px;
   }
-  .sch-month button {
-    pointer-events: none;
-  }
   .sch-month .sch-line {
     width: auto;
     padding: 2px 3px;
   }
   .sch-month .sch-time,
-  .sch-month .sch-name,
-  .sch-month .sch-off,
-  .sch-month .sch-more {
+  .sch-month .sch-name {
     display: none;
+  }
+  .sch-band {
+    height: 5px;
+    margin: 0 -2px;
+    padding: 0;
+    color: transparent;
+    font-size: 0;
   }
   .sch-month .sch-items {
     flex-flow: row wrap;
@@ -2181,6 +2563,9 @@ ul.adm-warn {
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   animation: pop-in 0.14s ease-out;
 }
+.pop:focus {
+  outline: none;
+}
 .pop--sheet {
   inset: auto 8px calc(72px + env(safe-area-inset-bottom)) 8px;
   max-height: calc(100dvh - 90px - env(safe-area-inset-bottom));
@@ -2203,14 +2588,6 @@ ul.adm-warn {
   gap: 0.5rem;
   padding: 0.75rem 0.6rem 0.25rem 1rem;
 }
-.pop__accent {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  margin-top: 0.8rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
 .pop__title {
   min-width: 0;
   flex: 1;
@@ -2226,7 +2603,12 @@ ul.adm-warn {
   text-transform: uppercase;
 }
 .pop__actions {
-  padding-top: 0.5rem;
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+}
+.pop__actions .adm-link {
+  min-height: 36px;
 }
 .pop__close {
   display: grid;
@@ -2249,6 +2631,15 @@ ul.adm-warn {
   flex: 1;
   overflow-y: auto;
   padding: 0.25rem 1rem 1rem;
+}
+/* Lista unei zile: rânduri cât degetul. */
+@media (pointer: coarse) {
+  .pop .sch-line,
+  .pop .sch-off {
+    min-height: var(--tap);
+    padding-inline: 0;
+    font-size: 0.9375rem;
+  }
 }
 .pop__foot {
   display: flex;
@@ -2412,50 +2803,18 @@ ul.adm-warn {
   border-radius: 50%;
   background: #9d88ff;
 }
-/* Întrebarea „Sigur?” */
-.sm-confirm {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-confirm);
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.6);
-  white-space: normal;
-}
-.sm-confirm__box {
-  width: min(100%, 420px);
-  padding: 1.25rem;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: var(--raised);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-  color: var(--paper);
-}
-.sm-confirm__title {
-  font-size: 1.0625rem;
-  font-weight: 650;
-}
-.sm-confirm__body {
-  display: grid;
-  gap: 0.3rem;
-  margin-top: 0.5rem;
-  color: var(--soft);
-}
-.sm-confirm__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
 @media (prefers-reduced-motion: reduce) {
   .pop {
     animation: none;
   }
   .sch-title__chev,
-  .adm-progress span {
+  .adm-progress span,
+  .adm-more > summary::before {
     transition: none;
+  }
+  .adm-skel,
+  .sch-body.is-waiting::before {
+    animation: none;
   }
 }
 
@@ -2517,12 +2876,12 @@ ul.adm-warn {
     grid-column: span 2;
   }
   .adm-sheet .adm-answers--compact {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.8rem 1.5rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem 1.25rem;
   }
-  .adm-sheet .adm-answers--compact dl {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-flow: dense;
+  .adm-doc__sign,
+  .adm-doc__totals {
+    break-inside: avoid;
   }
   .adm-sheet .adm-sheet__tech {
     grid-template-columns: repeat(3, 1fr);
@@ -2533,7 +2892,7 @@ ul.adm-warn {
   .adm-sheet .adm-doc__h {
     break-after: avoid;
   }
-  .adm-sheet .adm-answers dl > div {
+  .adm-sheet .adm-answers > div {
     break-inside: avoid;
   }
 }

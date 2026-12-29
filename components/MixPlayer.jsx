@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Icon from './Icon';
 
 // Playerul se încarcă doar după click: pagina rămâne rapidă, iar SoundCloud, Mixcloud sau YouTube nu pun cookie-uri până nu apeși play.
 export default function MixPlayer({ mix, title }) {
@@ -22,8 +23,8 @@ export default function MixPlayer({ mix, title }) {
   return (
     <div className={`mix mix--${mix.provider}`}>
       <button type="button" className="mix__play" onClick={() => setOn(true)}>
-        <span className="mix__icon" aria-hidden="true">
-          ▶
+        <span className="mix__icon">
+          <Icon name="play" />
         </span>
         <span>
           <strong>{title}</strong>

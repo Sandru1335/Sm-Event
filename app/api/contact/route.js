@@ -1,8 +1,11 @@
-// Primește formularul „Hai să ne cunoaștem” de pe site și îl pune în baza de date.
-// Boss-ul îl vede în /boss/cereri, primește un email, iar clientul o confirmare (dacă emailul e setat).
+// Primește formularul „Hai să ne cunoaștem” de pe site: devine un eveniment neconfirmat și apare în „De făcut”.
+// Boss-ul primește un email, iar clientul o confirmare (dacă emailul e setat).
 import { addLead } from '@/lib/store';
 import { notifyNewLead } from '@/lib/notify';
-import { json, fail, readJson } from '@/lib/http';
+import { checkPhone } from '@/lib/phone';
+import { isEmail } from '@/lib/mail';
+import { clientIp } from '@/lib/auth';
+import { json, fail, readJson, sameOrigin } from '@/lib/http';
 
 export const runtime = 'nodejs';
 
@@ -18,23 +21,25 @@ function tooMany(ip, t = Date.now()) {
 }
 
 export async function POST(req) {
+  if (!sameOrigin(req)) return fail('Cerere respinsă.', 403);
   const body = await readJson(req);
   if (!body) return fail('Date invalide.');
 
   // Câmp ascuns pentru roboți: oamenii nu îl văd și nu îl completează.
   if (body.website) return json({ ok: true });
 
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
-  if (tooMany(ip)) return fail('Ai trimis deja mai multe cereri. Te sunăm noi în curând.', 429);
-
   const name = text(body.name, 80);
-  const phone = text(body.phone, 30);
-  if (!name || !phone) return fail('Completează numele și telefonul.');
+  if (!name) return fail('Scrie-ne și numele.');
+  const { phone, error } = checkPhone(body.phone, { required: true });
+  if (error) return fail(error);
+  const email = text(body.email, 120);
+  if (email && !isEmail(email)) return fail('Emailul nu pare bun. Verifică-l sau lasă-l gol.');
+  if (tooMany(clientIp(req))) return fail('Ai trimis deja mai multe cereri. Te sunăm noi în curând.', 429);
 
   const lead = {
     name,
     phone,
-    email: text(body.email, 120),
+    email,
     date: '',
     dj: '',
     type: '',
@@ -46,7 +51,7 @@ export async function POST(req) {
   };
   const id = await addLead(lead);
   await notifyNewLead({ ...lead, id });
-  console.log('[cerere nouă]', id, name);
+  console.log('[cerere nouă]', id); // fără nume: jurnalul serverului nu e locul pentru date personale
 
   return json({ ok: true });
 }

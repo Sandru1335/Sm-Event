@@ -26,11 +26,14 @@ function Frame({ m }) {
 }
 
 // Tot ce e de știut despre fiecare om din echipă, pe un singur panou: cine e, link-urile și mixurile.
+// Cât timp nimeni n-are poză sau filmare, echipa e o listă de citit; cu prima poză devine galeria care trece pe orizontală.
 export default function Team({ members }) {
+  const gallery = members.some((m) => m.video || m.photo);
   const root = useRef(null);
   const track = useRef(null);
 
   useEffect(() => {
+    if (!gallery) return;
     const mm = gsap.matchMedia();
 
     // Desktop: secțiunea se fixează și membrii echipei trec pe orizontală.
@@ -69,10 +72,10 @@ export default function Team({ members }) {
     );
 
     return () => mm.revert();
-  }, [members.length]);
+  }, [members.length, gallery]);
 
   return (
-    <section className="crew" id="echipa" ref={root}>
+    <section className={`crew${gallery ? '' : ' crew--list'}`} id="echipa" ref={root}>
       <div className="crew__track" ref={track}>
         <header className="crew__intro">
           <h2 className="crew__heading">{crew.heading}</h2>
@@ -84,36 +87,42 @@ export default function Team({ members }) {
           const mixes = (m.mixes || []).map(parseMix).filter(Boolean);
           return (
             <article className="crew__panel" key={m.slug} id={`dj-${m.slug}`}>
-              <div className="crew__frame">
-                <Frame m={m} />
-              </div>
+              {gallery && (
+                <div className="crew__frame">
+                  <Frame m={m} />
+                </div>
+              )}
               <div className="crew__copy">
-                <p className="crew__role">{crew.roles[m.role] || m.role}</p>
-                <h3 className="crew__name">{m.name}</h3>
-                {m.tagline && <p className="crew__tagline">{m.tagline}</p>}
-                {m.bio && <p className="crew__bio">{m.bio}</p>}
+                <div>
+                  <p className="crew__role">{crew.roles[m.role] || m.role}</p>
+                  <h3 className="crew__name">{m.name}</h3>
+                </div>
+                <div>
+                  {m.tagline && <p className="crew__tagline">{m.tagline}</p>}
+                  {m.bio && <p className="crew__bio">{m.bio}</p>}
 
-                {mixes.length > 0 && (
-                  <ul className="crew__mixes">
-                    {mixes.map((x, i) => (
-                      <li key={x.url}>
-                        <MixPlayer mix={x} title={mixes.length > 1 ? `Mixul ${i + 1}` : 'Ascultă un mix'} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                  {mixes.length > 0 && (
+                    <ul className="crew__mixes">
+                      {mixes.map((x, i) => (
+                        <li key={x.url}>
+                          <MixPlayer mix={x} title={mixes.length > 1 ? `Mixul ${i + 1}` : 'Ascultă un mix'} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
-                {links.length > 0 && (
-                  <ul className="crew__links">
-                    {links.map(([k, label]) => (
-                      <li key={k}>
-                        <a href={m.links[k]} target="_blank" rel="noopener noreferrer">
-                          {label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                  {links.length > 0 && (
+                    <ul className="crew__links">
+                      {links.map(([k, label]) => (
+                        <li key={k}>
+                          <a href={m.links[k]} target="_blank" rel="noopener noreferrer">
+                            {label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             </article>
           );

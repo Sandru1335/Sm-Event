@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import HeadForm from './HeadForm';
 import FormFoot from './FormFoot';
+import useSave from './useSave';
 
 // Capul paginii Cheltuieli, cu „+ Cheltuială”.
 export function ExpensesHead({ year, categories, today }) {
@@ -21,28 +21,20 @@ export function ExpensesHead({ year, categories, today }) {
 // Cheltuială nouă: generală (pagina Cheltuieli) sau a unui eveniment (`eventId`, fila Bani).
 export default function ExpenseForm({ categories, today, eventId, onCancel }) {
   const router = useRouter();
-  const [state, setState] = useState({ busy: false, error: '', ok: '' });
+  const { state, save } = useSave();
 
   async function onSubmit(e) {
     e.preventDefault();
-    setState({ busy: true, error: '', ok: '' });
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     if (eventId) data.eventId = eventId;
-    const res = await fetch('/api/boss/expenses', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
+    if (!(await save('/api/boss/expenses', 'POST', data, 'Cheltuiala e trecută.'))) return;
     form.reset();
-    setState({ busy: false, error: '', ok: 'Cheltuiala e trecută.' });
     router.refresh();
   }
 
   return (
-    <form className="adm-expform" onSubmit={onSubmit}>
+    <form  onSubmit={onSubmit}>
       <div className="adm-fields">
         <label className="field">
           <span>Data</span>
@@ -74,11 +66,7 @@ export default function ExpenseForm({ categories, today, eventId, onCancel }) {
             {state.ok ? 'Închide' : 'Renunță'}
           </button>
         }
-      >
-        <button className="btn btn--small" type="submit" disabled={state.busy}>
-          {state.busy ? 'Se salvează…' : 'Salvează'}
-        </button>
-      </FormFoot>
+      />
     </form>
   );
 }

@@ -55,7 +55,17 @@
 .rbc-scheduling-grid .rbc-time-header-content > .rbc-row {
   flex: none;
 }
+/* Butoanele bibliotecii n-au fontul paginii. */
+.rbc-scheduling-grid .rbc-button-link {
+  color: inherit;
+  font: inherit;
+}
 /* Rândul „toată ziua”: evenimentele fără oră și zilele în care cineva nu poate. */
+.rbc-scheduling-grid.is-bare .rbc-allday-cell {
+  height: 14px;
+  min-height: 0;
+  overflow: hidden;
+}
 .rbc-scheduling-grid .rbc-allday-cell {
   max-height: 96px;
   overflow-y: auto;
@@ -135,9 +145,11 @@
   box-shadow: 0 0 0 1px #0c0b10;
   transition: box-shadow 120ms ease;
 }
+/* Culoarea stă peste un fond plin: două blocuri vecine nu se văd unul prin altul. */
 .rbc-scheduling-grid .cal-event,
 .rbc-scheduling-grid .cal-event-cancelled {
   border: 1px solid color-mix(in srgb, var(--c, #ff5d5d) 60%, transparent);
+  background: linear-gradient(var(--bg), var(--bg)), #0b0a10;
 }
 /* „Nu poate” e gri hașurat, ca să nu se confunde cu un status. */
 .rbc-scheduling-grid .cal-off {
@@ -196,6 +208,29 @@
 }
 .rbc-scheduling-grid .cal-lines > .cal-line:not(:first-child) {
   font-size: 11px;
+}
+/* Pe telefon, coloana unei zile din săptămână are loc doar de titlu: îl rupem pe rânduri. Restul e la un clic. */
+@media (max-width: 767px) {
+  .rbc-scheduling-grid.is-week .cal-chip {
+    padding: 2px 3px;
+  }
+  .rbc-scheduling-grid.is-week .cal-lines {
+    display: block;
+  }
+  .rbc-scheduling-grid.is-week .cal-lines > .cal-line:not(:first-child) {
+    display: none;
+  }
+  .rbc-scheduling-grid.is-week .cal-line {
+    height: auto;
+    font-size: 10.5px;
+    line-height: 12.5px;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+  .rbc-scheduling-grid .rbc-day-slot .rbc-events-container {
+    margin-right: 3px;
+  }
 }
 /* Blocul desenat cât e deschisă fereastra de eveniment nou. */
 .rbc-scheduling-grid .cal-event-draft {
@@ -290,34 +325,23 @@
 
 /* Antetul coloanei unui om, antetul zilei în săptămână. */
 .cal-res {
-  display: flex;
+  display: grid;
   width: 100%;
-  align-items: center;
-  gap: 0.6rem;
+  gap: 1px;
   padding: 0.35rem 0.5rem;
   border: 0;
   border-radius: 10px;
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
 }
 .cal-res:hover {
   background: rgba(243, 241, 250, 0.05);
 }
-.cal-res__bar {
-  width: 4px;
-  height: 30px;
-  flex: none;
-  border-radius: 4px;
-}
-.cal-res__txt {
-  min-width: 0;
-  line-height: 1.2;
-}
 .cal-res__name {
-  display: block;
   overflow: hidden;
   font-size: 13px;
   font-weight: 650;
@@ -325,8 +349,8 @@
   white-space: nowrap;
 }
 .cal-res__sub {
-  display: block;
-  color: var(--haze);
+  min-height: 1.2em;
+  color: var(--soft);
   font-size: 11px;
   font-weight: 500;
 }
@@ -342,11 +366,9 @@
   padding: 2px 0;
 }
 .cal-dayhead span {
-  color: var(--haze);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
 }
 .cal-dayhead b {
   display: grid;
@@ -362,6 +384,8 @@
 }
 .cal-dayhead b.is-today {
   background: var(--signal);
+  color: var(--ink);
+  font-weight: 700;
 }
 .cal-hover {
   position: fixed;

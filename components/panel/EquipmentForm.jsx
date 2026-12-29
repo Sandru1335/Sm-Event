@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import HeadForm from './HeadForm';
 import FormFoot from './FormFoot';
+import useSave from './useSave';
+import { useUnsaved } from './UnsavedGuard';
 
 // Capul Depozitului, cu „+ Echipament”.
 export function WarehouseHead({ categories }) {
@@ -14,28 +16,24 @@ export function WarehouseHead({ categories }) {
 export default function EquipmentForm({ item, categories, onCancel }) {
   const router = useRouter();
   const editing = Boolean(item);
-  const [state, setState] = useState({ busy: false, error: '', ok: '' });
+  const [dirty, setDirty] = useState(false);
+  const { state, save, clear } = useSave();
+  useUnsaved(dirty);
 
   async function onSubmit(e) {
     e.preventDefault();
-    setState({ busy: true, error: '', ok: '' });
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     if (editing) data.active = data.active === 'on';
-    const res = await fetch(editing ? `/api/team/equipment/${item.id}` : '/api/team/equipment', {
-      method: editing ? 'PATCH' : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
+    const j = await save(editing ? `/api/team/equipment/${item.id}` : '/api/team/equipment', editing ? 'PATCH' : 'POST', data, editing ? 'Salvat.' : `Am adăugat ${data.name}.`);
+    if (!j) return;
+    setDirty(false);
     if (!editing) form.reset();
-    setState({ busy: false, error: '', ok: editing ? 'Salvat.' : `Am adăugat ${data.name}.` });
     router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} onChange={() => (setDirty(true), clear())}>
       <div className="adm-fields">
         <label className="field field--2">
           <span>Nume</span>
@@ -74,19 +72,15 @@ export default function EquipmentForm({ item, categories, onCancel }) {
           editing ? (
             <label className="adm-check">
               <input type="checkbox" name="active" defaultChecked={item.active} />
-              În folosință (debifat, nu mai apare la încărcare)
+              În folosință. Debifat, nu mai apare la încărcare
             </label>
           ) : (
             <button type="button" className="adm-link" onClick={onCancel}>
-              Renunță
+              {state.ok ? 'Închide' : 'Renunță'}
             </button>
           )
         }
-      >
-        <button className="btn btn--small" type="submit" disabled={state.busy}>
-          {state.busy ? 'Se salvează…' : 'Salvează'}
-        </button>
-      </FormFoot>
+      />
     </form>
   );
 }

@@ -19,6 +19,7 @@ import { placeBeside, rectOf } from './PopoverShell';
 import { lookFor } from './colors';
 import { dayOf, hm } from './model';
 import { fmtDayLong } from '@/lib/calendar';
+import { plural } from '@/lib/dates';
 
 const localizer = dateFnsLocalizer({
   format,
@@ -259,14 +260,11 @@ export default function CalendarGrid({
       resourceHeader: ({ resource }) => {
         const off = resource.person && offOn(resource.id, dayOf(date));
         const count = resource.count ?? 0;
-        const sub = off ? 'Nu poate' : `${count} ${count === 1 ? 'eveniment' : 'evenimente'}`;
+        const sub = off ? 'nu poate' : count ? plural(count, 'eveniment', 'evenimente') : resource.person ? 'liber' : '';
         return (
           <button type="button" className="cal-res" onClick={() => headerClick.current?.(resource.id)} title={resource.person ? 'Vezi săptămâna lui' : undefined}>
-            <span className="cal-res__bar" style={{ background: resource.color }} />
-            <span className="cal-res__txt">
-              <span className="cal-res__name">{resource.name}</span>
-              <span className={`cal-res__sub${off ? ' is-leave' : ''}`}>{sub}</span>
-            </span>
+            <span className="cal-res__name">{resource.name}</span>
+            <span className={`cal-res__sub${off ? ' is-leave' : ''}`}>{sub}</span>
           </button>
         );
       },
@@ -286,11 +284,18 @@ export default function CalendarGrid({
     [pxPerMin, names, offOn, date, today, handleHover],
   );
 
+  // Biblioteca pune roluri de tabel pe rândul „toată ziua”, dar fără tabel în jur, iar cititoarele de ecran se încurcă.
+  useEffect(() => {
+    root.current?.querySelectorAll('.rbc-allday-cell, .rbc-allday-cell [role]').forEach((el) => el.removeAttribute('role'));
+  });
+
   const minWidth = showResources && columns.length > 1 ? 64 + columns.length * 168 : undefined;
   const editable = (ev) => Boolean(ev.event) && (ev.event.status === 'confirmat' || ev.event.status === 'neconfirmat');
 
+  // Rândul „toată ziua” ia loc doar când are ce arăta; gol, rămâne o dungă pe care poți trage.
+  const bare = !events.some((e) => e.allDay);
   return (
-    <div ref={root} className="rbc-scheduling-grid" style={minWidth ? { minWidth } : undefined}>
+    <div ref={root} className={`rbc-scheduling-grid is-${view}${bare ? ' is-bare' : ''}`} style={minWidth ? { minWidth } : undefined}>
       <DnDCalendar
         localizer={localizer}
         culture="ro"
@@ -314,7 +319,7 @@ export default function CalendarGrid({
         timeslots={2}
         showMultiDayTimes
         scrollToTime={scrollTo}
-        dayLayoutAlgorithm="overlap"
+        dayLayoutAlgorithm="no-overlap"
         selectable
         resizable={false}
         draggableAccessor={editable}
@@ -346,12 +351,12 @@ export default function CalendarGrid({
           if (ev.off) return { className: 'cal-off' };
           if (ev.status === 'anulat') {
             const look = lookFor(ev, now);
-            return { className: 'cal-event-cancelled', style: { backgroundColor: look.bg, color: look.text } };
+            return { className: 'cal-event-cancelled', style: { '--bg': look.bg, color: look.text } };
           }
           const look = lookFor(ev, now);
           return {
             className: `cal-event${highlightedId === ev.id ? ' rbc-event-flash' : ''}${look.outline ? ' cal-event-outline' : ''}`,
-            style: { backgroundColor: look.bg, color: look.text, '--c': look.accent },
+            style: { '--bg': look.bg, color: look.text, '--c': look.accent },
           };
         }}
         slotPropGetter={(slotDate, resourceId) => {

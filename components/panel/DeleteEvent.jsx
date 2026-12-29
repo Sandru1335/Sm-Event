@@ -1,30 +1,32 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useBase from './useBase';
+import useSave from './useSave';
+import { useConfirm } from './Confirm';
 
-// Șterge evenimentul cu fișa lui. Al doilea clic confirmă. Cele cu contract nu se șterg: se anulează.
-export default function DeleteEvent({ eventId }) {
+// Șterge evenimentul cu tot ce ține de el. Cele cu contract nu se șterg: se anulează.
+export default function DeleteEvent({ eventId, title }) {
   const router = useRouter();
   const base = useBase();
-  const [armed, setArmed] = useState(false);
-  const [state, setState] = useState({ busy: false, error: '' });
+  const confirm = useConfirm();
+  const { state, save } = useSave();
 
   async function remove() {
-    if (!armed) return setArmed(true);
-    setState({ busy: true, error: '' });
-    const res = await fetch(`/api/boss/events/${eventId}`, { method: 'DELETE' });
-    const j = await res.json().catch(() => ({}));
-    setArmed(false);
-    if (!res.ok) return setState({ busy: false, error: j.error || 'Nu s-a putut șterge.' });
-    router.push(`${base}/evenimente`);
+    const yes = await confirm({
+      title: `Ștergi „${title}”?`,
+      body: <p>Dispar și oferta, planificarea, echipamentul și pagina clientului. Nu se poate reface. Dacă doar nu mai are loc, pune-l pe „Anulat”.</p>,
+      confirmLabel: 'Șterge evenimentul',
+      cancelLabel: 'Îl păstrez',
+      danger: true,
+    });
+    if (yes && (await save(`/api/boss/events/${eventId}`, 'DELETE', undefined, ''))) router.push(`${base}/evenimente`);
   }
 
   return (
     <>
-      <button type="button" className="adm-link adm-link--danger" disabled={state.busy} onClick={remove} onBlur={() => setArmed(false)}>
-        {armed ? 'Sigur? Apasă încă o dată' : 'Șterge evenimentul'}
+      <button type="button" className="adm-link adm-link--danger" disabled={state.busy} onClick={remove}>
+        Șterge evenimentul
       </button>
       {state.error && <span className="adm-error adm-small">{state.error}</span>}
     </>

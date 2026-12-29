@@ -7,7 +7,10 @@ import LocationInput from './LocationInput';
 import TimeSelect, { roundSlot } from './TimeSelect';
 import FormFoot from './FormFoot';
 import useBase from './useBase';
+import { api } from '@/lib/api';
+import { useUnsaved } from './UnsavedGuard';
 import { checkPhone } from '@/lib/phone';
+import { fmtDayLong } from '@/lib/dates';
 
 // Eveniment nou: din calendar, într-o fereastră mică lângă ziua pe care ai apăsat, sau din Evenimente,
 // unde data poate rămâne necompletată și o pui după, în detalii.
@@ -24,6 +27,7 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
   const [phone, setPhone] = useState('');
   const [errors, setErrors] = useState({});
   const [state, setState] = useState({ busy: false, error: '' });
+  useUnsaved(Boolean(title || phone));
 
   useEffect(() => {
     onDraft?.({ date, startTime, crew, title });
@@ -42,15 +46,10 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
     if (!checkPhoneNow()) return;
     setState({ busy: true, error: '' });
     const data = Object.fromEntries(new FormData(form));
-    const res = await fetch('/api/boss/events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...data, startTime, status, crew, clientPhone: phone }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    const j = await api('/api/boss/events', 'POST', { ...data, startTime, status, crew, clientPhone: phone });
+    if (j.error) {
       if (j.field) setErrors((x) => ({ ...x, [j.field]: j.error }));
-      return setState({ busy: false, error: j.field ? '' : j.error || 'Nu s-a putut salva.' });
+      return setState({ busy: false, error: j.field ? '' : j.error });
     }
     if (onCreated) return onCreated(j);
     router.push(`${base}/evenimente/${j.id}`);
@@ -77,7 +76,7 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
         <label className="field">
           <span>Data</span>
           <input name="date" type="date" required={Boolean(defaultDate)} value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} />
-          {errors.date && <em className="adm-error adm-small">{errors.date}</em>}
+          {errors.date ? <em className="adm-error adm-small">{errors.date}</em> : date > '2000' && <em className="adm-muted adm-small">{fmtDayLong(date)}</em>}
         </label>
 
         <label className="field">
@@ -133,11 +132,7 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
             Renunță
           </button>
         }
-      >
-        <button className="btn btn--small" type="submit" disabled={state.busy}>
-          {state.busy ? 'Se salvează…' : 'Salvează'}
-        </button>
-      </FormFoot>
+      />
     </form>
   );
 }

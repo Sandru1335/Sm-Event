@@ -1,5 +1,4 @@
-// Salvează profilul unui membru: texte, link-uri, mixuri și emailul pentru invitațiile din calendar.
-// Numele afișat și „apare pe site” le schimbă boss-ul, din /boss/site.
+// Salvează profilul unui om din echipă: numele, textele, link-urile, mixurile și emailul pentru invitațiile din calendar.
 import { getMember, updateMember, publicMember, logActivity } from '@/lib/store';
 import { isEmail } from '@/lib/mail';
 import { parseMix, MAX_MIXES } from '@/lib/mixes';
@@ -21,7 +20,7 @@ function cleanLink(v) {
   }
 }
 
-const LABELS = { mixes: 'mixurile', tagline: 'fraza', bio: 'descrierea', links: 'link-urile', email: 'emailul' };
+const LABELS = { name: 'numele', mixes: 'mixurile', tagline: 'fraza', bio: 'descrierea', links: 'link-urile', email: 'emailul' };
 
 export async function PATCH(request, { params }) {
   const { slug } = await params;
@@ -32,6 +31,10 @@ export async function PATCH(request, { params }) {
   if (!body) return fail('Date invalide.');
 
   const fields = {};
+  if ('name' in body) {
+    fields.name = text(body.name, 40);
+    if (!fields.name) return fail('Numele nu poate fi gol.');
+  }
   if ('tagline' in body) fields.tagline = text(body.tagline, 140);
   if ('bio' in body) fields.bio = text(body.bio, 900);
   if ('email' in body) {

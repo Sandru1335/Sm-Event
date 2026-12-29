@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 
 // Intrarea cu parolă pentru /echipa sau /boss.
 export default function PasswordForm({ zone, noPassword }) {
@@ -14,20 +15,13 @@ export default function PasswordForm({ zone, noPassword }) {
     setBusy(true);
     setError('');
     const password = new FormData(e.currentTarget).get('password');
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ zone, password }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error || 'Nu ai putut intra.');
-      router.replace(j.needActor ? '/echipa/cine' : zone === 'boss' ? '/boss' : '/echipa');
-      router.refresh();
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
+    const j = await api('/api/auth/login', 'POST', { zone, password });
+    if (j.error) {
+      setError(j.error);
+      return setBusy(false);
     }
+    router.replace(j.needActor ? '/echipa/cine' : zone === 'boss' ? '/boss' : '/echipa');
+    router.refresh();
   }
 
   return (

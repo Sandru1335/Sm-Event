@@ -3,149 +3,34 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtEur, toEuro } from '@/lib/money';
+import { plural } from '@/lib/dates';
 import Icon from '@/components/Icon';
 import FormFoot from './FormFoot';
 import ExpenseForm from './ExpenseForm';
 import DeleteExpense from './DeleteExpense';
+import MoneyBar from './MoneyBar';
+import useSave from './useSave';
+import { useUnsaved } from './UnsavedGuard';
 
-const minus = (v) => (v ? `− ${fmtEur(v)}` : fmtEur(0));
+const rows = (pay) => pay.map((p, i) => ({ ...p, key: p.id || `n${i}`, amount: toEuro(p.amount) }));
 
 // Banii evenimentului, doar pentru boss: venit, onorarii, cheltuieli, amortizare, profit.
-export default function EventMoney({ eventId, money, members, categories, categoryLabel, today }) {
-  const router = useRouter();
-  const [pay, setPay] = useState(money.pay.map((p) => ({ ...p, amount: toEuro(p.amount) })));
-  const [revenue, setRevenue] = useState(toEuro(money.revenueManual));
+export default function EventMoney({ eventId, crew, money, members, categories, categoryLabel, today }) {
   const [adding, setAdding] = useState(false);
-  const [dirty, setDirty] = useState(false);
-  const [state, setState] = useState({ where: '', busy: false, error: '', ok: '' });
-  const names = Object.fromEntries(members.map((m) => [m.slug, m.name]));
-  const t = money.totals;
-
-  async function put(where, body) {
-    setState({ where, busy: true, error: '', ok: '' });
-    const res = await fetch(`/api/boss/events/${eventId}/money`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) return void setState({ where, busy: false, error: j.error || 'Nu s-a putut salva.', ok: '' });
-    setPay(j.money.pay.map((p) => ({ ...p, amount: toEuro(p.amount) })));
-    setState({ where, busy: false, error: '', ok: 'Salvat.' });
-    router.refresh();
-    return true;
-  }
-
-  const row = (i, patch) => (setPay((list) => list.map((p, k) => (k === i ? { ...p, ...patch } : p))), setDirty(true));
+  const dep = money.depreciation.length;
+  const note = dep
+    ? money.final || money.status === 'anulat'
+      ? `Amortizarea vine din ${plural(dep, 'echipament', 'echipamente')}.`
+      : 'Amortizarea e o estimare. Se scade definitiv când evenimentul se termină.'
+    : 'Amortizarea e zero: nu e echipament la încărcare sau n-are preț de achiziție în Setări.';
 
   return (
     <div className="adm-stack">
-      <dl className="adm-card adm-money__totals">
-        <div>
-          <dt>Venit</dt>
-          <dd>{fmtEur(t.revenue)}</dd>
-        </div>
-        <div>
-          <dt>Onorarii</dt>
-          <dd>{minus(t.pay)}</dd>
-        </div>
-        <div>
-          <dt>Cheltuieli</dt>
-          <dd>{minus(t.expenses)}</dd>
-        </div>
-        <div title={money.depreciation.map((d) => `${d.name}: ${fmtEur(d.amount)}`).join('\n') || undefined}>
-          <dt>Amortizare{money.final ? '' : ' (estimat)'}</dt>
-          <dd>{minus(t.depreciation)}</dd>
-        </div>
-        <div className="adm-money__profit">
-          <dt>Profit</dt>
-          <dd className={t.profit < 0 ? 'adm-error' : ''}>{fmtEur(t.profit)}</dd>
-        </div>
-      </dl>
-
+      <MoneyBar totals={money.totals} note={note} />
       <div className="adm-split">
-        <section className="adm-card">
-          <h2 className="adm-h2">Onorarii</h2>
-          {pay.length === 0 && <p className="adm-muted">Niciun onorariu încă.</p>}
-          {pay.length > 0 && (
-            <div className="adm-scroll">
-              <table className="adm-gear adm-pay">
-                <thead>
-                  <tr>
-                    <th>Cine</th>
-                    <th>Suma (€)</th>
-                    <th>Plătit</th>
-                    <th aria-label="Scoate" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {pay.map((p, i) => (
-                    <tr key={p.id || `n${i}`}>
-                      <td>
-                        <select value={p.member} onChange={(e) => row(i, { member: e.target.value })} aria-label="Cine">
-                          <option value="">Altcineva</option>
-                          {members
-                            .filter((m) => !m.removed || m.slug === p.member)
-                            .map((m) => (
-                              <option key={m.slug} value={m.slug}>
-                                {m.name}
-                              </option>
-                            ))}
-                        </select>
-                        {!p.member && <input value={p.note} onChange={(e) => row(i, { note: e.target.value })} placeholder="pentru cine" maxLength={120} aria-label="Pentru cine" />}
-                      </td>
-                      <td>
-                        <input className="adm-pay__amount" value={p.amount} onChange={(e) => row(i, { amount: e.target.value })} inputMode="decimal" aria-label="Suma" />
-                      </td>
-                      <td>
-                        <input type="checkbox" checked={p.paid} aria-label={`Plătit ${names[p.member] || p.note}`} onChange={(e) => row(i, { paid: e.target.checked })} />
-                      </td>
-                      <td>
-                        <button type="button" className="adm-x" aria-label="Scoate" title="Scoate" onClick={() => (setPay(pay.filter((_, k) => k !== i)), setDirty(true))}>
-                          <Icon name="x" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <FormFoot
-            state={state.where === 'pay' ? state : {}}
-            left={
-              <button type="button" className="btn btn--small btn--ghost" onClick={() => (setPay([...pay, { member: '', amount: '', paid: false, note: '' }]), setDirty(true))}>
-                + Onorariu
-              </button>
-            }
-          >
-            <button type="button" className="btn btn--small" disabled={state.busy || !dirty} onClick={() => put('pay', { pay }).then((ok) => ok && setDirty(false))}>
-              Salvează
-            </button>
-          </FormFoot>
-        </section>
-
+        <Fees eventId={eventId} crew={crew} pay={money.pay} members={members} />
         <div className="adm-stack">
-          {!money.hasContract && (
-            <form
-              className="adm-card"
-              onSubmit={(e) => {
-                e.preventDefault();
-                put('revenue', { revenue });
-              }}
-            >
-              <h2 className="adm-h2">Venit</h2>
-              <label className="field">
-                <span>Suma (€), fiindcă evenimentul nu are contract</span>
-                <input value={revenue} onChange={(e) => setRevenue(e.target.value)} inputMode="decimal" />
-              </label>
-              <FormFoot state={state.where === 'revenue' ? state : {}}>
-                <button className="btn btn--small" type="submit" disabled={state.busy}>
-                  Salvează
-                </button>
-              </FormFoot>
-            </form>
-          )}
+          {!money.hasContract && <Revenue eventId={eventId} value={money.revenueManual} />}
           <section className="adm-card">
             <div className="adm-offer__top">
               <h2 className="adm-h2">Cheltuieli</h2>
@@ -156,7 +41,7 @@ export default function EventMoney({ eventId, money, members, categories, catego
               )}
             </div>
             {money.expenses.length > 0 ? (
-              <ul className="adm-list">
+              <ul className="adm-list adm-list--x">
                 {money.expenses.map((x) => (
                   <li key={x.id}>
                     <span>
@@ -164,7 +49,8 @@ export default function EventMoney({ eventId, money, members, categories, catego
                       {x.description && <span className="adm-muted">, {x.description}</span>}
                     </span>
                     <span className="adm-nowrap">
-                      {fmtEur(x.amount)} <DeleteExpense id={x.id} />
+                      {fmtEur(x.amount)}
+                      <DeleteExpense id={x.id} what={`${x.description || categoryLabel[x.category]}, ${fmtEur(x.amount)}`} />
                     </span>
                   </li>
                 ))}
@@ -174,15 +60,107 @@ export default function EventMoney({ eventId, money, members, categories, catego
             )}
             {adding && <ExpenseForm categories={categories} today={today} eventId={eventId} onCancel={() => setAdding(false)} />}
           </section>
-          <p className="adm-muted adm-small">
-            {money.depreciation.length === 0
-              ? 'Amortizarea e zero: nu e echipament la încărcare sau echipamentul nu are preț de achiziție.'
-              : money.final || money.status === 'anulat'
-                ? `Amortizarea vine din ${money.depreciation.length} echipamente.`
-                : 'Amortizarea se scade definitiv când evenimentul se termină.'}
-          </p>
         </div>
       </div>
     </div>
+  );
+}
+
+// Cât primește fiecare om de la evenimentul ăsta și dacă a fost plătit.
+function Fees({ eventId, crew, pay: initial, members }) {
+  const router = useRouter();
+  const [pay, setPay] = useState(() => rows(initial));
+  const [dirty, setDirty] = useState(false);
+  const { state, save, clear } = useSave();
+  useUnsaved(dirty);
+  const set = (next) => (setPay(next), setDirty(true), clear());
+  const row = (key, patch) => set(pay.map((p) => (p.key === key ? { ...p, ...patch } : p)));
+  // Rândul nou e pentru următorul om: întâi cei care merg la eveniment, apoi restul echipei.
+  const add = () => {
+    const team = members.filter((m) => !m.removed).map((m) => m.slug);
+    const member = [...crew, ...team].find((s) => team.includes(s) && !pay.some((p) => p.member === s)) || '';
+    set([...pay, { key: `n${Date.now()}`, member, amount: '', paid: false, note: '' }]);
+  };
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    const j = await save(`/api/boss/events/${eventId}/money`, 'PUT', { pay: pay.map(({ key, ...p }) => p) });
+    if (!j) return;
+    setPay(rows(j.money.pay));
+    setDirty(false);
+    router.refresh();
+  }
+
+  return (
+    <form className="adm-card" onSubmit={onSubmit}>
+      <h2 className="adm-h2">Onorarii</h2>
+      {pay.length === 0 && <p className="adm-muted">Niciun onorariu încă.</p>}
+      {pay.length > 0 && (
+        <div className="adm-fees">
+          <div className="adm-fee adm-fee--head" aria-hidden="true">
+            <span>Cine</span>
+            <span>Suma (€)</span>
+            <span>Plătit</span>
+          </div>
+          {pay.map((p) => {
+            const who = members.find((m) => m.slug === p.member)?.name || p.note || 'rând nou';
+            return (
+              <div className="adm-fee field" key={p.key} role="group" aria-label={who}>
+                <select value={p.member} onChange={(e) => row(p.key, { member: e.target.value })} aria-label="Cine">
+                  {members
+                    .filter((m) => !m.removed || m.slug === p.member)
+                    .map((m) => (
+                      <option key={m.slug} value={m.slug}>
+                        {m.name}
+                      </option>
+                    ))}
+                  <option value="">Altcineva</option>
+                </select>
+                <input value={p.amount} onChange={(e) => row(p.key, { amount: e.target.value })} inputMode="decimal" aria-label="Suma" />
+                <label className="adm-hit">
+                  <input type="checkbox" checked={p.paid} aria-label={`Plătit: ${who}`} onChange={(e) => row(p.key, { paid: e.target.checked })} />
+                </label>
+                <button type="button" className="adm-x" aria-label={`Scoate: ${who}`} title="Scoate" onClick={() => set(pay.filter((x) => x.key !== p.key))}>
+                  <Icon name="x" />
+                </button>
+                {!p.member && <input className="adm-fee__who" value={p.note} onChange={(e) => row(p.key, { note: e.target.value })} placeholder="pentru cine" maxLength={120} aria-label="Pentru cine" />}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <FormFoot
+        state={state}
+        left={
+          <button type="button" className="btn btn--small btn--ghost" onClick={add}>
+            + Onorariu
+          </button>
+        }
+      />
+    </form>
+  );
+}
+
+// Venitul scris de mână, doar la evenimentele fără contract.
+function Revenue({ eventId, value }) {
+  const router = useRouter();
+  const [revenue, setRevenue] = useState(toEuro(value));
+  const { state, save, clear } = useSave();
+  useUnsaved(revenue !== toEuro(value));
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (await save(`/api/boss/events/${eventId}/money`, 'PUT', { revenue })) router.refresh();
+  }
+
+  return (
+    <form className="adm-card" onSubmit={onSubmit}>
+      <h2 className="adm-h2">Venit</h2>
+      <label className="field">
+        <span>Suma (€), fiindcă evenimentul nu are contract</span>
+        <input value={revenue} onChange={(e) => (setRevenue(e.target.value), clear())} inputMode="decimal" />
+      </label>
+      <FormFoot state={state} />
+    </form>
   );
 }

@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 import MediaField from './MediaField';
+import { useRouter } from 'next/navigation';
 import FormFoot from './FormFoot';
+import useSave from './useSave';
+import { useUnsaved } from './UnsavedGuard';
 
 const LINKS = [
   ['instagram', 'Instagram'],
@@ -14,38 +17,34 @@ const LINKS = [
 
 // Profilul unui membru: ce apare pe site la „Meet the team” și emailul pentru invitațiile din calendar.
 export default function MemberEditor({ member: initial }) {
+  const router = useRouter();
   const [m, setM] = useState(initial);
   const [form, setForm] = useState({
+    name: initial.name,
     tagline: initial.tagline,
     bio: initial.bio,
     email: initial.email || '',
     links: { ...initial.links },
     mixes: (initial.mixes || []).join('\n'),
   });
-  const [status, setStatus] = useState({ state: 'idle', text: '' });
+  const [dirty, setDirty] = useState(false);
+  const { state, save: send, clear } = useSave();
+  useUnsaved(dirty);
   const isDj = m.role === 'dj';
   const query = `target=member&slug=${m.slug}`;
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const setLink = (k) => (e) => setForm((f) => ({ ...f, links: { ...f.links, [k]: e.target.value } }));
+  const touch = () => (setDirty(true), clear());
+  const set = (k) => (e) => (setForm((f) => ({ ...f, [k]: e.target.value })), touch());
+  const setLink = (k) => (e) => (setForm((f) => ({ ...f, links: { ...f.links, [k]: e.target.value } })), touch());
 
   async function save(e) {
     e.preventDefault();
-    setStatus({ state: 'saving', text: '' });
-    try {
-      const res = await fetch(`/api/team/members/${m.slug}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error || 'Nu s-a putut salva.');
-      setM(j.member);
-      setForm((f) => ({ ...f, email: j.member.email || '', links: { ...j.member.links }, mixes: (j.member.mixes || []).join('\n') }));
-      setStatus({ state: 'ok', text: 'Salvat. Apare pe site imediat.' });
-    } catch (err) {
-      setStatus({ state: 'error', text: err.message });
-    }
+    const j = await send(`/api/team/members/${m.slug}`, 'PATCH', form, 'Salvat. Apare pe site imediat.');
+    if (!j) return;
+    setM(j.member);
+    setForm((f) => ({ ...f, email: j.member.email || '', links: { ...j.member.links }, mixes: (j.member.mixes || []).join('\n') }));
+    setDirty(false);
+    router.refresh();
   }
 
   return (
@@ -53,6 +52,10 @@ export default function MemberEditor({ member: initial }) {
       <form className="adm-card" onSubmit={save}>
         <h2 className="adm-h2">Profil</h2>
         <div className="adm-fields">
+          <label className="field field--all">
+            <span>Nume</span>
+            <input value={form.name} onChange={set('name')} maxLength={40} required />
+          </label>
           <label className="field field--all">
             <span>O frază despre tine (apare sub nume)</span>
             <input value={form.tagline} onChange={set('tagline')} maxLength={140} placeholder="ex. Seturi care nu lasă pe nimeni pe scaun." />
@@ -65,39 +68,35 @@ export default function MemberEditor({ member: initial }) {
           </label>
           {isDj && (
             <label className="field field--all">
-              <span>Mixuri (câte un link pe rând, maxim 6: SoundCloud, Mixcloud sau YouTube). Apar sub numele tău, pe site.</span>
+              <span>Mixuri (câte un link pe rând, cel mult 6, de pe SoundCloud, Mixcloud sau YouTube)</span>
               <textarea value={form.mixes} onChange={set('mixes')} rows={3} placeholder="https://soundcloud.com/numele-tau/mix-vara-2026" />
             </label>
           )}
           <label className="field field--all">
-            <span>Emailul tău (nu apare pe site; aici primești invitațiile pentru evenimente)</span>
+            <span>Email (nu apare pe site, aici ajung invitațiile la evenimente)</span>
             <input type="email" value={form.email} onChange={set('email')} maxLength={120} placeholder="nume@gmail.com" />
           </label>
           {LINKS.map(([k, label]) => (
             <label className="field" key={k}>
               <span>{label}</span>
-              <input value={form.links[k]} onChange={setLink(k)} inputMode="url" placeholder={`link ${label}`} />
+              <input value={form.links[k]} onChange={setLink(k)} inputMode="url" placeholder="linkul spre profil" />
             </label>
           ))}
         </div>
-        <FormFoot state={{ error: status.state === 'error' ? status.text : '', ok: status.state === 'ok' ? status.text : '' }}>
-          <button className="btn btn--small" type="submit" disabled={status.state === 'saving'}>
-            {status.state === 'saving' ? 'Se salvează…' : 'Salvează'}
-          </button>
-        </FormFoot>
+        <FormFoot state={state} stick />
       </form>
 
       <section className="adm-card">
         <h2 className="adm-h2">Poză și video</h2>
-        <p className="adm-muted adm-small adm-lead">Pe site apare video-ul, dacă există. Altfel apare poza. Cel mai bine arată filmările și pozele verticale (ca pe telefon).</p>
+        <p className="adm-muted adm-small adm-lead">Pe site apare filmarea, dacă există, altfel poza. Arată cel mai bine cele verticale. Se schimbă pe site cum ai urcat fișierul.</p>
         <MediaField label="Poză" field="photo" query={query} value={m.photo} help="JPG sau PNG, maxim 20 MB. O micșorăm automat." onChange={(v) => setM((x) => ({ ...x, ...v }))} />
         <MediaField
-          label="Video"
+          label="Filmare"
           field="video"
           query={query}
           value={m.video}
           poster={m.poster || m.photo}
-          help="MP4 sau MOV, de preferat 5 până la 15 secunde, fără sunet (pe site rulează pe mut)."
+          help="MP4 sau MOV, de preferat 5 până la 15 secunde. Pe site rulează pe mut."
           onChange={(v) => setM((x) => ({ ...x, ...v }))}
         />
       </section>

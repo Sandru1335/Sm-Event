@@ -1,26 +1,24 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Icon from '@/components/Icon';
+import useSave from './useSave';
+import { useConfirm } from './Confirm';
 
-// Șterge o cheltuială trecută greșit. Al doilea click confirmă.
-export default function DeleteExpense({ id }) {
+// Șterge o cheltuială trecută greșit. `what`: „Combustibil, 120 €”.
+export default function DeleteExpense({ id, what }) {
   const router = useRouter();
-  const [armed, setArmed] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const confirm = useConfirm();
+  const { state, save } = useSave();
 
   async function go() {
-    if (!armed) return setArmed(true);
-    setBusy(true);
-    const res = await fetch(`/api/boss/expenses/${id}`, { method: 'DELETE' });
-    setBusy(false);
-    setArmed(false);
-    if (res.ok) router.refresh();
+    const yes = await confirm({ title: `Ștergi cheltuiala?`, body: <p>{what}. Nu se poate reface.</p>, confirmLabel: 'Șterge cheltuiala', cancelLabel: 'O păstrez', danger: true });
+    if (yes && (await save(`/api/boss/expenses/${id}`, 'DELETE', undefined, ''))) router.refresh();
   }
 
   return (
-    <button type="button" className={`adm-link adm-small${armed ? ' adm-error' : ''}`} disabled={busy} onClick={go} onBlur={() => setArmed(false)}>
-      {armed ? 'sigur ștergi?' : 'șterge'}
+    <button type="button" className="adm-x" disabled={state.busy} onClick={go} aria-label={`Șterge ${what}`} title={state.error || 'Șterge'}>
+      <Icon name="x" />
     </button>
   );
 }

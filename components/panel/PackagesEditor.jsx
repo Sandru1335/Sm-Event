@@ -1,133 +1,96 @@
 'use client';
 
 import { useState } from 'react';
-import { CATEGORIES, CATEGORY_LABEL, fmtEur, toEuro } from '@/lib/money';
+import { useRouter } from 'next/navigation';
+import { CATEGORIES, CATEGORY_LABEL, fmtEur, toCents, toEuro } from '@/lib/money';
+import Icon from '@/components/Icon';
+import FormFoot from './FormFoot';
+import useSave from './useSave';
+import { useUnsaved } from './UnsavedGuard';
 
-async function send(url, method, body) {
-  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(j.error || 'Nu s-a putut salva.');
-  return j;
-}
+const rows = (list) => list.map((p) => ({ ...p, key: `p${p.id}`, price: p.price ? toEuro(p.price) : '' }));
 
-// Catalogul de pachete: prețurile de bază din care se fac ofertele.
-export default function PackagesEditor({ packages: initial }) {
-  const [packages, setPackages] = useState(initial);
-  const [adding, setAdding] = useState('');
-  const [showArchived, setShowArchived] = useState(false);
-  const replace = (p) => setPackages((ps) => ps.map((x) => (x.id === p.id ? p : x)));
-  const archived = packages.filter((p) => !p.active);
+// Catalogul de pachete: prețurile de la care pornesc ofertele. O singură listă și un singur Salvează.
+// Un pachet scos nu dispare din ofertele vechi și se poate pune înapoi.
+export default function PackagesEditor({ packages }) {
+  const router = useRouter();
+  const [list, setList] = useState(() => rows(packages));
+  const [dirty, setDirty] = useState(false);
+  const { state, save, clear } = useSave();
+  useUnsaved(dirty);
+
+  const set = (next) => (setList(next), setDirty(true), clear());
+  const patch = (key, p) => set(list.map((x) => (x.key === key ? { ...x, ...p } : x)));
+  const drop = (p) => (p.id ? patch(p.key, { active: false }) : set(list.filter((x) => x.key !== p.key)));
+  const on = list.filter((p) => p.active);
+  const off = list.filter((p) => !p.active);
+  const unpriced = on.filter((p) => !toCents(p.price)).length;
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    // Ordinea din catalog: pe categorii, cum se vede pe pagină.
+    const ordered = CATEGORIES.flatMap(([cat]) => on.filter((p) => p.category === cat));
+    const j = await save('/api/boss/packages', 'PUT', {
+      packages: ordered.map(({ id, category, name, description, price }) => ({ id, category, name, description, price: price || 0 })),
+      removed: off.map((p) => p.id),
+    });
+    if (!j) return;
+    setList(rows(j.packages));
+    setDirty(false);
+    router.refresh();
+  }
 
   return (
-    <div className="adm-stack">
-      {CATEGORIES.map(([cat, label]) => {
-        const list = packages.filter((p) => p.category === cat && p.active);
-        return (
-          <section className="adm-card" key={cat}>
-            <div className="adm-offer__top">
-              <h2 className="adm-h2">{label}</h2>
-              {adding !== cat && (
-                <button type="button" className="btn btn--small btn--ghost" onClick={() => setAdding(cat)}>
-                  + Pachet
-                </button>
-              )}
-            </div>
-            {list.length === 0 && adding !== cat && <p className="adm-muted">Niciun pachet aici.</p>}
-            <ul className="adm-pkgs">
-              {list.map((p) => (
-                <PackageRow key={p.id} pkg={p} onChange={replace} />
+    <form onSubmit={onSubmit}>
+      <div className="adm-card">
+        {unpriced > 0 && <p className="adm-alert adm-small">{unpriced === 1 ? 'Un pachet n-are preț.' : `${unpriced} pachete n-au preț.`} Fără preț, oferta nu se poate trimite.</p>}
+        <div className="adm-pkg adm-pkg--head" aria-hidden="true">
+          <span>Pachet</span>
+          <span>Descriere (o vede clientul)</span>
+          <span>Preț (€)</span>
+        </div>
+        {CATEGORIES.map(([cat, label]) => (
+          <section key={cat} className="adm-pkgs">
+            <h2 className="adm-pkgs__cat">{label}</h2>
+            {on
+              .filter((p) => p.category === cat)
+              .map((p) => (
+                <div className="adm-pkg field" key={p.key} role="group" aria-label={p.name || 'Pachet nou'}>
+                  <input aria-label="Pachet" value={p.name} maxLength={80} required autoFocus={!p.id && !p.name} placeholder="ex. Ring de dans LED" onChange={(e) => patch(p.key, { name: e.target.value })} />
+                  <input aria-label="Descriere" value={p.description} maxLength={300} placeholder="Descriere, dacă vrei" onChange={(e) => patch(p.key, { description: e.target.value })} />
+                  <input aria-label="Preț în euro" type="number" min={0} step="0.01" inputMode="decimal" placeholder="Preț (€)" value={p.price} onChange={(e) => patch(p.key, { price: e.target.value })} />
+                  <button type="button" className="adm-x" onClick={() => drop(p)} aria-label={`Scoate ${p.name || 'pachetul'}`} title="Scoate din ofertă">
+                    <Icon name="x" />
+                  </button>
+                </div>
               ))}
-              {adding === cat && (
-                <PackageRow
-                  category={cat}
-                  onCancel={() => setAdding('')}
-                  onChange={(p) => {
-                    setPackages((ps) => [...ps, p]);
-                    setAdding('');
-                  }}
-                />
-              )}
-            </ul>
+            <button type="button" className="adm-link" onClick={() => set([...list, { key: `n${Date.now()}`, category: cat, name: '', description: '', price: '', active: true }])}>
+              + Pachet la {label}
+            </button>
           </section>
-        );
-      })}
-
-      {archived.length > 0 && (
-        <section className="adm-card">
-          <button type="button" className="adm-link" onClick={() => setShowArchived((v) => !v)}>
-            {showArchived ? 'Ascunde' : 'Arată'} pachetele scoase din ofertă ({archived.length})
-          </button>
-          {showArchived && (
+        ))}
+        {off.length > 0 && (
+          <details className="adm-more">
+            <summary>Scoase din ofertă ({off.length})</summary>
             <ul className="adm-list">
-              {archived.map((p) => (
-                <li key={p.id}>
+              {off.map((p) => (
+                <li key={p.key}>
                   <span>
-                    {CATEGORY_LABEL[p.category]}: <strong>{p.name}</strong> <span className="adm-muted">{fmtEur(p.price)}</span>
+                    {p.name}{' '}
+                    <span className="adm-muted">
+                      {CATEGORY_LABEL[p.category]}, {fmtEur(toCents(p.price) || 0)}
+                    </span>
                   </span>
-                  <button type="button" className="adm-link" onClick={() => send(`/api/boss/packages/${p.id}`, 'PATCH', { active: true }).then((j) => replace(j.package))}>
+                  <button type="button" className="adm-link" onClick={() => patch(p.key, { active: true })}>
                     Pune înapoi
                   </button>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
-      )}
-    </div>
-  );
-}
-
-// Un pachet din listă; fără `pkg` e rândul unuia nou.
-function PackageRow({ pkg, category, onChange, onCancel }) {
-  const [form, setForm] = useState({ name: pkg?.name || '', description: pkg?.description || '', price: pkg ? toEuro(pkg.price) : '' });
-  const [state, setState] = useState({ busy: false, error: '', ok: '' });
-  const dirty = !pkg || form.name !== pkg.name || form.description !== pkg.description || form.price !== toEuro(pkg.price);
-
-  async function save(body) {
-    setState({ busy: true, error: '', ok: '' });
-    try {
-      const j = pkg ? await send(`/api/boss/packages/${pkg.id}`, 'PATCH', body) : await send('/api/boss/packages', 'POST', { ...body, category });
-      onChange(j.package);
-      if (!pkg) return;
-      setForm({ name: j.package.name, description: j.package.description, price: toEuro(j.package.price) });
-      setState({ busy: false, error: '', ok: 'Salvat.' });
-    } catch (err) {
-      setState({ busy: false, error: err.message, ok: '' });
-    }
-  }
-
-  return (
-    <li className="adm-pkg">
-      <form
-        className="adm-pkg__form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save(form);
-        }}
-      >
-        <label className="field adm-pkg__name">
-          <span>Nume</span>
-          <input value={form.name} maxLength={80} onChange={(e) => setForm({ ...form, name: e.target.value })} required autoFocus={!pkg} placeholder={pkg ? undefined : 'ex. Ring de dans LED'} />
-        </label>
-        <label className="field adm-pkg__desc">
-          <span>Descriere (o vede clientul)</span>
-          <input value={form.description} maxLength={300} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        </label>
-        <label className="field adm-pkg__price">
-          <span>Preț (€){pkg?.price === 0 && !dirty && ', lipsește'}</span>
-          <input type="number" min={0} step="0.01" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-        </label>
-        <div className="adm-pkg__actions">
-          <button type="button" className="adm-link" disabled={state.busy} onClick={() => (pkg ? save({ active: false }) : onCancel())}>
-            {pkg ? 'Scoate' : 'Renunță'}
-          </button>
-          <button className="btn btn--small" type="submit" disabled={!dirty || state.busy}>
-            Salvează
-          </button>
-        </div>
-        {state.error && <span className="adm-error adm-small adm-pkg__msg">{state.error}</span>}
-        {state.ok && !dirty && <span className="adm-ok adm-small adm-pkg__msg">{state.ok}</span>}
-      </form>
-    </li>
+          </details>
+        )}
+        <FormFoot state={state} stick left={dirty && <span className="adm-muted adm-small">Ai schimbări nesalvate.</span>} />
+      </div>
+    </form>
   );
 }
