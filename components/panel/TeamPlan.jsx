@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
 import { useUnsaved } from './UnsavedGuard';
@@ -11,7 +11,7 @@ import PlanEditor, { toDraft, fromDraft } from '../PlanEditor';
 // Planul serii pe pagina echipei. DJ-ul îl poate schimba oricând, și după ce s-a blocat pentru client,
 // și are notițele lui, pe care clientul nu le vede.
 export default function TeamPlan({ eventId, plan, starter, djNotes: initialNotes, locked }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => toDraft(plan?.moments?.length ? plan : starter));
   const [djNotes, setDjNotes] = useState(initialNotes);
@@ -25,7 +25,7 @@ export default function TeamPlan({ eventId, plan, starter, djNotes: initialNotes
     setDraft(toDraft(j.plan));
     setDirty(false);
     setEditing(false);
-    router.refresh();
+    refresh();
   }
 
   // Renunți: revine planul salvat.

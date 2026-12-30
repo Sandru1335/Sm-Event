@@ -1,4 +1,4 @@
-// Primește formularul „Hai să ne cunoaștem” de pe site: devine un eveniment neconfirmat și apare în „De făcut”.
+// Primește formularul „Hai să ne cunoaștem” de pe site: devine un eveniment neconfirmat și apare în Alerte.
 // Boss-ul primește un email, iar clientul o confirmare (dacă emailul e setat).
 import { addLead, repeatLead } from '@/lib/store';
 import { notifyNewLead } from '@/lib/notify';

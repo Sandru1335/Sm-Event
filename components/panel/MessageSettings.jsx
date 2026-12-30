@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { plural } from '@/lib/dates';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
@@ -20,7 +20,7 @@ const VARS = {
 
 // Toate emailurile pe care le trimite aplicația: unde ajung ale tale, care sunt pornite și textele pentru clienți.
 export default function MessageSettings({ notify, auto, messages, editable, defaults, mail, outbox }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [n, setN] = useState(notify);
   const [a, setA] = useState(auto);
   const [open, setOpen] = useState('');
@@ -35,7 +35,7 @@ export default function MessageSettings({ notify, auto, messages, editable, defa
     if (!(await save('/api/boss/email', 'PUT', n, ''))) return;
     if (!(await save('/api/boss/auto', 'PUT', a))) return;
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   const row = (key, label, hint, on, flip, extra) => (

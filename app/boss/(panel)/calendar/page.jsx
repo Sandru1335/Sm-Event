@@ -1,7 +1,7 @@
-import CalendarView from '@/components/views/CalendarView';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
-export default function Page(props) {
-  return <CalendarView zone="boss" {...props} />;
+// Calendarul e acum în Evenimente. Pagina rămâne doar pentru linkurile vechi.
+export default async function Page({ searchParams }) {
+  const keep = Object.entries((await searchParams) || {}).filter(([k, v]) => ['vedere', 'zi', 'luna'].includes(k) && typeof v === 'string');
+  redirect(`/boss/evenimente${keep.length ? `?${new URLSearchParams(keep)}` : ''}`);
 }

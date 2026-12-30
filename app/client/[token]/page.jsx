@@ -16,12 +16,14 @@ import PrintButton from '@/components/PrintButton';
 import PlanningForm from '@/components/PlanningForm';
 import { getPlanSettings } from '@/lib/planning';
 import { planFromTemplate, isEmptyPlan, planLocked } from '@/lib/plan';
+import ClauseText from '@/components/ClauseText';
 import CopyText from '@/components/CopyText';
 import { ConfirmProvider } from '@/components/panel/Confirm';
 import UnsavedGuard from '@/components/panel/UnsavedGuard';
 import '../client.css';
 
 export const dynamic = 'force-dynamic';
+export const viewport = { themeColor: '#ffffff' };
 export const metadata = { title: 'Pagina ta | Sound Masters', robots: { index: false, follow: false } };
 
 // Fila deschisă când clientul intră fără să aleagă: pasul la care a rămas.
@@ -65,11 +67,12 @@ export default async function ClientPortal({ params, searchParams }) {
   return (
     <ConfirmProvider>
       <UnsavedGuard />
+      <div className="light portal-page">
       <main className="portal">
         {o?.status === 'ciorna' && <p className="portal__draft no-print">Previzualizare: clientul nu vede oferta până nu o trimiți.</p>}
 
         <p className="portal__brand">{company.name}</p>
-        <p className="portal__paper">{[company.legalName, company.cui && `CUI ${company.cui}`, company.phone, company.email].filter(Boolean).join(' · ')}</p>
+        <p className="portal__paper">{[company.legalName, company.cui && `CUI ${company.cui}`, company.officePhone, company.email].filter(Boolean).join(' · ')}</p>
         <h1 className="portal__title">Bună, {first}</h1>
         <p className="portal__event">
           {[p.lead.type, p.lead.date ? fmtDay(p.lead.date) : '', p.lead.location, p.lead.guests ? plural(p.lead.guests, 'invitat', 'invitați') : ''].filter(Boolean).join(' · ')}
@@ -128,6 +131,12 @@ export default async function ClientPortal({ params, searchParams }) {
             </dl>
             {o.validUntil && !o.expired && o.status !== 'acceptata' && <p className="portal__muted portal__gap">Valabilă până la {fmtDay(o.validUntil)}.</p>}
             {o.clientNote && <p className="offer__note">{o.clientNote}</p>}
+            {o.conditions && (
+              <div className="portal__terms">
+                <h2 className="portal__h2">Condiții</h2>
+                <div className="portal__text">{o.conditions}</div>
+              </div>
+            )}
 
             <div className="portal__actions no-print">
               <PrintButton />
@@ -164,10 +173,9 @@ export default async function ClientPortal({ params, searchParams }) {
               )}
             </dl>
 
-            {p.terms && (
+            {p.clauses.length > 0 && (
               <div className="portal__terms">
-                <h2 className="portal__h2">Termenii</h2>
-                <div className="portal__text">{p.terms}</div>
+                <ClauseText clauses={p.clauses} />
               </div>
             )}
 
@@ -266,17 +274,17 @@ export default async function ClientPortal({ params, searchParams }) {
         <footer className="portal__foot">
           <p>
             {waiting ? 'Ți se potrivește? Spune-ne și o confirmăm noi. ' : 'Ai o întrebare? '}
-            {company.phone ? 'Scrie-ne sau sună-ne.' : 'Răspunde-ne pe WhatsApp, unde ai primit linkul, sau pe email.'}
+            {company.officePhone ? 'Scrie-ne sau sună-ne.' : 'Răspunde-ne pe WhatsApp, unde ai primit linkul, sau pe email.'}
           </p>
           <div className="portal__actions no-print">
-            {company.phone && (
-              <a className={`btn${waiting ? '' : ' btn--ghost'}`} href={waLink(company.phone, `Bună! Sunt ${p.lead.name}${p.lead.date ? `, pentru ${fmtDay(p.lead.date)}` : ''}.`)}>
+            {company.officePhone && (
+              <a className={`btn${waiting ? '' : ' btn--ghost'}`} href={waLink(company.officePhone, `Bună! Sunt ${p.lead.name}${p.lead.date ? `, pentru ${fmtDay(p.lead.date)}` : ''}.`)}>
                 WhatsApp
               </a>
             )}
-            {company.phone && (
-              <a className="btn btn--ghost" href={`tel:${company.phone.replace(/\s/g, '')}`}>
-                {company.phone}
+            {company.officePhone && (
+              <a className="btn btn--ghost" href={`tel:${company.officePhone.replace(/\s/g, '')}`}>
+                {company.officePhone}
               </a>
             )}
             <a className="btn btn--ghost" href={`mailto:${company.email}`}>
@@ -285,6 +293,7 @@ export default async function ClientPortal({ params, searchParams }) {
           </div>
         </footer>
       </main>
+      </div>
     </ConfirmProvider>
   );
 }

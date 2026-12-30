@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import HeadForm from './HeadForm';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
@@ -9,7 +9,7 @@ import useSave from './useSave';
 export function ExpensesHead({ year, categories, today }) {
   return (
     <HeadForm
-      back={{ href: `/boss/bani?an=${year}`, label: 'Bani' }}
+      back={{ href: `/boss/contabilitate?an=${year}`, label: 'Contabilitate' }}
       title={`Cheltuieli ${year}`}
       button="+ Cheltuială"
       formTitle="Cheltuială nouă"
@@ -20,7 +20,7 @@ export function ExpensesHead({ year, categories, today }) {
 
 // Cheltuială nouă: generală (pagina Cheltuieli) sau a unui eveniment (`eventId`, fila Bani).
 export default function ExpenseForm({ categories, today, eventId, onCancel }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const { state, save } = useSave();
 
   async function onSubmit(e) {
@@ -30,7 +30,7 @@ export default function ExpenseForm({ categories, today, eventId, onCancel }) {
     if (eventId) data.eventId = eventId;
     if (!(await save('/api/boss/expenses', 'POST', data, 'Cheltuiala e trecută.'))) return;
     form.reset();
-    router.refresh();
+    refresh();
   }
 
   return (

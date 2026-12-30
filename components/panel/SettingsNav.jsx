@@ -6,6 +6,8 @@ const ITEMS = [
   ['/pachete', 'Pachete'],
   ['/setari/seara', 'Seara'],
   ['/site', 'Site'],
+  ['/templates/oferta', 'Template ofertă', true],
+  ['/templates/contract', 'Template contract', true],
   ['/setari/firma', 'Firma', true],
   ['/setari/mesaje', 'Mesaje', true],
   ['/setari/amortizare', 'Amortizare', true],

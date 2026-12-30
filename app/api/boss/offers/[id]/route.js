@@ -1,5 +1,5 @@
 // Salvează oferta: liniile, reducerea, DJ-ul cu onorariul lui (doar boss-ul), nota și valabilitatea.
-import { saveOffer, hideFee } from '@/lib/sales';
+import { saveOffer, getOffer, hideFee } from '@/lib/sales';
 import { getMember } from '@/lib/store';
 import { CATEGORY_LABEL, toCents } from '@/lib/money';
 import { json, fail, readJson, requireZone } from '@/lib/http';
@@ -11,6 +11,8 @@ export async function PATCH(request, { params }) {
   const { session, response } = await requireZone(request, 'any');
   if (response) return response;
   if (!/^\d+$/.test(id)) return fail('Oferta nu există.', 404);
+  // Oferta unui contract schimbă și contractul, deci o schimbă doar boss-ul.
+  if (session.zone !== 'boss' && (await getOffer(id))?.contract) return fail('Oferta are contract, deci o schimbă doar boss-ul.', 403);
   const b = await readJson(request);
   if (!b || !Array.isArray(b.items)) return fail('Date invalide.');
   if (b.items.length > 60) return fail('Prea multe linii.');

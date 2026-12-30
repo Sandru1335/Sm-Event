@@ -22,7 +22,7 @@ export const viewport = {
   viewportFit: 'cover', // ca meniul de jos să știe cât loc ocupă bara iPhone-ului
 };
 
-const FONTS = ['instrument-sans-latin', 'instrument-sans-latin-ext', 'big-shoulders-latin', 'big-shoulders-latin-ext'];
+const FONTS = ['open-sans-latin', 'open-sans-latin-ext'];
 
 export default function RootLayout({ children }) {
   return (

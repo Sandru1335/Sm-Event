@@ -26,8 +26,8 @@
   color: var(--paper);
 }
 .tabs a[aria-current='page'] {
-  border-bottom-color: var(--signal);
-  color: var(--paper);
+  border-bottom-color: var(--sm-cyan);
+  color: var(--sm-cyan-text);
 }
 .tabs a:focus-visible {
   outline-offset: -2px;

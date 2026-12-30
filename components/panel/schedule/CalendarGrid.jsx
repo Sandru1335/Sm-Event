@@ -290,7 +290,7 @@ export default function CalendarGrid({
   });
 
   const minWidth = showResources && columns.length > 1 ? 64 + columns.length * 168 : undefined;
-  const editable = (ev) => Boolean(ev.event) && (ev.event.status === 'confirmat' || ev.event.status === 'neconfirmat');
+  const editable = (ev) => Boolean(ev.event) && (['draft', 'neconfirmat', 'confirmat'].includes(ev.event.status));
 
   // Rândul „toată ziua” ia loc doar când are ce arăta; gol, rămâne o dungă pe care poți trage.
   const bare = !events.some((e) => e.allDay);
@@ -355,7 +355,7 @@ export default function CalendarGrid({
           }
           const look = lookFor(ev, now);
           return {
-            className: `cal-event${highlightedId === ev.id ? ' rbc-event-flash' : ''}${look.outline ? ' cal-event-outline' : ''}`,
+            className: `cal-event${highlightedId === ev.id ? ' rbc-event-flash' : ''}${look.outline ? ' cal-event-outline' : ''}${look.dashed ? ' cal-event-dashed' : ''}`,
             style: { '--bg': look.bg, color: look.text, '--c': look.accent },
           };
         }}

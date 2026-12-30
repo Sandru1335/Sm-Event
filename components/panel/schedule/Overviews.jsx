@@ -14,7 +14,7 @@ import { hm } from './model';
 const WEEKDAYS = ['lun.', 'mar.', 'mie.', 'joi', 'vin.', 'sâm.', 'dum.'];
 
 // Un eveniment pe un rând mic: ora, punctul cu culoarea statusului, titlul. Fără `onClick` (pe telefon) e doar punctul.
-export function VisitLine({ item, color, onClick }) {
+export function VisitLine({ item, dot, onClick }) {
   const Tag = onClick ? 'button' : 'span';
   return (
     <Tag
@@ -28,7 +28,7 @@ export function VisitLine({ item, color, onClick }) {
       })}
       className={`sch-line${item.status === 'anulat' ? ' is-anulat' : ''}${item.meeting ? ' sch-line--meet' : ''}`}
     >
-      <span className="sch-dot" style={{ background: color }} />
+      <span className="sch-dot" style={dot} />
       {!item.allDay && <span className="sch-time">{hm(item.start)}</span>}
       <span className="sch-name">{item.title}</span>
     </Tag>
@@ -54,7 +54,7 @@ export function offBands(week, offByDay) {
   return out;
 }
 
-export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names, compact, onOpenDay, onOpenItem, onShowMore, onPickDays, onOpenOff, myId }) {
+export function MonthOverview({ day, today, itemsByDay, offByDay, dotOf, names, compact, onOpenDay, onOpenItem, onShowMore, onPickDays, onOpenOff, myId }) {
   // Apeși pe o zi (sau ții apăsat și tragi peste altele): onPickDays(de la, până la).
   const [sel, setSel] = useState(null);
   useEffect(() => {
@@ -150,7 +150,7 @@ export function MonthOverview({ day, today, itemsByDay, offByDay, colorOf, names
               )}
               <div className="sch-items">
                 {shown.map((it) => (
-                  <VisitLine key={it.id} item={it} color={colorOf(it)} onClick={compact ? undefined : (e) => onOpenItem(it, anchorFrom(e))} />
+                  <VisitLine key={it.id} item={it} dot={dotOf(it)} onClick={compact ? undefined : (e) => onOpenItem(it, anchorFrom(e))} />
                 ))}
                 {more > 0 && !compact && (
                   <button type="button" className="sch-more" onClick={(e) => onShowMore(d, anchorFrom(e))}>

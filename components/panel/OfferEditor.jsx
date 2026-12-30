@@ -2,14 +2,17 @@
 
 import Icon from '@/components/Icon';
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { CATEGORIES, fmtEur, toEuro, toCents, offerTotals, advanceFor, ADVANCE_PERCENT } from '@/lib/money';
-import { fmtDay, fmtWhen } from '@/lib/dates';
+import { fmtDay, fmtWhen, todayInRomania } from '@/lib/dates';
 import { waLink } from '@/lib/whatsapp';
-import { firstName, theEvent } from '@/lib/wording';
+import { offerValues, fillMessage } from '@/lib/templates';
+import { addDays } from '@/lib/calendar';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
 import { useUnsaved } from './UnsavedGuard';
+import { useConfirm } from './Confirm';
+import { contractPrompt } from './contractPrompt';
 
 let keySeq = 0;
 const withKey = (it) => ({ ...it, key: ++keySeq, unitPrice: toEuro(it.unitPrice) });
@@ -21,12 +24,22 @@ const fit = (el) => {
   el.style.height = `${el.scrollHeight + 2}px`;
 };
 
-// Oferta, direct în fișa evenimentului. Două acțiuni: salvezi, apoi o trimiți pe WhatsApp.
-// O confirmi punând evenimentul pe „Confirmat”: atunci devine contract. `offer` e null până la prima salvare.
+// Oferta nouă pornește din template: pachetele, mesajul și valabilitatea alese de boss.
+const fromTemplate = (t, packages) => ({
+  items: t.packages.map(({ id, qty }) => ({ p: packages.find((x) => x.id === id), qty })).filter((x) => x.p).map(({ p, qty }) => ({ packageId: p.id, category: p.category, name: p.name, description: p.description, qty, unitPrice: p.price })),
+  validUntil: t.validDays ? addDays(todayInRomania(), Number(t.validDays)) : '',
+  clientNote: t.note,
+});
+
+// Oferta, direct în fișa evenimentului: o salvezi, o trimiți pe WhatsApp, apoi treci că a acceptat-o clientul.
+// Contractul îl generează din ea doar boss-ul (`boss`). `offer` e null până la prima salvare.
+// `template`: template-ul de ofertă. `gaps`: ce ar rămâne gol în contract. `office`: telefonul firmei, pentru mesaj.
 // `accepted`: oferta unui contract nesemnat și neplătit. Se schimbă liniile, reducerea și mesajul, iar contractul ia totalul nou.
-export default function OfferEditor({ offer: initial, leadId, client, packages, djs = [], djBusy = {}, showFee, confirmed = false, eventId, seenAt = '', accepted = false, onClose }) {
-  const router = useRouter();
-  const [offer, setOffer] = useState(initial);
+export default function OfferEditor({ offer: saved0, template, office = '', gaps = [], leadId, client, packages, djs = [], djBusy = {}, boss = false, eventId, seenAt = '', accepted = false, onClose }) {
+  const refresh = useRefresh();
+  const confirm = useConfirm();
+  const [offer, setOffer] = useState(saved0);
+  const [initial] = useState(() => saved0 || (template && fromTemplate(template, packages)));
   const [items, setItems] = useState(() => (initial?.items || []).map(withKey));
   const [form, setForm] = useState({
     dj: initial?.dj || '',
@@ -72,36 +85,35 @@ export default function OfferEditor({ offer: initial, leadId, client, packages, 
       setOffer({ id });
     }
     const { djFee, ...rest } = form;
-    const j = await save(`/api/boss/offers/${id}`, 'PATCH', { ...rest, ...(showFee && { djFee }), items: items.map(({ key, ...it }) => it) }, 'Salvată.');
+    const j = await save(`/api/boss/offers/${id}`, 'PATCH', { ...rest, ...(boss && { djFee }), items: items.map(({ key, ...it }) => it) }, 'Salvată.');
     if (!j) return;
     setOffer(j.offer);
     setDirty(false);
-    router.refresh();
+    refresh();
     onClose?.();
   }
 
   async function sendWhatsApp() {
-    const first = firstName(client.name);
-    const text = [
-      `Bună${first ? `, ${first}` : ''}! Aici e oferta Sound Masters pentru ${theEvent(client.date)}:`,
-      `${window.location.origin}/client/${client.token}?tab=oferta`,
-      `Total: ${fmtEur(totals.total)}.`,
-      form.validUntil ? `Oferta e valabilă până la ${fmtDay(form.validUntil)}.` : '',
-      'Dacă îți place, spune-ne și o confirmăm noi. Pentru întrebări, scrie-ne aici.',
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const link = `${window.location.origin}/client/${client.token}?tab=oferta`;
+    const text = fillMessage(template.message, offerValues({ client, totals, validUntil: form.validUntil, link, phone: office }));
     window.open(waLink(client.phone, text), '_blank', 'noopener');
     if (offer.status === 'trimisa') return;
     const j = await save(`/api/boss/offers/${offer.id}/status`, 'POST', { status: 'trimisa' }, 'Trimisă.');
     if (!j) return;
     setOffer(j.offer);
-    router.refresh();
+    refresh();
   }
 
-  // Eveniment deja confirmat, ofertă făcută după: contractul se face de aici.
+  async function setAgreed(agreed) {
+    const j = await save(`/api/boss/offers/${offer.id}/status`, 'POST', { agreed }, '');
+    if (!j) return;
+    setOffer(j.offer);
+    refresh();
+  }
+
   async function makeContract() {
-    if (await save(`/api/boss/events/${eventId}`, 'PATCH', { status: 'confirmat' }, '')) router.refresh();
+    if (!(await confirm(contractPrompt({ total: totals.total, advance: advanceFor(totals.total), gaps })))) return;
+    if (await save(`/api/boss/events/${eventId}`, 'PATCH', { status: 'confirmat' }, '')) refresh();
   }
 
   const money = { type: 'number', min: 0, step: '0.01', inputMode: 'decimal' };
@@ -109,12 +121,17 @@ export default function OfferEditor({ offer: initial, leadId, client, packages, 
     <button type="button" className="adm-link" onClick={onClose}>
       Renunță
     </button>
-  ) : confirmed && ready ? (
-    <button type="button" className="adm-link" onClick={makeContract} disabled={state.busy}>
-      Evenimentul e confirmat: fă contractul
-    </button>
+  ) : ready && offer.agreedAt ? (
+    <span className="adm-small">
+      <span className="adm-ok">Clientul a acceptat oferta.</span> {!boss && 'Contractul îl generează boss-ul.'}{' '}
+      <button type="button" className="adm-link" onClick={() => setAgreed(false)} disabled={state.busy}>
+        N-a acceptat-o
+      </button>
+    </span>
   ) : ready ? (
-    <span className="adm-muted adm-small">Când clientul spune da, pune evenimentul pe „Confirmat” și se face contractul.</span>
+    <button type="button" className="adm-link" onClick={() => setAgreed(true)} disabled={state.busy}>
+      Clientul a acceptat oferta
+    </button>
   ) : saved && !totals.total ? (
     <span className="adm-warn adm-small">Pune prețurile ca s-o poți trimite. Prețurile standard se trec o dată, în Setări, la Pachete.</span>
   ) : !client.phone ? (
@@ -222,7 +239,7 @@ export default function OfferEditor({ offer: initial, leadId, client, packages, 
               </select>
               {form.dj && djBusy[form.dj] && <em className="adm-warn adm-small">În ziua evenimentului {djBusy[form.dj]}.</em>}
             </label>
-            {showFee && (
+            {boss && (
               <label className="field">
                 <span>Onorariu DJ (€), îl vezi doar tu</span>
                 <input {...money} value={form.djFee} onChange={(e) => change({ djFee: e.target.value })} />
@@ -248,14 +265,19 @@ export default function OfferEditor({ offer: initial, leadId, client, packages, 
       </div>
 
       <FormFoot state={state} stick left={hint}>
-        {!accepted && (
-          <button className={`btn btn--small${ready ? '' : ' btn--ghost'}`} type="button" onClick={sendWhatsApp} disabled={!ready || !client.phone || state.busy}>
-            Trimite pe WhatsApp
-          </button>
-        )}
         <button className={`btn btn--small${ready && !accepted ? ' btn--ghost' : ''}`} type="submit" disabled={state.busy}>
           {state.busy ? 'Se salvează…' : 'Salvează'}
         </button>
+        {!accepted && (
+          <button className={`btn btn--small${ready && !offer.agreedAt ? '' : ' btn--ghost'}`} type="button" onClick={sendWhatsApp} disabled={!ready || !client.phone || state.busy}>
+            Trimite pe WhatsApp
+          </button>
+        )}
+        {!accepted && boss && ready && (
+          <button className={`btn btn--small${offer.agreedAt ? '' : ' btn--ghost'}`} type="button" onClick={makeContract} disabled={state.busy || !client.phone}>
+            Generează contractul din ofertă
+          </button>
+        )}
       </FormFoot>
     </form>
   );

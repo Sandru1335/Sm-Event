@@ -10,13 +10,14 @@ const TEXT = {
 };
 
 // Trimite clientului, pe WhatsApp, pagina lui deschisă la fila potrivită (planificare sau plăți).
-export default function SendLink({ token, tab, name, phone, date, children, className = 'btn btn--small' }) {
+// Mesajul pleacă de pe telefonul celui care apasă; `office` e numărul firmei, ca clientul să știe unde sună.
+export default function SendLink({ token, tab, name, phone, date, office = '', children, className = 'btn btn--small' }) {
   const [origin, setOrigin] = useState('');
   useEffect(() => setOrigin(window.location.origin), []);
   if (!phone) return null;
   const first = firstName(name);
   const [before, after] = TEXT[tab](theEvent(date));
-  const text = [`Bună${first ? `, ${first}` : ''}! ${before}`, `${origin}/client/${token}?tab=${tab}`, after].filter(Boolean).join('\n');
+  const text = [`Bună${first ? `, ${first}` : ''}! ${before}`, `${origin}/client/${token}?tab=${tab}`, after, office && `Pentru întrebări, ne găsești la ${office}.`].filter(Boolean).join('\n');
   return (
     <a className={className} href={origin ? waLink(phone, text) : undefined} target="_blank" rel="noopener noreferrer">
       {children}

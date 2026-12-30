@@ -4,7 +4,7 @@
 
 import { NO_CREW, addDays } from '@/lib/calendar';
 
-export const MEET_COL = { id: '__intalniri', name: 'Întâlniri cu clienții', color: '#f3f1fa' };
+export const MEET_COL = { id: '__intalniri', name: 'Întâlniri cu clienții', color: '#1c6d79' };
 const BLOCK_HOURS = 3;
 
 export const at = (day, time = '00:00') => new Date(`${day}T${time}:00`);
@@ -25,6 +25,7 @@ export function eventItem(e) {
     resourceId: e.crew.length ? e.crew : [NO_CREW.slug],
     event: e,
     status: e.status,
+    missing: e.missing,
   };
 }
 

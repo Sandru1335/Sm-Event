@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
 import TimeSelect from './TimeSelect';
@@ -16,7 +16,7 @@ import { fmtDayLong } from '@/lib/dates';
 // Detaliile evenimentului, singurul loc unde se schimbă: când, unde, cine e contactul, cine merge, întâlnirea și notițele.
 // Se copiază singure pe contract și pe pagina clientului. Statusul e sus, lângă titlu.
 export default function EventDetailsForm({ event, members, hasContract, schedule, meetingAt = '', notes = '' }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [crew, setCrew] = useState(event.crew);
   const [date, setDate] = useState(event.date);
   const [dirty, setDirty] = useState(false);
@@ -27,12 +27,12 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
   async function onSubmit(e) {
     e.preventDefault();
     const { meetDay, meetTime, ...data } = Object.fromEntries(new FormData(e.currentTarget));
-    const p = checkPhone(data.clientPhone, { required: true });
+    const p = checkPhone(data.clientPhone, { required: event.status !== 'draft' });
     if (p.error) return fail(p.error);
     if (Boolean(meetDay) !== Boolean(meetTime)) return fail('La întâlnire alege și ziua, și ora.');
     if (!(await save(`/api/boss/events/${event.id}`, 'PATCH', { ...data, clientPhone: p.phone, crew, meetingAt: meetDay ? `${meetDay}T${meetTime}` : '' }))) return;
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   return (
@@ -84,7 +84,7 @@ export default function EventDetailsForm({ event, members, hasContract, schedule
           </label>
           <label className="field field--half">
             <span>Telefon</span>
-            <input name="clientPhone" type="tel" inputMode="tel" required maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
+            <input name="clientPhone" type="tel" inputMode="tel" required={event.status !== 'draft'} maxLength={30} defaultValue={event.clientPhone} placeholder="0722 123 456" />
           </label>
           <label className="field">
             <span>Email</span>

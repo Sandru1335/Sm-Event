@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import HeadForm from './HeadForm';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
@@ -14,7 +14,7 @@ export function WarehouseHead({ categories }) {
 
 // Adaugă sau schimbă un echipament. Prețul de achiziție îl pune boss-ul, din Setări.
 export default function EquipmentForm({ item, categories, onCancel }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const editing = Boolean(item);
   const [dirty, setDirty] = useState(false);
   const { state, save, clear } = useSave();
@@ -29,7 +29,7 @@ export default function EquipmentForm({ item, categories, onCancel }) {
     if (!j) return;
     setDirty(false);
     if (!editing) form.reset();
-    router.refresh();
+    refresh();
   }
 
   return (

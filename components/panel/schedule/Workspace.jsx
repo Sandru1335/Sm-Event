@@ -1,28 +1,32 @@
 'use client';
 
 // Calendarul Sound Masters, pornit din programatorul clinicii (my_clinic, src/features/scheduling): bara cu Astăzi,
-// săgeți și data pe care apeși ca să sari la o zi; vederile Zi, Săptămână, Lună; filtrul pe oameni.
+// săgeți și data pe care apeși ca să sari la o zi; vederile Zi, Săptămână, Lună, Listă; filtrul pe oameni.
 // Medicii devin oamenii echipei, programările devin evenimente, concediul devine „nu pot”.
 // E la fel pentru boss și echipă: apeși pe o zi sau pe o oră liberă și completezi direct evenimentul nou, iar
 // evenimentele se mută cu mouse-ul. Fără oră aleasă pornesc la 17:00. Culoarea spune statusul.
 // În plus, fiecare om din echipă își pune zilele în care nu poate, trăgând peste ele sau din „Nu pot”.
-// Înălțimea orelor se schimbă din rotiță (vezi CalendarGrid). Lista evenimentelor e pagina Evenimente.
+// Înălțimea orelor se schimbă din rotiță (vezi CalendarGrid). Vederea Listă (ListView) are anul întreg, în ordine.
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { VIEWS, NO_CREW, isView, rangeLabel, step, addDays, fmtDayLong, isDay } from '@/lib/calendar';
+import useRefresh from '../useRefresh';
+import { VIEWS, NO_CREW, rangeLabel, step, addDays, fmtDayLong, isDay } from '@/lib/calendar';
 import Icon from '@/components/Icon';
 import { useConfirm } from '../Confirm';
 import PopoverShell, { anchorFrom } from './PopoverShell';
 import DateJump from './DateJump';
 import PeopleFilter from './PeopleFilter';
 import { MonthOverview, VisitLine } from './Overviews';
+import ListView from './ListView';
 import { MEET_COL, at, dayOf, hm, blockEnd, eventItem, meetingItem } from './model';
-import { lookFor, LEGEND, STATUS_LOOK } from './colors';
+import { lookFor, dotStyle, LEGEND, STATUS_LOOK } from './colors';
 import NewEventForm from '../NewEventForm';
 import { api } from '@/lib/api';
+import { writePrefs } from '@/lib/calendarPrefs';
+import { mapsLink } from '@/lib/maps';
 import { plural } from '@/lib/dates';
 import FormFoot from '../FormFoot';
 
@@ -32,29 +36,16 @@ const GRID_VIEW = { zi: 'day', saptamana: 'week' };
 const DRAFT_SELECTOR = '[data-draft="1"]';
 const DEFAULT_START = '17:00';
 
-function readStore(key, fallback) {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function writeStore(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Navigare privată: setarea doar nu se ține minte.
-  }
-}
 const isTyping = (el) => el instanceof HTMLElement && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
 
-export default function Workspace({ data, base, myId = null, explicitView = false, newEvent }) {
+// `prefs`: vederea, anulatele și oamenii aleși, din cookie. `phone`: serverul bănuiește după browser, ca prima afișare să fie cea bună.
+// `list`: rândurile vederii Listă.
+export default function Workspace({ data, list, prefs, phone = false, base, myId = null, newEvent }) {
   const router = useRouter();
+  const refresh = useRefresh();
   const confirm = useConfirm();
   const { zone, view, day, today, people, events, daysOff, meetings, busy } = data;
   const canOff = Boolean(myId);
-  const storeKey = `sm.cal.${zone}`;
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -66,50 +57,39 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
   const [draft, setDraft] = useState(null);
   const [highlightedId, setHighlightedId] = useState(null);
   const [patches, setPatches] = useState({});
-  const [showCancelled, setShowCancelled] = useState(false);
-  const [selectedIds, setSelectedIds] = useState(null);
+  const [showCancelled, setShowCancelled] = useState(prefs.cancelled);
+  const [selectedIds, setSelectedIds] = useState(prefs.people);
   const [showOff, setShowOff] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(phone);
   const [message, setMessage] = useState('');
 
   // Cât vin zilele cerute, o linie subțire arată că se lucrează; calendarul de acum rămâne pe ecran.
   const [waiting, startMove] = useTransition();
   const go = useCallback(
-    (d, v = view, replace = false) => {
-      const url = `${base}?zi=${d}&vedere=${v}`;
-      startMove(() => (replace ? router.replace(url, { scroll: false }) : router.push(url, { scroll: false })));
-    },
+    (d, v = view) => startMove(() => router.push(`${base}?zi=${d}&vedere=${v}`, { scroll: false })),
     [base, view, router],
   );
+  const remember = (over) => writePrefs(zone, { view, cancelled: showCancelled, people: selectedIds, ...over });
   const setView = (v) => {
-    writeStore(`${storeKey}.view`, v);
+    remember({ view: v });
     go(day, v);
   };
 
-  // Vederea, oamenii aleși și „Anulat” se țin minte în browser. Pe telefon pornește cu luna.
   useEffect(() => {
-    setShowCancelled(readStore(`${storeKey}.cancelled`, false));
-    setSelectedIds(readStore(`${storeKey}.people`, null));
     const mq = window.matchMedia('(max-width: 767px)');
     const sync = () => setIsMobile(mq.matches);
     sync();
     mq.addEventListener('change', sync);
-    if (!explicitView) {
-      const saved = readStore(`${storeKey}.view`, null);
-      const wanted = isView(saved) ? saved : mq.matches ? 'luna' : 'saptamana';
-      if (wanted !== view) go(day, wanted, true);
-    }
     return () => mq.removeEventListener('change', sync);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function changeShowCancelled(next) {
     setShowCancelled(next);
-    writeStore(`${storeKey}.cancelled`, next);
+    remember({ cancelled: next });
   }
   function changeSelected(next) {
     setSelectedIds(next);
-    writeStore(`${storeKey}.people`, next);
+    remember({ people: next });
   }
   const flash = (id) => {
     setHighlightedId(id);
@@ -201,7 +181,7 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
       return false;
     }
     flash(item.id);
-    router.refresh();
+    refresh();
     return true;
   }
 
@@ -285,6 +265,7 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
       else if (key === 'd' || key === 'z') setView('zi');
       else if (key === 'w' || key === 's') setView('saptamana');
       else if (key === 'm') setView('luna');
+      else if (key === 'l') setView('lista');
       else if (e.key === 'ArrowLeft') go(step(view, day, -1));
       else if (e.key === 'ArrowRight') go(step(view, day, 1));
       else return;
@@ -316,7 +297,7 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
     return () => window.clearTimeout(t);
   }, [message]);
 
-  const colorOfItem = (it) => lookFor(it, now).accent;
+  const dotOf = (it) => dotStyle(lookFor(it, now));
   const itemsByDay = useMemo(() => {
     const map = {};
     for (const it of allItems) {
@@ -383,10 +364,10 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
             Nu pot: {hiddenOff.map((c) => c.name).join(', ')} · arată
           </button>
         )}
-        <ul className="sch-legend" aria-label="Culorile">
+        {view !== 'lista' && <ul className="sch-legend" aria-label="Culorile">
           {LEGEND.map((l) => (
             <li key={l.label}>
-              <span className="sch-dot" style={{ background: l.outline ? 'transparent' : l.accent, boxShadow: l.outline ? `inset 0 0 0 2px ${l.accent}` : undefined }} />
+              <span className="sch-dot" style={dotStyle(l)} />
               {l.label}
             </li>
           ))}
@@ -401,17 +382,19 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
               Anulat
             </button>
           </li>
-        </ul>
+        </ul>}
       </div>
 
       <div className={`sch-body${waiting ? ' is-waiting' : ''}`} aria-busy={waiting} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {view === 'luna' ? (
+        {view === 'lista' ? (
+          <ListView list={list} rows={list.rows.filter((r) => selection === null || (r.crew.length ? r.crew.some((s) => selection.includes(s)) : selection.includes(NO_CREW.slug)))} names={names} boss={zone === 'boss'} onNew={handleNew} year={day.slice(0, 4)} onNext={() => go(step(view, day, 1))} />
+        ) : view === 'luna' ? (
           <MonthOverview
             day={day}
             today={today}
             itemsByDay={itemsByDay}
             offByDay={offByDay}
-            colorOf={colorOfItem}
+            dotOf={dotOf}
             names={names}
             compact={isMobile}
             onPickDays={pickDays}
@@ -437,8 +420,9 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
               onItemDrop={handleDrop}
               onHeaderClick={(id) => {
                 if (!columns.some((c) => c.id === id && c.person)) return;
-                changeSelected([id]);
-                setView('saptamana');
+                setSelectedIds([id]);
+                remember({ people: [id], view: 'saptamana' });
+                go(day, 'saptamana');
               }}
               offOn={offOn}
               highlightedId={highlightedId}
@@ -475,7 +459,7 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
         >
           <div className="sch-items">
             {(itemsByDay[popover.day] || []).map((it) => (
-              <VisitLine key={it.id} item={it} color={colorOfItem(it)} onClick={(e) => setPopover({ type: 'item', anchor: anchorFrom(e), item: it })} />
+              <VisitLine key={it.id} item={it} dot={dotOf(it)} onClick={(e) => setPopover({ type: 'item', anchor: anchorFrom(e), item: it })} />
             ))}
             {(offByDay[popover.day] || []).map((o) => (
               <button key={o.id} type="button" className="sch-off" onClick={(e) => setPopover({ type: 'offItem', anchor: anchorFrom(e), off: o })}>
@@ -511,18 +495,18 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
             defaultCrew={popover.crew}
             onDraft={onDraft}
             onCancel={closePopover}
-            onCreated={(j) => {
+            onCreated={(j, draft) => {
               closePopover();
-              setMessage('Evenimentul a fost adăugat.');
+              setMessage(draft ? 'Draftul a fost salvat. Îl termini din fișa lui.' : 'Evenimentul a fost adăugat.');
               flash(`e${j.id}`);
-              router.refresh();
+              refresh();
             }}
           />
         </PopoverShell>
       )}
 
       {popover?.type === 'off' && (
-        <OffPopover anchor={popover.anchor} from={popover.from} to={popover.to} today={today} onClose={closePopover} onSaved={(n) => (closePopover(), setMessage(n), router.refresh())} />
+        <OffPopover anchor={popover.anchor} from={popover.from} to={popover.to} today={today} onClose={closePopover} onSaved={(n) => (closePopover(), setMessage(n), refresh())} />
       )}
 
       {popover?.type === 'offItem' && (
@@ -531,7 +515,7 @@ export default function Workspace({ data, base, myId = null, explicitView = fals
           onClose={closePopover}
           width={300}
           title={`${names[popover.off.slug]} nu poate`}
-          footer={popover.off.slug === myId ? <RemoveOff off={popover.off} onDone={(n) => (closePopover(), setMessage(n), router.refresh())} /> : null}
+          footer={popover.off.slug === myId ? <RemoveOff off={popover.off} onDone={(n) => (closePopover(), setMessage(n), refresh())} /> : null}
         >
           <p className="pop__when">{fmtDayLong(popover.off.day)}</p>
           {popover.off.note && <p>{popover.off.note}</p>}
@@ -584,7 +568,7 @@ function ItemPopover({ anchor, item, names, myId, now, onClose }) {
       <p className="pop__when">
         {fmtDayLong(e.date)}
         {!item.allDay && `, de la ${hm(item.start)}`}
-        <span className="sch-status" style={{ '--s': look.accent }}>
+        <span className="sch-status" style={{ '--s': look.text, '--s-bg': look.bg }}>
           {look.label}
         </span>
       </p>
@@ -598,7 +582,11 @@ function ItemPopover({ anchor, item, names, myId, now, onClose }) {
         {e.location && (
           <>
             <dt>Locație</dt>
-            <dd>{e.location}</dd>
+            <dd>
+              <a href={mapsLink(e.location, e.address)} target="_blank" rel="noopener noreferrer">
+                {e.location}
+              </a>
+            </dd>
           </>
         )}
         {(e.clientName || e.clientPhone) && (
@@ -611,6 +599,12 @@ function ItemPopover({ anchor, item, names, myId, now, onClose }) {
         )}
         <dt>Echipa</dt>
         <dd>{e.crew.map((s) => `${names[s] || s}${s === myId ? ' (tu)' : ''}`).join(', ') || 'nimeni încă'}</dd>
+        {e.missing.length > 0 && (
+          <>
+            <dt>Lipsește</dt>
+            <dd className="adm-warn">{e.missing.join(', ')}</dd>
+          </>
+        )}
       </dl>
     </PopoverShell>
   );

@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { fmtEur, toEuro } from '@/lib/money';
 import { fmtDayShort, todayInRomania } from '@/lib/dates';
-import useBase from './useBase';
 import useSave from './useSave';
 import FormFoot from './FormFoot';
 
@@ -15,8 +14,7 @@ const day = (iso) => fmtDayShort(todayInRomania(new Date(iso)));
 // Nu se anulează de aici: pui evenimentul pe „Anulat” și se anulează și contractul.
 // `due`: termenele, aceleași pe care le vede clientul ({ avans, rest }).
 export default function ContractControls({ contract, due = {}, children }) {
-  const router = useRouter();
-  const base = useBase();
+  const refresh = useRefresh();
   const [advance, setAdvance] = useState(null); // null: câmpul e închis
   const { state, save } = useSave();
   // Bifa se vede imediat; dacă nu s-a salvat, revine.
@@ -31,7 +29,7 @@ export default function ContractControls({ contract, due = {}, children }) {
     setPatch(j ? j.contract : {});
     if (!j) return;
     setAdvance(null);
-    router.refresh();
+    refresh();
   }
   const check = (key, on, label, amount, value) => (
     <li key={key}>
@@ -53,7 +51,7 @@ export default function ContractControls({ contract, due = {}, children }) {
         {off && <span className="adm-tag adm-tag--off">anulat</span>}
       </div>
       <ul className="adm-steps">
-        {check('semnat', c.status === 'semnat', `Semnat${c.signedAt ? ` online de ${c.signedName}, ${day(c.signedAt)}` : ''}`, undefined, (on) => ({ status: on ? 'semnat' : 'in_asteptare' }))}
+        {check('semnat', c.status === 'semnat', `Semnat${c.signedAt ? `${c.signedName ? ` online de ${c.signedName}` : ''}, ${day(c.signedAt)}` : ''}`, undefined, (on) => ({ status: on ? 'semnat' : 'in_asteptare' }))}
         {c.advance > 0 && check('avans', c.advancePaid, `Avans încasat${c.advancePaidAt ? `, ${day(c.advancePaidAt)}` : ''}`, c.advance, (on) => ({ advancePaid: on }))}
         {c.total > c.advance && check('rest', c.balancePaid, `${c.advance ? 'Rest încasat' : 'Încasat'}${c.balancePaidAt ? `, ${day(c.balancePaidAt)}` : ''}`, c.total - c.advance, (on) => ({ balancePaid: on }))}
       </ul>
@@ -84,7 +82,7 @@ export default function ContractControls({ contract, due = {}, children }) {
       )}
       {c.notes && <p className="adm-muted adm-small adm-section">{c.notes}</p>}
       <FormFoot state={state}>
-        <Link className="btn btn--small btn--ghost" href={`${base}/contracte/${c.id}`}>
+        <Link className="btn btn--small btn--ghost" href={`/boss/contracte/${c.id}`}>
           De printat
         </Link>
         {children}

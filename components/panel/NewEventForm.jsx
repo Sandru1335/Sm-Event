@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import CrewPicker from './CrewPicker';
 import LocationInput from './LocationInput';
 import TimeSelect, { roundSlot } from './TimeSelect';
@@ -10,15 +9,15 @@ import useBase from './useBase';
 import { api } from '@/lib/api';
 import { useUnsaved } from './UnsavedGuard';
 import { checkPhone } from '@/lib/phone';
+import { baseOf } from '@/lib/base';
 import { fmtDayLong } from '@/lib/dates';
 
-// Eveniment nou: din calendar, într-o fereastră mică lângă ziua pe care ai apăsat, sau din Evenimente,
-// unde data poate rămâne necompletată și o pui după, în detalii.
-// Titlul spune și ce eveniment e („Nuntă Ana și Mihai”). Pornește neconfirmat; dacă e deja sigur, alegi „Confirmat”.
+// Eveniment nou: într-o fereastră mică lângă ziua pe care ai apăsat în calendar.
+// Titlul spune și ce eveniment e („Nuntă Ana și Mihai”). Pornește neconfirmat; boss-ul îl poate pune direct pe „Confirmat”.
+// „Salvează ca draft”: ajunge titlul, restul îl completezi mai târziu.
 // Cât timp e deschisă, calendarul desenează blocul nou (onDraft). Salvat, rămâi în calendar (onCreated).
 export default function NewEventForm({ members, schedule, defaultDate, defaultStartTime = '17:00', defaultCrew = [], onCancel, onDraft, onCreated }) {
-  const router = useRouter();
-  const base = useBase();
+  const boss = useBase() === baseOf('boss');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(defaultDate || '');
   const [startTime, setStartTime] = useState(roundSlot(defaultStartTime) || '17:00');
@@ -40,23 +39,20 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
     return !p.error;
   }
 
-  async function onSubmit(e) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    if (!checkPhoneNow()) return;
+  async function submit(form, draft) {
+    if (draft ? phone && !checkPhoneNow() : !checkPhoneNow()) return;
     setState({ busy: true, error: '' });
     const data = Object.fromEntries(new FormData(form));
-    const j = await api('/api/boss/events', 'POST', { ...data, startTime, status, crew, clientPhone: phone });
+    const j = await api('/api/boss/events', 'POST', { ...data, startTime, status: draft ? 'draft' : status, crew, clientPhone: phone });
     if (j.error) {
       if (j.field) setErrors((x) => ({ ...x, [j.field]: j.error }));
       return setState({ busy: false, error: j.field ? '' : j.error });
     }
-    if (onCreated) return onCreated(j);
-    router.push(`${base}/evenimente/${j.id}`);
+    onCreated(j, draft);
   }
 
   return (
-    <form className="adm-newev" onSubmit={onSubmit} noValidate>
+    <form className="adm-newev" onSubmit={(e) => (e.preventDefault(), submit(e.currentTarget, false))} noValidate>
       <div className="adm-fields">
         <label className="field field--all">
           <span>Ce eveniment e și al cui</span>
@@ -75,7 +71,7 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
 
         <label className="field">
           <span>Data</span>
-          <input name="date" type="date" required={Boolean(defaultDate)} value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} />
+          <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} />
           {errors.date ? <em className="adm-error adm-small">{errors.date}</em> : date > '2000' && <em className="adm-muted adm-small">{fmtDayLong(date)}</em>}
         </label>
 
@@ -87,7 +83,7 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
         <LocationInput fillAddress="address" />
         <input type="hidden" name="address" />
 
-        <div className="field">
+        {boss && <div className="field">
           <span id="ev-status">Status</span>
           <div className="adm-seg" role="radiogroup" aria-labelledby="ev-status">
             {[
@@ -99,7 +95,7 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         <label className="field">
           <span>Persoana de contact</span>
@@ -132,7 +128,14 @@ export default function NewEventForm({ members, schedule, defaultDate, defaultSt
             Renunță
           </button>
         }
-      />
+      >
+        <button type="button" className="btn btn--small btn--ghost" disabled={state.busy} onClick={(e) => submit(e.currentTarget.form, true)}>
+          Salvează ca draft
+        </button>
+        <button type="submit" className="btn btn--small" disabled={state.busy}>
+          {state.busy ? 'Se salvează…' : 'Salvează'}
+        </button>
+      </FormFoot>
     </form>
   );
 }

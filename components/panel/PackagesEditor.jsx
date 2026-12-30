@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { CATEGORIES, CATEGORY_LABEL, fmtEur, toCents, toEuro } from '@/lib/money';
 import Icon from '@/components/Icon';
 import FormFoot from './FormFoot';
@@ -13,7 +13,7 @@ const rows = (list) => list.map((p) => ({ ...p, key: `p${p.id}`, price: p.price 
 // Catalogul de pachete: prețurile de la care pornesc ofertele. O singură listă și un singur Salvează.
 // Un pachet scos nu dispare din ofertele vechi și se poate pune înapoi.
 export default function PackagesEditor({ packages }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [list, setList] = useState(() => rows(packages));
   const [dirty, setDirty] = useState(false);
   const { state, save, clear } = useSave();
@@ -37,7 +37,7 @@ export default function PackagesEditor({ packages }) {
     if (!j) return;
     setList(rows(j.packages));
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   return (

@@ -1,15 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { ADVANCE_PERCENT } from '@/lib/money';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
 import { useUnsaved } from './UnsavedGuard';
 
-// Datele firmei și tot ce ajunge pe contract și la Plăți: unde se plătește, până când, textul și numerotarea.
+// Datele firmei și tot ce ajunge pe contract și la Plăți: unde se plătește, până când și numerotarea. Textul contractului
+// e la Template contract.
 export default function CompanySettings({ portal, series, year, next }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [f, setF] = useState(portal);
   const [num, setNum] = useState({ series, next });
   const [dirty, setDirty] = useState(false);
@@ -24,7 +25,7 @@ export default function CompanySettings({ portal, series, year, next }) {
     if ((num.series !== series || Number(num.next) !== next) && !(await save('/api/boss/numbering', 'POST', num, ''))) return;
     if (!(await save('/api/boss/portal', 'PUT', f))) return;
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   const field = (k, label, props, className = '') => (
@@ -46,6 +47,7 @@ export default function CompanySettings({ portal, series, year, next }) {
             {field('cui', 'CUI', { maxLength: 20 })}
             {field('phone', 'Telefon', { type: 'tel', inputMode: 'tel', maxLength: 30, placeholder: '0722 123 456' })}
             {field('address', 'Adresa', { maxLength: 200 }, 'field--2')}
+            {field('officePhone', 'Telefonul din mesaje și contracte, dacă e altul', { type: 'tel', inputMode: 'tel', maxLength: 30, placeholder: 'ex. numărul de la birou' }, 'field--2')}
             {field('email', 'Email', { type: 'email', maxLength: 120 })}
             {field('instagram', 'Instagram', { inputMode: 'url', maxLength: 300, placeholder: 'https://instagram.com/…' })}
             {field('facebook', 'Facebook', { inputMode: 'url', maxLength: 300, placeholder: 'https://facebook.com/…' })}
@@ -63,14 +65,7 @@ export default function CompanySettings({ portal, series, year, next }) {
           </div>
         </section>
         <section>
-          <h2 className="adm-h2">Contractul</h2>
-          <label className="field">
-            <span>Textul contractului (apare pe pagina clientului și pe contractul de printat)</span>
-            <textarea rows={12} maxLength={20000} value={f.terms} onChange={set('terms')} placeholder="Lasă-l citit de un avocat. Contractele deja făcute păstrează textul pe care l-au avut." />
-          </label>
-        </section>
-        <section>
-          <h2 className="adm-h2">Numerotare</h2>
+          <h2 className="adm-h2">Numerotarea contractelor</h2>
           <div className="adm-fields">
             <label className="field">
               <span>Serie</span>

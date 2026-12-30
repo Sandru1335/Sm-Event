@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import Icon from '@/components/Icon';
 import useBase from './useBase';
 import useSave from './useSave';
@@ -10,7 +10,7 @@ import { useConfirm } from './Confirm';
 
 // Cine e în echipă: adaugi sau scoți pe cineva. Numele, poza, textul și mixurile sunt în profilul fiecăruia.
 export default function SiteMembers({ members }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const base = useBase();
   const confirm = useConfirm();
   const [name, setName] = useState('');
@@ -24,14 +24,14 @@ export default function SiteMembers({ members }) {
       cancelLabel: 'Rămâne',
       danger: true,
     });
-    if (yes && (await save(`/api/boss/members/${m.slug}`, 'DELETE', undefined, ''))) router.refresh();
+    if (yes && (await save(`/api/boss/members/${m.slug}`, 'DELETE', undefined, ''))) refresh();
   }
 
   async function add(e) {
     e.preventDefault();
     if (!(await save('/api/boss/members', 'POST', { name: name.trim() }, 'Adăugat. Completează și profilul.'))) return;
     setName('');
-    router.refresh();
+    refresh();
   }
 
   return (

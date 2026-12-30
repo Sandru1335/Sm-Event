@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import MediaField from './MediaField';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
 import { useUnsaved } from './UnsavedGuard';
@@ -17,7 +17,7 @@ const LINKS = [
 
 // Profilul unui membru: ce apare pe site la „Meet the team” și emailul pentru invitațiile din calendar.
 export default function MemberEditor({ member: initial }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [m, setM] = useState(initial);
   const [form, setForm] = useState({
     name: initial.name,
@@ -44,7 +44,7 @@ export default function MemberEditor({ member: initial }) {
     setM(j.member);
     setForm((f) => ({ ...f, email: j.member.email || '', links: { ...j.member.links }, mixes: (j.member.mixes || []).join('\n') }));
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   return (

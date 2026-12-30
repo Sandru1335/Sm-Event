@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   await requireBoss();
   const year = Number(todayInRomania().slice(0, 4));
-  const [portal, series] = await Promise.all([getPortalSettings(), getSeries()]);
+  const [{ terms, ...portal }, series] = await Promise.all([getPortalSettings(), getSeries()]);
   const next = await nextContractNumber(series, year);
   return (
     <SettingsShell zone="boss" current="/setari/firma">

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { api } from '@/lib/api';
 
 // „Am sunat”: cererea nouă iese din „De sunat” și trece la pasul următor.
 export default function CalledButton({ eventId, name }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -17,7 +17,7 @@ export default function CalledButton({ eventId, name }) {
       onClick={async () => {
         setBusy(true);
         const j = await api(`/api/boss/events/${eventId}`, 'PATCH', { called: true });
-        if (!j.error) router.refresh();
+        if (!j.error) refresh();
         setBusy(false);
       }}
     >

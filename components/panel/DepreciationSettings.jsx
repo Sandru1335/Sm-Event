@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { fmtEur, toCents, toEuro } from '@/lib/money';
 import FormFoot from './FormFoot';
 import useSave from './useSave';
@@ -12,7 +12,7 @@ const euro = (v) => (v ? toEuro(v) : '');
 // Amortizarea: cât a costat fiecare echipament (totalul pentru toate bucățile), împărțit la ani × evenimente pe an.
 // Echipamentele le adaugă echipa, în Depozit.
 export default function DepreciationSettings({ years, eventsPerYear, items }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [f, setF] = useState({ years, eventsPerYear });
   const [prices, setPrices] = useState(() => Object.fromEntries(items.map((i) => [i.id, euro(i.purchasePrice)])));
   const [dirty, setDirty] = useState(false);
@@ -25,7 +25,7 @@ export default function DepreciationSettings({ years, eventsPerYear, items }) {
     const changed = Object.fromEntries(items.filter((i) => prices[i.id] !== euro(i.purchasePrice)).map((i) => [i.id, prices[i.id]]));
     if (!(await save('/api/boss/depreciation', 'PUT', { ...f, prices: changed }))) return;
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   const total = items.reduce((s, i) => s + (toCents(prices[i.id]) || 0), 0);

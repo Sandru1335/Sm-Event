@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { fmtEur, toEuro } from '@/lib/money';
 import { plural } from '@/lib/dates';
 import Icon from '@/components/Icon';
@@ -68,7 +68,7 @@ export default function EventMoney({ eventId, crew, money, members, categories, 
 
 // Cât primește fiecare om de la evenimentul ăsta și dacă a fost plătit.
 function Fees({ eventId, crew, pay: initial, members }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [pay, setPay] = useState(() => rows(initial));
   const [dirty, setDirty] = useState(false);
   const { state, save, clear } = useSave();
@@ -88,7 +88,7 @@ function Fees({ eventId, crew, pay: initial, members }) {
     if (!j) return;
     setPay(rows(j.money.pay));
     setDirty(false);
-    router.refresh();
+    refresh();
   }
 
   return (
@@ -143,14 +143,14 @@ function Fees({ eventId, crew, pay: initial, members }) {
 
 // Venitul scris de mână, doar la evenimentele fără contract.
 function Revenue({ eventId, value }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const [revenue, setRevenue] = useState(toEuro(value));
   const { state, save, clear } = useSave();
   useUnsaved(revenue !== toEuro(value));
 
   async function onSubmit(e) {
     e.preventDefault();
-    if (await save(`/api/boss/events/${eventId}/money`, 'PUT', { revenue })) router.refresh();
+    if (await save(`/api/boss/events/${eventId}/money`, 'PUT', { revenue })) refresh();
   }
 
   return (

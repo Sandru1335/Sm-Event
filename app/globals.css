@@ -1,53 +1,122 @@
 /* ─────────────────────────────────────────────────────────
    Sound Masters, landing
-   Paleta vine din filmări: negru de sală, lumină UV și roșul brandului.
+   Site-ul public e întunecat, ca sala; aplicația și pagina clientului sunt pe alb (.light).
    ───────────────────────────────────────────────────────── */
 
-/* Fonturile stau la noi, nu la Google: adresa vizitatorilor nu pleacă nicăieri, iar textul apare mai repede.
-   Licența OFL e lângă ele, în public/fonts. „latin-ext” are ă, ș și ț. */
+/* Open Sans, fontul din manualul de brand. Stă la noi, nu la Google: adresa vizitatorilor nu pleacă nicăieri.
+   Licența OFL e lângă el, în public/fonts. „latin-ext” are ă, ș și ț. */
 @font-face {
-  font-family: 'Instrument Sans';
-  font-weight: 400 700;
+  font-family: 'Open Sans';
+  font-weight: 300 800;
+  font-stretch: 75% 100%;
   font-display: swap;
-  src: url('/fonts/instrument-sans-latin-ext.woff2') format('woff2');
-  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+  src: url('/fonts/open-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+1EA-1ED, U+1F0, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2C9, U+2DD, U+2F3, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A3-20A4, U+20A7, U+20AA-20AB, U+2113;
 }
 @font-face {
-  font-family: 'Instrument Sans';
-  font-weight: 400 700;
+  font-family: 'Open Sans';
+  font-weight: 300 800;
+  font-stretch: 75% 100%;
   font-display: swap;
-  src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
-  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+  src: url('/fonts/open-sans-latin.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Același font, strâns: titlurile mari de pe site. */
+@font-face {
+  font-family: 'Open Sans Titlu';
+  font-weight: 300 800;
+  font-stretch: 75%;
+  font-display: swap;
+  src: url('/fonts/open-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+1EA-1ED, U+1F0, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2C9, U+2DD, U+2F3, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A3-20A4, U+20A7, U+20AA-20AB, U+2113;
 }
 @font-face {
-  font-family: 'Big Shoulders Display';
-  font-weight: 900;
+  font-family: 'Open Sans Titlu';
+  font-weight: 300 800;
+  font-stretch: 75%;
   font-display: swap;
-  src: url('/fonts/big-shoulders-latin-ext.woff2') format('woff2');
-  unicode-range: U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E;
-}
-@font-face {
-  font-family: 'Big Shoulders Display';
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/big-shoulders-latin.woff2') format('woff2');
-  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+  src: url('/fonts/open-sans-latin.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Culorile și fontul Sound Masters, din manualul de brand. */
 :root {
-  --ink: #000000;
-  --paper: #f3f1fa;
-  --haze: #9a97ae;
-  --line: rgba(243, 241, 250, 0.14);
-  --signal: #ff2e3b;
-  --uv: #6d4cff;
-  --panel: #15121f;
+  /* Neutre, tema deschisă */
+  --bg-page: #ffffff;
+  --bg-sidebar: #f8f9fa;
+  --bg-surface: #f0f4f9;
+  --border-subtle: #e1e3e1;
 
-  --display: 'Big Shoulders Display', 'Big Shoulders', Impact, 'Arial Narrow', sans-serif;
-  --body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Text */
+  --font-sans: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --text-primary: #1f1f1f;
+  --text-secondary: #5e5e5e;
+  --text-muted: #8e918f; /* doar pentru decor și câmpuri goale: pe alb se citește greu */
+
+  /* Accente, din logo */
+  --sm-cyan: #34a8b8;
+  --sm-cyan-hover: #288a98;
+  --sm-cyan-soft: #e6f5f7;
+  --sm-cyan-text: #1c6d79; /* turcoazul pentru scris pe alb: cel din logo e prea deschis ca să se citească */
+  --on-cyan: #06262b; /* scrisul de pe butoanele turcoaz */
+  --sm-red: #d93b2b;
+  --sm-red-hover: #b82e20;
+  --sm-red-soft: #fdeceb;
+
+  /* Statusurile evenimentelor și ale contractelor */
+  --status-unconfirmed: #626977; /* #6B7280, puțin mai închis, din același motiv */
+  --status-unconfirmed-bg: #f3f4f6;
+  --status-confirmed: #146c2e;
+  --status-confirmed-bg: #e6f4ea;
+  --status-incomplete: #a35900; /* #B06000, puțin mai închis, ca să se citească pe fundalul lui */
+  --status-incomplete-bg: #fef7e0;
+  --status-cancelled: #c93424;
+  --status-cancelled-bg: #fdeceb;
+
+  /* Site-ul public: sală întunecată */
+  --ink: #000000;
+  --paper: #f3f6f7;
+  --haze: #a3abad;
+  --line: rgba(243, 246, 247, 0.16);
+  --signal: var(--sm-cyan);
+  --panel: #0f1719;
+
+  --display: 'Open Sans Titlu', 'Arial Narrow', sans-serif;
+  --body: var(--font-sans);
 
   --gutter: clamp(16px, 4vw, 64px);
   --radius-frame: 22px;
+}
+
+/* Tema deschisă: panoul (boss, echipa) și pagina clientului. Aceleași nume, alte valori. */
+.light {
+  --ink: var(--bg-page);
+  --paper: var(--text-primary);
+  --haze: var(--text-secondary);
+  --soft: var(--text-secondary);
+  --line: var(--border-subtle);
+  --edge: #c9cfcd;
+  --surface: var(--bg-page);
+  --raised: var(--bg-page);
+  --hover: var(--bg-surface);
+  --panel: var(--bg-surface);
+  --good: var(--status-confirmed);
+  --bad: var(--status-cancelled);
+  --amber: var(--status-incomplete);
+  --shadow: 0 6px 24px rgba(31, 41, 44, 0.14);
+  --display: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  color-scheme: light;
+}
+html:has(.light),
+body:has(.light) {
+  background: var(--bg-page);
+  color-scheme: light;
+}
+.light ::selection {
+  background: var(--sm-cyan-soft);
+  color: var(--text-primary);
 }
 
 *,
@@ -60,6 +129,7 @@
 
 html {
   background: var(--ink);
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -122,7 +192,7 @@ html.lenis body {
 }
 .section-heading {
   margin-bottom: 1.25rem;
-  font: 900 clamp(3rem, 8vw, 7.5rem) / 0.86 var(--display);
+  font: 900 clamp(3rem, 8vw, 7.5rem) / 0.98 var(--display);
   text-wrap: balance;
 }
 
@@ -135,8 +205,8 @@ html.lenis body {
   padding: 0.95em 1.7em;
   border: 0;
   border-radius: 999px;
-  background: var(--signal);
-  color: var(--ink);
+  background: var(--sm-cyan);
+  color: var(--on-cyan);
   font: 600 1rem/1 var(--body);
   text-decoration: none;
   white-space: nowrap;
@@ -170,6 +240,17 @@ html.lenis body {
 .btn--ghost:hover {
   background: var(--paper);
   color: var(--ink);
+}
+.light .btn:not(.btn--ghost):hover {
+  background: var(--sm-cyan-hover);
+  color: #fff;
+}
+.light .btn--ghost {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.light .btn--ghost:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 /* ── Navigație ── */
@@ -289,7 +370,7 @@ html.lenis body {
   overflow: hidden;
 }
 .what__beam {
-  --beam: rgba(109, 76, 255, 0.55);
+  --beam: rgba(52, 168, 184, 0.55);
   position: absolute;
   left: 50%;
   top: -30%;
@@ -389,7 +470,7 @@ html.lenis body {
 }
 .crew__heading {
   margin-bottom: 1.25rem;
-  font: 900 clamp(3rem, 8vw, 7.5rem) / 0.86 var(--display);
+  font: 900 clamp(3rem, 8vw, 7.5rem) / 0.98 var(--display);
 }
 .crew__intro p {
   color: var(--haze);
@@ -420,13 +501,13 @@ html.lenis body {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(70% 55% at 50% 30%, rgba(109, 76, 255, 0.55), transparent 70%),
-    radial-gradient(60% 45% at 60% 90%, rgba(255, 46, 59, 0.35), transparent 70%),
+    radial-gradient(70% 55% at 50% 30%, rgba(52, 168, 184, 0.55), transparent 70%),
+    radial-gradient(60% 45% at 60% 90%, rgba(217, 59, 43, 0.35), transparent 70%),
     var(--panel);
 }
 .crew__placeholder span {
   font: 900 clamp(10rem, 40vw, 22rem) / 1 var(--display);
-  color: rgba(243, 241, 250, 0.9);
+  color: rgba(243, 246, 247, 0.9);
   mix-blend-mode: overlay;
 }
 .crew__role {
@@ -436,7 +517,7 @@ html.lenis body {
 }
 .crew__name {
   margin-bottom: 0.9rem;
-  font: 900 clamp(3.2rem, 7vw, 6.5rem) / 0.86 var(--display);
+  font: 900 clamp(3.2rem, 7vw, 6.5rem) / 0.98 var(--display);
 }
 .crew__tagline {
   max-width: 26ch;
@@ -584,8 +665,8 @@ html.lenis body {
   position: absolute;
   inset: 10% -10% 0 30%;
   background:
-    radial-gradient(40% 45% at 60% 45%, rgba(109, 76, 255, 0.45), transparent 70%),
-    radial-gradient(30% 35% at 45% 70%, rgba(255, 46, 59, 0.28), transparent 70%);
+    radial-gradient(40% 45% at 60% 45%, rgba(52, 168, 184, 0.45), transparent 70%),
+    radial-gradient(30% 35% at 45% 70%, rgba(217, 59, 43, 0.28), transparent 70%);
   filter: blur(40px);
   pointer-events: none;
 }
@@ -596,7 +677,7 @@ html.lenis body {
 .reel__heading {
   max-width: 9em;
   margin-bottom: 1.25rem;
-  font: 900 clamp(3rem, 7.5vw, 7rem) / 0.88 var(--display);
+  font: 900 clamp(3rem, 7.5vw, 7rem) / 0.98 var(--display);
 }
 .reel__frame {
   position: relative;
@@ -606,7 +687,7 @@ html.lenis body {
   overflow: hidden;
   border-radius: var(--radius-frame);
   background: var(--panel);
-  box-shadow: 0 40px 120px -30px rgba(109, 76, 255, 0.55);
+  box-shadow: 0 40px 120px -30px rgba(52, 168, 184, 0.55);
 }
 
 @media (min-width: 900px) {
@@ -684,14 +765,14 @@ html.lenis body {
 }
 .sound-pop__eq i:nth-child(2) {
   animation-delay: -0.3s;
-  background: var(--uv);
+  background: var(--paper);
 }
 .sound-pop__eq i:nth-child(3) {
   animation-delay: -0.6s;
 }
 .sound-pop__eq i:nth-child(4) {
   animation-delay: -0.15s;
-  background: var(--uv);
+  background: var(--paper);
 }
 .sound-pop__actions {
   grid-column: 1 / -1;
@@ -812,15 +893,15 @@ html.lenis body {
   padding: 18vh var(--gutter) 14vh;
   overflow: hidden;
   scroll-margin-top: 0;
-  color: #14060a;
+  color: var(--on-cyan);
 }
 .meet__light {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(60% 50% at 50% 0%, #ffd27a 0%, transparent 70%),
-    linear-gradient(160deg, #ff8a3d 0%, #ff3b4a 45%, #ff4f8b 100%);
+    radial-gradient(60% 50% at 50% 0%, #ffffff 0%, transparent 70%),
+    linear-gradient(160deg, #cdeef2 0%, #5fc3d0 50%, #34a8b8 100%);
 }
 .meet__beam {
   position: absolute;
@@ -835,7 +916,7 @@ html.lenis body {
 .meet__beam--a {
   left: -15vmax;
   top: -20vmax;
-  background: #fff3c4;
+  background: #ffffff;
 }
 .meet__beam--b {
   right: -20vmax;
@@ -847,7 +928,7 @@ html.lenis body {
 .meet__beam--c {
   left: 20%;
   bottom: -35vmax;
-  background: #ffb0d0;
+  background: #e6f5f7;
   animation-duration: 27s;
   animation-delay: -12s;
 }
@@ -862,7 +943,7 @@ html.lenis body {
 }
 .meet__title {
   margin-bottom: 1.25rem;
-  font: 900 clamp(3.2rem, 11vw, 8.5rem) / 0.86 var(--display);
+  font: 900 clamp(3.2rem, 11vw, 8.5rem) / 0.98 var(--display);
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -880,7 +961,7 @@ html.lenis body {
 .meet__lead {
   max-width: 34ch;
   margin: 0 auto 2.5rem;
-  color: #14060a;
+  color: var(--on-cyan);
   opacity: 0.88;
   font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.45;
@@ -896,7 +977,7 @@ html.lenis body {
   text-align: left;
 }
 .meet .field span {
-  color: #14060a;
+  color: var(--on-cyan);
   font-weight: 600;
   font-size: 0.9375rem;
 }
@@ -906,40 +987,40 @@ html.lenis body {
   border: 2px solid transparent;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.9);
-  color: #14060a;
+  color: var(--on-cyan);
   color-scheme: light;
-  box-shadow: 0 10px 30px -18px rgba(20, 6, 10, 0.6);
+  box-shadow: 0 10px 30px -18px rgba(6, 38, 43, 0.6);
   transition: border-color 0.2s, background-color 0.2s;
 }
 .meet .field input:focus,
 .meet .field input:focus-visible {
-  border-color: #14060a;
+  border-color: var(--on-cyan);
   background: #fff;
   box-shadow: none;
 }
 .meet .field ::placeholder {
-  color: rgba(20, 6, 10, 0.62);
+  color: rgba(6, 38, 43, 0.62);
 }
 .meet__submit {
   justify-self: stretch;
   min-height: 56px;
   margin-top: 0.5rem;
-  background: #14060a;
+  background: var(--on-cyan);
   color: #fff;
   font-size: 1.0625rem;
   transition: background-color 0.2s, color 0.2s; /* fără transform: pe el îl mișcă GSAP */
 }
 .meet__submit:hover {
   background: #fff;
-  color: #14060a;
+  color: var(--on-cyan);
 }
 .meet :focus-visible {
-  outline-color: #14060a;
+  outline-color: var(--on-cyan);
 }
 .meet .form__note,
 .meet .form__status {
   margin: 0;
-  color: #14060a;
+  color: var(--on-cyan);
   opacity: 0.85;
   text-align: center;
 }
@@ -958,7 +1039,7 @@ html.lenis body {
   min-height: 44px;
   border: 0;
   background: none;
-  color: #14060a;
+  color: var(--on-cyan);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -988,12 +1069,12 @@ html.lenis body {
   min-width: 0;
   min-height: 48px;
   padding: 0.65rem 0.85rem;
-  border: 1px solid rgba(243, 241, 250, 0.16);
+  border: 1px solid var(--edge, rgba(243, 246, 247, 0.22));
   border-radius: 10px;
-  background-color: rgba(243, 241, 250, 0.03);
+  background-color: var(--surface, rgba(243, 246, 247, 0.04));
   color: var(--paper);
   font: 400 1rem/1.4 var(--body);
-  color-scheme: dark;
+  color-scheme: inherit;
   transition: border-color 0.2s;
 }
 .field textarea {
@@ -1005,19 +1086,19 @@ html.lenis body {
 .field textarea:hover,
 .plan__name:hover,
 .plan__time:hover {
-  border-color: rgba(243, 241, 250, 0.32);
+  border-color: var(--haze);
 }
 .field input:focus,
 .field select:focus,
 .field textarea:focus,
 .plan__name:focus,
 .plan__time:focus {
-  border-color: var(--paper);
+  border-color: var(--sm-cyan-hover);
   outline: none;
-  box-shadow: 0 0 0 1px var(--paper);
+  box-shadow: 0 0 0 1px var(--sm-cyan-hover);
 }
 .field ::placeholder {
-  color: #8f8ca3;
+  color: var(--placeholder, #8f9799);
 }
 .field--trap {
   position: absolute;
@@ -1101,7 +1182,7 @@ html.lenis body {
   padding: calc(5.5rem + 4vh) var(--gutter) 6rem;
 }
 .legal .section-heading {
-  font-size: clamp(2.4rem, 12vw, 6.5rem);
+  font-size: clamp(2.2rem, 10vw, 5rem);
   overflow-wrap: anywhere;
 }
 .legal h2 {
@@ -1111,7 +1192,7 @@ html.lenis body {
 }
 .legal p,
 .legal li {
-  color: rgba(243, 241, 250, 0.82);
+  color: rgba(243, 246, 247, 0.82);
 }
 .legal p + p {
   margin-top: 0.75rem;
@@ -1176,6 +1257,9 @@ html.lenis body {
 
 /* ── Mobil ── */
 @media (max-width: 899px) {
+  .nav {
+    gap: 0.75rem;
+  }
   .nav__links {
     display: none;
   }

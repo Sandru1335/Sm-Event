@@ -1,11 +1,5 @@
 /* Pagina clientului: simplă, se citește bine pe telefon și se printează curat. */
 .portal {
-  --soft: #b4b1c4;
-  --edge: rgba(243, 241, 250, 0.16);
-  --raised: #15141b;
-  --good: #7fe0a3;
-  --bad: #ff7a82;
-  --amber: #ffb86b;
   width: min(100% - 2 * var(--gutter), 760px);
   margin: 0 auto;
   padding: clamp(1.25rem, 4vw, 3rem) 0 calc(4rem + env(safe-area-inset-bottom));
@@ -14,10 +8,10 @@
   margin-bottom: 1.5rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  background: rgba(109, 76, 255, 0.2);
+  background: var(--sm-cyan-soft);
 }
 .portal__brand {
-  font: 900 1.4rem/1 var(--display);
+  font: 700 1.4rem/1 var(--display);
 }
 /* Datele firmei, doar pe hârtie: pe ecran sunt jos, ca butoane. */
 .portal__paper {
@@ -25,7 +19,7 @@
 }
 .portal__title {
   margin-top: clamp(1.75rem, 5vw, 2.75rem);
-  font: 900 clamp(2.4rem, 8vw, 4.2rem) / 0.95 var(--display);
+  font: 700 clamp(2.4rem, 8vw, 4.2rem) / 0.95 var(--display);
   overflow-wrap: anywhere;
 }
 .portal__event {
@@ -45,7 +39,7 @@
 }
 .portal__h2 {
   margin-bottom: 1rem;
-  font: 900 1.8rem/1 var(--display);
+  font: 700 1.8rem/1 var(--display);
 }
 
 /* Filele rămân sus când derulezi. */
@@ -71,12 +65,12 @@
   margin-bottom: 1.75rem;
   padding: 0.85rem 1rem;
   border-radius: 12px;
-  background: rgba(127, 224, 163, 0.12);
+  background: var(--status-confirmed-bg);
   color: var(--good);
 }
 .portal__state--bad {
-  background: rgba(255, 93, 93, 0.14);
-  color: #ff9aa0;
+  background: var(--status-cancelled-bg);
+  color: var(--bad);
 }
 
 /* ── Oferta ── */
@@ -130,13 +124,13 @@
   text-align: right;
 }
 .offer__total {
-  font: 900 2rem/1 var(--display);
+  font: 700 2rem/1 var(--display);
 }
 .offer__note {
   margin-top: 1.5rem;
   padding: 1rem 1.15rem;
   border-radius: 12px;
-  background: rgba(243, 241, 250, 0.06);
+  background: var(--bg-surface);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -158,6 +152,20 @@
   margin-top: 2.25rem;
   padding-top: 1.75rem;
   border-top: 1px solid var(--line);
+}
+.clauses {
+  display: grid;
+  max-width: 68ch;
+  gap: 1.1rem;
+}
+.clauses h3 {
+  margin-bottom: 0.2rem;
+  font-size: 1em;
+  font-weight: 700;
+}
+.clauses p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .portal__text {
   max-width: 68ch;
@@ -185,7 +193,7 @@
   font-size: 0.9375rem;
 }
 .portal__amount {
-  font: 900 1.6rem/1 var(--display);
+  font: 700 1.6rem/1 var(--display);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -204,7 +212,7 @@
   margin-top: 1.5rem;
   padding: 1.25rem;
   border-radius: 14px;
-  background: rgba(243, 241, 250, 0.06);
+  background: var(--bg-surface);
 }
 .copytext {
   display: flex;
@@ -227,7 +235,7 @@
   cursor: pointer;
 }
 .copytext__btn:hover {
-  border-color: rgba(243, 241, 250, 0.45);
+  border-color: var(--soft);
 }
 
 /* ── Planificare ── */
@@ -247,7 +255,7 @@
   float: left;
   width: 100%;
   margin-bottom: 1.25rem;
-  font: 900 1.8rem/1 var(--display);
+  font: 700 1.8rem/1 var(--display);
 }
 .quest__section:disabled {
   opacity: 0.75;
@@ -314,7 +322,7 @@
   object-fit: cover;
 }
 .portal__name {
-  font: 900 2rem/1 var(--display);
+  font: 700 2rem/1 var(--display);
 }
 .portal__tagline {
   margin-top: 0.5rem;

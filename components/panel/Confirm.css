@@ -6,11 +6,11 @@
   border: 1px solid var(--edge);
   border-radius: 14px;
   background: var(--raised);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow);
   color: var(--paper);
 }
 .sm-confirm::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(31, 41, 44, 0.45);
 }
 .sm-confirm__title {
   font-size: 1.0625rem;

@@ -10,7 +10,7 @@
 .plan__title {
   float: left;
   width: 100%;
-  font: 900 1.8rem/1 var(--display);
+  font: 700 1.8rem/1 var(--display);
 }
 .plan__hint {
   clear: both;
@@ -30,7 +30,7 @@
   padding: 1rem 1.1rem 1.1rem;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(243, 241, 250, 0.03);
+  background: var(--bg-sidebar);
 }
 .plan__head {
   display: flex;
@@ -45,7 +45,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(243, 241, 250, 0.1);
+  background: var(--bg-surface);
   font-weight: 600;
   font-size: 0.875rem;
 }
@@ -74,7 +74,7 @@
   cursor: pointer;
 }
 .plan__tools button:hover:not(:disabled) {
-  border-color: rgba(243, 241, 250, 0.45);
+  border-color: var(--soft);
 }
 .plan__tools button:disabled {
   opacity: 0.3;

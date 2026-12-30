@@ -4,7 +4,7 @@ import { requirePanel } from '@/lib/session';
 import { baseOf } from '@/lib/base';
 import { getMembers } from '@/lib/store';
 import { getClient, leadIdForEvent, offerFor } from '@/lib/clients';
-import { getContract, getOffer, getPackages, hideFee, contractOpen } from '@/lib/sales';
+import { getContract, getOffer, getPackages, hideFee, contractOpen, contractGaps } from '@/lib/sales';
 import { getEvent, questionnaireOpen } from '@/lib/events';
 import { checkPhone } from '@/lib/phone';
 import { getGear, getEquipment, availabilityOn, gearShortages, GEAR_CATEGORIES } from '@/lib/warehouse';
@@ -12,7 +12,8 @@ import { getSchedule } from '@/lib/availability';
 import { busyOn } from '@/lib/crew';
 import { eventMoney, EXPENSE_CATEGORIES, EXPENSE_LABEL } from '@/lib/finance';
 import { getPlanSettings } from '@/lib/planning';
-import { getPortalSettings } from '@/lib/portal';
+import { getPortalSettings, getCompany } from '@/lib/portal';
+import { getTemplates } from '@/lib/templateStore';
 import { paymentPlan } from '@/lib/payments';
 import { answersFor } from '@/lib/questionnaire';
 import { planFromTemplate, planLocked } from '@/lib/plan';
@@ -34,7 +35,7 @@ import EventMoney from '@/components/panel/EventMoney';
 
 const TABS = [
   ['detalii', 'Detalii', ' eveniment'],
-  ['oferta', 'Ofertă', ' și contract'],
+  ['oferta', 'Ofertă'],
   ['planificare', 'Planificare'],
   ['pregatire', 'Pregătire'],
   ['bani', 'Bani'],
@@ -43,7 +44,7 @@ const TABS = [
 const OLD = { eveniment: 'detalii', rezumat: 'detalii', client: 'detalii', notite: 'detalii', chestionar: 'planificare' };
 
 // Fișa evenimentului: tot ce ține de el, de la primul telefon la ultima plată. La fel pentru boss și echipă;
-// fila Bani o are doar boss-ul.
+// contractul și fila Bani le are doar boss-ul.
 export default async function EventView({ zone, params, searchParams }) {
   const { id } = await params;
   const session = await requirePanel(zone);
@@ -62,7 +63,12 @@ export default async function EventView({ zone, params, searchParams }) {
   const members = await getMembers({ withRemoved: true });
 
   const phone = checkPhone(e.clientPhone || l.phone).phone || e.clientPhone || l.phone;
-  const live = ['confirmat', 'neconfirmat'].includes(e.status);
+  const live = ['confirmat', 'neconfirmat', 'draft'].includes(e.status);
+
+  // Oferta care devine contract, cu ce ar rămâne gol în el: doar boss-ul îl generează.
+  const openOffer = offerFor(c);
+  const gaps = boss && openOffer ? await contractGaps(e, l, await getOffer(openOffer.id)) : [];
+  const company = await getCompany();
 
   let body = null;
   if (tab === 'detalii') {
@@ -81,30 +87,37 @@ export default async function EventView({ zone, params, searchParams }) {
   if (tab === 'oferta') {
     if (c.contract) {
       const contract = await getContract(c.contract.id);
-      const open = contractOpen(contract);
+      const open = boss && contractOpen(contract);
       const due = Object.fromEntries(paymentPlan(contract, e.date, await getPortalSettings()).map((x) => [x.key, x.due]));
       body = (
         <AcceptedOffer
           offer={hideFee(contract.offer, session)}
           total={contract.total}
           open={open}
+          boss={boss}
           client={{ name: e.clientName || l.name, phone }}
           packages={open ? await getPackages({ activeOnly: true }) : []}
         >
-          <ContractControls contract={hideFee({ ...contract, offer: undefined, lead: undefined }, session)} due={due}>
-            {contract.status !== 'anulat' && (
-              <SendLink token={l.portalToken} tab="plati" name={e.clientName || l.name} phone={phone} date={e.date}>
-                Trimite pe WhatsApp
-              </SendLink>
-            )}
-          </ContractControls>
+          {boss ? (
+            <ContractControls contract={{ ...contract, offer: undefined, lead: undefined, terms: undefined, signedTerms: undefined }} due={due}>
+              {contract.status !== 'anulat' && (
+                <SendLink token={l.portalToken} tab="plati" name={e.clientName || l.name} phone={phone} date={e.date} office={company.officePhone}>
+                  Trimite pe WhatsApp
+                </SendLink>
+              )}
+            </ContractControls>
+          ) : (
+            <section className="adm-card">
+              <p className="adm-muted">Contractul e făcut. De el și de plăți se ocupă boss-ul.</p>
+            </section>
+          )}
         </AcceptedOffer>
       );
     } else if (e.status === 'anulat') {
       body = <p className="adm-card adm-muted">Evenimentul e anulat. Dacă se reia, schimbă-i statusul și faci oferta aici.</p>;
     } else {
       const open = c.offers.filter((o) => o.status === 'ciorna' || o.status === 'trimisa').at(-1);
-      const [offer, packages, schedule] = await Promise.all([open ? getOffer(open.id) : null, getPackages({ activeOnly: true }), e.date ? getSchedule(today) : null]);
+      const [offer, packages, schedule, templates] = await Promise.all([open ? getOffer(open.id) : null, getPackages({ activeOnly: true }), e.date ? getSchedule(today) : null, getTemplates()]);
       if (offer) delete offer.lead;
       body = (
         <OfferEditor
@@ -115,8 +128,10 @@ export default async function EventView({ zone, params, searchParams }) {
           packages={packages}
           djs={members.filter((m) => m.role === 'dj' && !m.removed).map(({ slug, name }) => ({ slug, name }))}
           djBusy={schedule ? busyOn(schedule, e.date, e.id) : {}}
-          showFee={boss}
-          confirmed={e.status !== 'neconfirmat'}
+          boss={boss}
+          template={templates.offer}
+          office={company.officePhone}
+          gaps={gaps}
           seenAt={l.seenAt}
         />
       );
@@ -147,6 +162,7 @@ export default async function EventView({ zone, params, searchParams }) {
                   name={e.clientName || l.name}
                   phone={phone}
                   date={e.date}
+                  office={company.officePhone}
                 >
                   {e.qSavedAt ? 'Mai trimite-i linkul' : 'Trimite-i planificarea pe WhatsApp'}
                 </SendLink>
@@ -223,8 +239,10 @@ export default async function EventView({ zone, params, searchParams }) {
 
       <div className="adm-evbar">
         <Tabs label="Fișa evenimentului" current={href(tab)} items={tabs.map(([k, label, more]) => [href(k), label, more])} />
-        <EventStatusPicker eventId={e.id} title={e.title} status={e.status} offer={offerFor(c)} contract={c.contract && c.contract.status !== 'anulat' ? c.contract.code : ''} />
+        <EventStatusPicker eventId={e.id} title={e.title} status={e.status} missing={c.missing} boss={boss} offer={openOffer && { ...openOffer, gaps }} contract={c.contract && c.contract.status !== 'anulat' ? c.contract.code : ''} />
       </div>
+
+      {c.missing.length > 0 && ['draft', 'confirmat'].includes(e.status) && <p className="adm-alert">Informație incompletă: lipsește {c.missing.join(', ')}.</p>}
 
       {/* cheia: când statusul face contractul, fila Ofertă se reconstruiește; ce scriai în Detalii rămâne */}
       <div key={`${tab}-${c.contract?.id || 0}`}>{body}</div>

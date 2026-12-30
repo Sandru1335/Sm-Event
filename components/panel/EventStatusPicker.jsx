@@ -1,26 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { fmtEur, ADVANCE_PERCENT } from '@/lib/money';
+import useRefresh from './useRefresh';
+import { EVENT_STATUSES, EVENT_STATUS_LABEL, shownStatus, teamMayMove } from '@/lib/status';
 import { useConfirm } from './Confirm';
+import { contractPrompt } from './contractPrompt';
 import { hasUnsaved } from './UnsavedGuard';
 import { api } from '@/lib/api';
 
-const OPTIONS = [
-  ['neconfirmat', 'Neconfirmat'],
-  ['confirmat', 'Confirmat'],
-  ['terminat', 'Terminat'],
-  ['anulat', 'Anulat'],
-];
-
-// Statusul evenimentului: neconfirmat (până se confirmă), confirmat, terminat (singur, după dată), anulat.
+// Statusul evenimentului: draft (început), neconfirmat (până se confirmă), confirmat, terminat (singur, după dată), anulat.
 // Se salvează pe loc. Dacă are o ofertă salvată (`offer`), „Confirmat” face și contractul, deci întreabă înainte.
+// Confirmă doar boss-ul: echipa alege între Draft, Neconfirmat și Anulat, iar un eveniment confirmat îl vede fără să-l schimbe.
+// `missing`: ce lipsește. Un eveniment confirmat din care lipsește ceva e portocaliu, „Informație incompletă”.
 // Cu oferta începută și nesalvată nu confirmă: ar ieși un eveniment fără contract.
 // Cu contract (`contract`: codul lui), „Anulat” îl anulează și pe el, deci întreabă și atunci.
 // `compact`: o listă mică colorată, pentru rândurile din Evenimente. Altfel butoane, pe fișă.
-export default function EventStatusPicker({ eventId, title = '', status, offer = null, contract = '', compact = false }) {
-  const router = useRouter();
+export default function EventStatusPicker({ eventId, title = '', status, offer = null, contract = '', missing = [], boss = false, compact = false }) {
+  const refresh = useRefresh();
   const confirm = useConfirm();
   const [value, setValue] = useState(status);
   const [seen, setSeen] = useState(status);
@@ -31,6 +27,9 @@ export default function EventStatusPicker({ eventId, title = '', status, offer =
     setValue(status);
   }
 
+  const look = shownStatus(value, missing);
+  const options = EVENT_STATUSES.filter((k) => k === value || (boss ? k !== 'draft' || !contract : teamMayMove(value, k, Boolean(contract))));
+
   function ask(next) {
     if (next === 'confirmat' && !compact && hasUnsaved('oferta')) {
       return confirm({
@@ -39,18 +38,7 @@ export default function EventStatusPicker({ eventId, title = '', status, offer =
         confirmLabel: 'Am înțeles',
       }).then(() => false);
     }
-    if (next === 'confirmat' && offer) {
-      return confirm({
-        title: 'Confirmi evenimentul?',
-        body: (
-          <p>
-            Din oferta de {fmtEur(offer.total)} se face contractul, cu avans de {ADVANCE_PERCENT}% ({fmtEur(offer.advance)}). Oferta o mai poți schimba până când contractul e semnat sau avansul e încasat.
-          </p>
-        ),
-        confirmLabel: 'Confirmă și fă contractul',
-        cancelLabel: 'Renunță',
-      });
-    }
+    if (next === 'confirmat' && offer) return confirm(contractPrompt(offer));
     if (next === 'anulat' && contract) {
       return confirm({
         title: `Anulezi ${title ? `„${title}”` : 'evenimentul'}?`,
@@ -74,7 +62,7 @@ export default function EventStatusPicker({ eventId, title = '', status, offer =
       return setState({ busy: false, error: j.error, ok: '' });
     }
     setState({ busy: false, error: '', ok: j.contract ? `Contractul ${j.contract} e gata.` : '' });
-    router.refresh();
+    refresh();
   }
 
   const note = (
@@ -83,13 +71,20 @@ export default function EventStatusPicker({ eventId, title = '', status, offer =
     </em>
   );
 
+  if (options.length === 1) {
+    return (
+      <span className="adm-evstatus">
+        <span className={`adm-st adm-st--${look}`}>{EVENT_STATUS_LABEL[look]}</span>
+      </span>
+    );
+  }
   if (compact) {
     return (
       <span className="adm-evstatus">
-        <select className={`adm-stselect adm-st--${value}`} value={value} disabled={state.busy} onChange={(e) => change(e.target.value)} aria-label={`Status: ${title}`}>
-          {OPTIONS.map(([k, l]) => (
+        <select className={`adm-stselect adm-st--${look}`} value={value} disabled={state.busy} onChange={(e) => change(e.target.value)} aria-label={`Status: ${title}`}>
+          {options.map((k) => (
             <option key={k} value={k}>
-              {l}
+              {EVENT_STATUS_LABEL[k]}
             </option>
           ))}
         </select>
@@ -100,9 +95,9 @@ export default function EventStatusPicker({ eventId, title = '', status, offer =
   return (
     <div className="adm-status">
       <div className="adm-seg" role="radiogroup" aria-label="Statusul evenimentului">
-        {OPTIONS.map(([k, l]) => (
-          <button key={k} type="button" role="radio" aria-checked={value === k} className={`adm-seg__opt adm-st--${k}`} disabled={state.busy} onClick={() => change(k)}>
-            {l}
+        {options.map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={value === k} className={`adm-seg__opt adm-st--${k === value ? look : k}`} disabled={state.busy} onClick={() => change(k)}>
+            {EVENT_STATUS_LABEL[k]}
           </button>
         ))}
       </div>

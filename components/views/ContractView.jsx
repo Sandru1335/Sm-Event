@@ -1,8 +1,7 @@
 import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
-import { requirePanel } from '@/lib/session';
-import { baseOf } from '@/lib/base';
-import { getContract } from '@/lib/sales';
+import { requireBoss } from '@/lib/session';
+import { getContract, contractClauses } from '@/lib/sales';
 import { getMembers } from '@/lib/store';
 import { fmtDay, plural, todayInRomania } from '@/lib/dates';
 import { fmtEur } from '@/lib/money';
@@ -10,20 +9,21 @@ import { getCompany, getPortalSettings } from '@/lib/portal';
 import { paymentPlan } from '@/lib/payments';
 import PageHead from '@/components/panel/PageHead';
 import PrintButton from '@/components/PrintButton';
+import ClauseText from '@/components/ClauseText';
 
 const STATUS = { in_asteptare: 'În așteptare', semnat: 'Semnat', anulat: 'Anulat' };
 
-// Contractul de printat sau salvat ca PDF: serviciile, sumele și textul din Setări, cum era la confirmare.
+// Contractul de printat sau salvat ca PDF, doar pentru boss: serviciile, sumele și clauzele din template, completate din ofertă.
 // Semnat și Avans se bifează pe fișa evenimentului.
-export default async function ContractView({ zone, params }) {
+export default async function ContractView({ params }) {
   const { id } = await params;
-  await requirePanel(zone);
+  await requireBoss();
   if (!/^\d+$/.test(id)) notFound();
   const c = await getContract(id);
   if (!c) notFound();
   const dj = c.dj ? (await getMembers({ withRemoved: true })).find((m) => m.slug === c.dj) : null;
   const [settings, company] = await Promise.all([getPortalSettings(), getCompany()]);
-  const terms = c.terms ?? settings.terms;
+  const clauses = await contractClauses(c);
   const payments = paymentPlan(c, c.eventDate, settings);
   const l = c.lead;
   const o = c.offer;
@@ -31,7 +31,7 @@ export default async function ContractView({ zone, params }) {
   return (
     <main className="adm-main">
       <div className="no-print">
-        <PageHead back={{ href: `${baseOf(zone)}/evenimente/${c.eventId}?tab=oferta`, label: 'eveniment' }} title={`Contract ${c.code}`}>
+        <PageHead back={{ href: `/boss/evenimente/${c.eventId}?tab=oferta`, label: 'eveniment' }} title={`Contract ${c.code}`}>
           <PrintButton className="btn btn--small" />
         </PageHead>
       </div>
@@ -43,7 +43,7 @@ export default async function ContractView({ zone, params }) {
               Sound Masters <span>Events</span>
             </p>
             <p className="adm-muted adm-small">
-              {[company.legalName, company.cui && `CUI ${company.cui}`, company.address || company.city, company.phone, company.email].filter(Boolean).join(' · ')}
+              {[company.legalName, company.cui && `CUI ${company.cui}`, company.address || company.city, company.officePhone, company.email].filter(Boolean).join(' · ')}
             </p>
           </div>
           <div className="adm-doc__code">
@@ -126,7 +126,7 @@ export default async function ContractView({ zone, params }) {
             </Fragment>
           ))}
         </dl>
-        {c.signedAt && (
+        {c.signedAt && c.signedName && (
           <p className="adm-muted adm-small">
             Acceptat online de {c.signedName} pe {new Date(c.signedAt).toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest', dateStyle: 'long', timeStyle: 'short' })}.
           </p>
@@ -134,12 +134,7 @@ export default async function ContractView({ zone, params }) {
 
         {o.clientNote && <p className="adm-doc__note">{o.clientNote}</p>}
 
-        {terms && (
-          <section>
-            <h2 className="adm-doc__h">Termenii contractului</h2>
-            <p className="adm-doc__note adm-small">{terms}</p>
-          </section>
-        )}
+        {clauses.length > 0 && <ClauseText clauses={clauses} />}
 
         <div className="adm-doc__sign">
           <div>

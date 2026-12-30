@@ -1,10 +1,10 @@
-/* Grila cu ore, după calendar.css de la clinică: react-big-calendar îmbrăcat ca Google Calendar, pe fundalul închis. */
+/* Grila cu ore, după calendar.css de la clinică: react-big-calendar îmbrăcat ca Google Calendar. */
 .rbc-scheduling-grid {
   height: 100%;
   min-height: 0;
   --cal-hour: 56px;
-  --cal-line: rgba(243, 241, 250, 0.09);
-  --cal-half: rgba(243, 241, 250, 0.045);
+  --cal-line: var(--border-subtle);
+  --cal-half: #eceeed;
 }
 .rbc-scheduling-grid .rbc-calendar {
   height: 100%;
@@ -122,7 +122,7 @@
 .rbc-scheduling-grid .rbc-current-time-indicator {
   height: 2px;
   z-index: 4;
-  background-color: var(--signal);
+  background-color: var(--sm-red);
   pointer-events: none;
 }
 .rbc-scheduling-grid .rbc-current-time-indicator::before {
@@ -133,7 +133,7 @@
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: var(--signal);
+  background: var(--sm-red);
 }
 
 /* ── Blocurile ── */
@@ -142,33 +142,39 @@
   padding: 0;
   outline: none;
   border-radius: 6px;
-  box-shadow: 0 0 0 1px #0c0b10;
+  box-shadow: 0 0 0 1px var(--bg-page);
   transition: box-shadow 120ms ease;
 }
 /* Culoarea stă peste un fond plin: două blocuri vecine nu se văd unul prin altul. */
 .rbc-scheduling-grid .cal-event,
 .rbc-scheduling-grid .cal-event-cancelled {
-  border: 1px solid color-mix(in srgb, var(--c, #ff5d5d) 60%, transparent);
-  background: linear-gradient(var(--bg), var(--bg)), #0b0a10;
+  border: 1px solid color-mix(in srgb, var(--c, var(--sm-red)) 45%, transparent);
+  background: linear-gradient(var(--bg), var(--bg)), var(--bg-page);
+}
+.rbc-scheduling-grid .cal-event {
+  border-left: 3px solid var(--c);
+}
+.rbc-scheduling-grid .cal-event-dashed {
+  border-style: dashed;
 }
 /* „Nu poate” e gri hașurat, ca să nu se confunde cu un status. */
 .rbc-scheduling-grid .cal-off {
   border: 1px solid transparent;
-  background: repeating-linear-gradient(-45deg, rgba(185, 182, 200, 0.14), rgba(185, 182, 200, 0.14) 4px, transparent 4px, transparent 9px);
-  color: #d6d3e3;
+  background: repeating-linear-gradient(-45deg, rgba(94, 104, 108, 0.14), rgba(94, 104, 108, 0.14) 4px, transparent 4px, transparent 9px);
+  color: var(--soft);
 }
 .rbc-scheduling-grid .rbc-event:hover {
   z-index: 6;
   box-shadow:
-    0 0 0 1px #0c0b10,
-    0 4px 14px rgba(0, 0, 0, 0.55);
+    0 0 0 1px var(--bg-page),
+    var(--shadow);
 }
 .rbc-scheduling-grid .rbc-event:focus-visible,
 .rbc-scheduling-grid .rbc-event.rbc-selected {
   z-index: 7;
   box-shadow:
-    0 0 0 1px #0c0b10,
-    0 0 0 3px var(--uv);
+    0 0 0 1px var(--bg-page),
+    0 0 0 3px var(--sm-cyan);
 }
 .rbc-scheduling-grid .rbc-event-label {
   display: none;
@@ -236,11 +242,11 @@
 .rbc-scheduling-grid .cal-event-draft {
   z-index: 8;
   border: none;
-  background: var(--uv) !important;
-  color: #fff;
+  background: var(--sm-cyan) !important;
+  color: var(--on-cyan);
   box-shadow:
-    0 0 0 1px #0c0b10,
-    0 6px 16px rgba(109, 76, 255, 0.45);
+    0 0 0 1px var(--bg-page),
+    var(--shadow);
   animation: cal-draft-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 @keyframes cal-draft-in {
@@ -258,10 +264,10 @@
 }
 .rbc-scheduling-grid .rbc-slot-selection {
   padding: 2px 6px;
-  border: 1px solid rgba(109, 76, 255, 0.7);
+  border: 1px solid var(--sm-cyan-soft);
   border-radius: 6px;
-  background-color: rgba(109, 76, 255, 0.25);
-  color: #fff;
+  background-color: var(--sm-cyan-soft);
+  color: var(--sm-cyan-text);
   font-size: 11px;
   font-weight: 600;
 }
@@ -280,12 +286,12 @@
 }
 /* Ziua în care omul nu poate: hașurat gri. */
 .rbc-scheduling-grid .rbc-day-slot .rbc-time-slot.rbc-slot-leave {
-  background-color: rgba(185, 182, 200, 0.04) !important;
-  background-image: repeating-linear-gradient(-45deg, rgba(185, 182, 200, 0.08), rgba(185, 182, 200, 0.08) 4px, transparent 4px, transparent 10px) !important;
+  background-color: rgba(94, 104, 108, 0.04) !important;
+  background-image: repeating-linear-gradient(-45deg, rgba(94, 104, 108, 0.08), rgba(94, 104, 108, 0.08) 4px, transparent 4px, transparent 10px) !important;
 }
 /* Orele trecute de azi. */
 .rbc-scheduling-grid .rbc-day-slot .rbc-time-slot.rbc-slot-past {
-  background-color: rgba(0, 0, 0, 0.22);
+  background-color: rgba(94, 104, 108, 0.05);
 }
 .rbc-scheduling-grid .rbc-time-gutter {
   cursor: ns-resize;
@@ -305,8 +311,8 @@
 @keyframes rbc-event-flash {
   40% {
     box-shadow:
-      0 0 0 1px #0c0b10,
-      0 0 0 4px rgba(109, 76, 255, 0.6);
+      0 0 0 1px var(--bg-page),
+      0 0 0 4px var(--sm-cyan-soft);
   }
 }
 .rbc-scheduling-grid .rbc-addons-dnd-drag-preview {
@@ -339,7 +345,7 @@
   cursor: pointer;
 }
 .cal-res:hover {
-  background: rgba(243, 241, 250, 0.05);
+  background: var(--bg-surface);
 }
 .cal-res__name {
   overflow: hidden;
@@ -355,7 +361,7 @@
   font-weight: 500;
 }
 .cal-res__sub.is-leave {
-  color: #d6d3e3;
+  color: var(--soft);
   font-style: italic;
 }
 .cal-dayhead {
@@ -383,8 +389,8 @@
   color: var(--paper);
 }
 .cal-dayhead b.is-today {
-  background: var(--signal);
-  color: var(--ink);
+  background: var(--sm-cyan);
+  color: var(--on-cyan);
   font-weight: 700;
 }
 .cal-hover {
@@ -392,10 +398,10 @@
   z-index: 60;
   width: 280px;
   padding: 0.75rem;
-  border: 1px solid rgba(243, 241, 250, 0.16);
+  border: 1px solid var(--edge);
   border-radius: 12px;
-  background: #15141b;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  background: var(--raised);
+  box-shadow: var(--shadow);
   font-size: 0.875rem;
   pointer-events: none;
 }

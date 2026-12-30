@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import useRefresh from './useRefresh';
 import { fmtWhen, plural } from '@/lib/dates';
 import useSave from './useSave';
 import { useConfirm } from './Confirm';
@@ -10,7 +10,7 @@ const kb = (n) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${M
 
 // Contul Google: calendarul cu evenimente și backup-ul zilnic în Drive. Plus backup descărcat de mână.
 export default function GoogleSettings({ status, flash }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const confirm = useConfirm();
   const { state, save, done } = useSave();
   const [first, setFirst] = useState(flash); // mesajul cu care te-ai întors de la Google
@@ -20,7 +20,7 @@ export default function GoogleSettings({ status, flash }) {
     const j = await save('/api/boss/google', 'POST', { action, ...body }, '');
     if (!j) return;
     done(typeof ok === 'function' ? ok(j) : ok);
-    router.refresh();
+    refresh();
   }
   async function disconnect() {
     const yes = await confirm({

@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { fmtEur } from '@/lib/money';
 import OfferEditor from './OfferEditor';
 
-// Oferta din care s-a făcut contractul. O mai poți schimba cât timp nu e nimic semnat sau plătit.
-export default function AcceptedOffer({ offer, total, open, client, packages, children }) {
+// Oferta din care s-a făcut contractul. Boss-ul o mai poate schimba cât timp nu e nimic semnat sau plătit.
+export default function AcceptedOffer({ offer, total, open, boss, client, packages, children }) {
   const [editing, setEditing] = useState(false);
   if (editing) return <OfferEditor offer={offer} client={client} packages={packages} accepted onClose={() => setEditing(false)} />;
 
@@ -35,7 +35,7 @@ export default function AcceptedOffer({ offer, total, open, client, packages, ch
             <strong>{fmtEur(total)}</strong>
           </li>
         </ul>
-        <div className="adm-foot">
+        {boss && <div className="adm-foot">
           <div className="adm-foot__l">{!open && <span className="adm-muted adm-small">Ca s-o schimbi, debifează întâi „Semnat” și „Avans încasat”.</span>}</div>
           {open && (
             <div className="adm-foot__r">
@@ -44,7 +44,7 @@ export default function AcceptedOffer({ offer, total, open, client, packages, ch
               </button>
             </div>
           )}
-        </div>
+        </div>}
       </section>
       {children}
     </div>
